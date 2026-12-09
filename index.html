@@ -101,7 +101,7 @@ h1 .y{display:block;font-size:15px;font-weight:700;color:var(--sub);letter-spaci
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--c)}
 .pen{position:absolute;top:4px;right:5px;font-size:11px;color:var(--sub);line-height:1}
 .more{font-size:11px;color:var(--sub);padding-left:6px}
-@media(max-width:600px){.hn,.ev.memo-l{display:none}.cell{padding:4px 2px;align-items:center;gap:2px}.badge{align-self:center;font-size:12px;padding:0 5px}.cell.today .d{margin:0}
+@media(max-width:600px){.hn{display:none}.ev.memo-l{background:none;color:var(--sub);border:0}.cell{padding:4px 2px;align-items:center;gap:2px}.badge{align-self:center;font-size:12px;padding:0 5px}.cell.today .d{margin:0}
   .evs{width:100%;gap:1px}.ev{font-size:10px;line-height:1.35;padding:0 2px;border-left:0;border-radius:3px;background:color-mix(in srgb,var(--c) 16%,transparent);text-overflow:clip;letter-spacing:-.02em}.ev .num{display:none}.more{padding-left:2px;font-size:10px}.pen{top:3px;right:3px;font-size:9px}}
 @media(prefers-reduced-motion:no-preference){.badge.pop{animation:pop .25s ease-out}}
 @keyframes pop{from{transform:scale(1.7) rotate(-14deg);opacity:0}}
@@ -142,6 +142,7 @@ input[type=text],input[type=time],select{border:1px solid var(--line);background
 .wb .st2{font-size:12px;color:var(--sub);font-family:Outfit,"Zen Kaku Gothic New",sans-serif}
 .wb .sl{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--sub);min-height:30px}
 .wb .sl .badge{transform:none}
+.wmemo{font-family:var(--hand);font-weight:600;font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wev{font-family:var(--hand);font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wev .num{font-family:Outfit,sans-serif;font-size:13px;color:var(--sub);margin-right:6px}
 .wev i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
@@ -410,7 +411,7 @@ body{padding-bottom:0;overflow:hidden;overscroll-behavior:none}
     <li>パネルの<b>「予定・やること・メモ」</b>はタブで切り替え。予定は時間・繰り返し・通知もつけられます。</li>
     <li>☰ の<b>「まとめて入力」</b>で勤務を選び、カレンダーを<b>なぞる</b>と一気に入ります。</li>
     <li><b>左右スワイプ</b>で月（週）を移動。操作のあとは「元に戻す」で取り消せます。</li>
-    <li>週間ページは罫線に<b>そのままメモ</b>を書けます。ToDoは期限をつけるとカレンダーにも出ます。</li>
+    <li>週間ページは罫線の「＋ 予定を書く」に<b>そのまま書くと予定</b>になり、月間にも出ます。ToDoは期限をつけるとカレンダーにも出ます。</li>
   </ul>
 </section>
 
@@ -661,7 +662,7 @@ function renderGrid(dir){
   if (dir){ g.style.setProperty('--dx', dir > 0 ? '40px' : '-40px'); g.classList.remove('slide'); void g.offsetWidth; g.classList.add('slide'); }
   $('cal').classList.toggle('paint', !!(paint && brush));
 }
-const TIP = { todo:'やることを書いて<b>追加</b>。期限をつけると、カレンダーのその日にも出ます。左の□をタップで完了', month:'<b>日付をタップ</b>して勤務・予定を入れます。「まとめて入力」で勤務を選ぶと<b>なぞって一気に</b>入ります。左右スワイプで月を移動', week:'日付をタップして勤務・予定を入れます。<b>罫線にそのままメモ</b>が書けます。左右スワイプで週を移動' };
+const TIP = { todo:'やることを書いて<b>追加</b>。期限をつけると、カレンダーのその日にも出ます。左の□をタップで完了', month:'<b>日付をタップ</b>して勤務・予定を入れます。「まとめて入力」で勤務を選ぶと<b>なぞって一気に</b>入ります。左右スワイプで月を移動', week:'日付をタップして勤務・予定を入れます。<b>罫線にそのまま予定</b>が書けます。左右スワイプで週を移動' };
 const tipOff = v => { try { return localStorage.getItem('schedule.tip.' + v) === '1'; } catch { return false; } };
 function setCoach(){
   const c = $('coach'), isBrush = view === 'month' && paint && brush;
@@ -702,7 +703,7 @@ function renderWeek(dir){
   for (let i = 0; i < 7; i++){
     const k = addDays(ws, i), d = parse(k), w = d.getDay(), h = holi(k), t = typeOf(S.shifts[k]), es = evsOn(k);
     const cls = ['wrow', w === 0 && 'su', w === 6 && 'sa', h && 'ho', k === today && 'today', k === sel && 'sel'].filter(Boolean).join(' ');
-    rows.push(`<div class="${cls}" data-k="${k}"><div class="wd"><span class="n">${d.getDate()}</span><span class="w">${WK[w]}</span>${h ? `<span class="h">${esc(h)}</span>` : ''}${t ? `<span class="badge${popKeys.has(k) ? ' pop' : ''}" style="--c:${esc(t.color)}" title="${esc(t.name)}">${esc(t.short)}</span>` : ''}</div><div class="wb">${t && t.start ? `<div class="st2">${esc(t.name)} ${esc(t.start)}〜${esc(t.end)}</div>` : ''}${es.map(e => `<div class="wev"><i style="--c:${esc(e.color)}"></i>${e.time ? `<span class="num">${esc(tstr(e))}</span>` : ''}${esc(e.title)}${e.repeat ? '<span class="rp">↻</span>' : ''}${remText(e) ? '<span class="rp">🔔</span>' : ''}</div>`).join('')}${todosOn(k).map(t => `<div class="wtd${t.done ? ' done' : ''}"><button data-wck="${esc(t.id)}" aria-label="${esc(t.title)}を${t.done ? '未完了に戻す' : '完了にする'}"><i>${t.done ? '✓' : ''}</i></button>${esc(t.title)}</div>`).join('')}<input class="memo" data-memo="${k}" value="${esc(S.memos[k] || '')}" placeholder="メモ" maxlength="60" aria-label="${d.getMonth() + 1}月${d.getDate()}日のメモ" autocomplete="off"></div></div>`);
+    rows.push(`<div class="${cls}" data-k="${k}"><div class="wd"><span class="n">${d.getDate()}</span><span class="w">${WK[w]}</span>${h ? `<span class="h">${esc(h)}</span>` : ''}${t ? `<span class="badge${popKeys.has(k) ? ' pop' : ''}" style="--c:${esc(t.color)}" title="${esc(t.name)}">${esc(t.short)}</span>` : ''}</div><div class="wb">${t && t.start ? `<div class="st2">${esc(t.name)} ${esc(t.start)}〜${esc(t.end)}</div>` : ''}${es.map(e => `<div class="wev"><i style="--c:${esc(e.color)}"></i>${e.time ? `<span class="num">${esc(tstr(e))}</span>` : ''}${esc(e.title)}${e.repeat ? '<span class="rp">↻</span>' : ''}${remText(e) ? '<span class="rp">🔔</span>' : ''}</div>`).join('')}${todosOn(k).map(t => `<div class="wtd${t.done ? ' done' : ''}"><button data-wck="${esc(t.id)}" aria-label="${esc(t.title)}を${t.done ? '未完了に戻す' : '完了にする'}"><i>${t.done ? '✓' : ''}</i></button>${esc(t.title)}</div>`).join('')}${S.memos[k] ? `<div class="wmemo">✎ ${esc(S.memos[k])}</div>` : ''}<input class="memo" data-wadd="${k}" placeholder="＋ 予定を書く" maxlength="60" enterkeyhint="done" aria-label="${d.getMonth() + 1}月${d.getDate()}日に予定を追加" autocomplete="off"></div></div>`);
   }
   box.innerHTML = rows.join(''); popKeys = new Set();
   if (dir){ box.style.setProperty('--dx', dir > 0 ? '40px' : '-40px'); box.classList.remove('slide'); void box.offsetWidth; box.classList.add('slide'); }
@@ -801,7 +802,7 @@ $('grid').addEventListener('pointerdown', e => {
 function paintDay(k){ if (gesture.painted.has(k)) return; gesture.painted.add(k); setShift([k], gesture.val); if (gesture.val) popKeys.add(k); renderGrid(); }
 $('weekv').addEventListener('pointerdown', e => { if (e.target.closest('input')) return; gesture = { x:e.clientX, y:e.clientY, painted:new Set(), moved:false }; });
 $('weekv').addEventListener('click', e => { const ck = e.target.closest('[data-wck]'); if (ck){ toggleTodo(ck.dataset.wck); render(); return; } if (swiped || e.target.closest('input')) return; const r = e.target.closest('[data-k]'); if (r) openDay(r.dataset.k); });
-$('weekv').addEventListener('input', e => { const m = e.target.dataset.memo; if (m) setMemo(m, e.target.value); });
+$('weekv').addEventListener('change', e => { const k = e.target.dataset.wadd, title = e.target.value.trim(); if (!k || !title) return; snapshot(); putEvent({ id:rid('ev_'), date:k, time:'', end:'', title, color:pickColor, remind:'', repeat:'', until:'', skip:[] }); popKeys.add(k); render(); });
 $('weekv').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('memo')) e.target.blur(); });
 $('dMemo').addEventListener('input', e => { if (sel){ setMemo(sel, e.target.value); if (view === 'month') renderGrid(); else renderWeek(); } });
 document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-view]'); if (b && b.dataset.view !== view) setView(b.dataset.view); };
