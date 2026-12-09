@@ -1,5 +1,5 @@
 // オフラインでも開けるようにする。アプリ本体は「ネット優先」で更新を取り込み、フォントは保存したものを使う
-const CACHE = 'schedule-book-v5';
+const CACHE = 'schedule-book-v6';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
@@ -11,7 +11,7 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin){
     e.respondWith(fetch(req).then(r => { if (r.ok){ const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } return r; })
       .catch(() => caches.match(req, { ignoreSearch:true }).then(r => r || caches.match('./index.html'))));
-  } else if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)){
+  } else if (/(fonts\.googleapis|gstatic)\.com$/.test(url.hostname)){
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); return r; })));
   }
 });

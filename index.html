@@ -324,6 +324,7 @@ body{padding-bottom:0;overflow:hidden;overscroll-behavior:none}
   .grab{display:none}
 }
 @media(max-width:420px){.hbar{gap:4px}.hbar .btn.icon.sm{width:34px;min-height:34px}.hbar #today{min-height:34px;padding:2px 7px;font-size:13px}.hbar h1{font-size:21px;margin:0}.hbar h1 .y{display:none}}
+.menu .fb span{display:grid;line-height:1.3}.menu .fb small{font-size:11px;font-weight:500;color:var(--sub)}
 .bakbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--dock) + 12px);z-index:12;width:min(440px,calc(100% - 24px));background:var(--sheetc);color:var(--ink);border:1.5px solid var(--ink);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 8px 10px 14px;display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.4}
 .bakbar span{flex:1}
 .bakbar .go{border:0;border-radius:999px;background:var(--fill);color:var(--onfill);font-weight:900;padding:8px 14px;white-space:nowrap;font-size:14px}
@@ -365,6 +366,7 @@ body{padding-bottom:0;overflow:hidden;overscroll-behavior:none}
 
 <div class="scrim" id="scrim" hidden></div>
 <div class="menu" id="menu" role="menu" hidden>
+  <button role="menuitem" id="fbBtn" class="fb"><i>🔑</i><span>Googleでログイン</span></button>
   <button role="menuitem" data-m="paint"><i>🖌</i>まとめて入力（なぞって勤務）</button>
   <button role="menuitem" data-m="m-agenda"><i>📋</i>この先7日間</button>
   <button role="menuitem" data-m="m-sum"><i>📊</i>今月の勤務集計</button>
@@ -463,6 +465,58 @@ body{padding-bottom:0;overflow:hidden;overscroll-behavior:none}
 
 <script>
 {
+// ---- Firebase：Googleでログインして、端末どうしで同期 ----
+const FB_CONFIG = { apiKey:'AIzaSyBsSOVFDmUW3yddp1FCkBtBrTo3QN3eoQM', authDomain:'schedule-282d0.firebaseapp.com', projectId:'schedule-282d0', storageBucket:'schedule-282d0.firebasestorage.app', messagingSenderId:'953379914823', appId:'1:953379914823:web:c6d58ec8b9d2614af71d62' };
+const FBV = 'https://www.gstatic.com/firebasejs/10.12.2/';
+let fb = null, fbUserInfo = null, fbReadyRes; const fbReady = new Promise(r => { fbReadyRes = r; });
+async function fbLoad(){
+  if (fb) return fb;
+  const [A, U, F] = await Promise.all([import(FBV + 'firebase-app.js'), import(FBV + 'firebase-auth.js'), import(FBV + 'firebase-firestore.js')]);
+  const app = A.initializeApp(FB_CONFIG), auth = U.getAuth(app);
+  let db; try { db = F.initializeFirestore(app, { localCache:F.persistentLocalCache() }); } catch { db = F.getFirestore(app); }
+  return fb = { U, F, auth, db };
+}
+async function fbStart(){
+  try {
+    const { U, auth } = await fbLoad();
+    try { await U.getRedirectResult(auth); } catch (e){ fbErr(e); }
+    const u = await new Promise(res => { const off = U.onAuthStateChanged(auth, x => { off(); res(x); }); });
+    fbUserInfo = u ? { uid:u.uid, name:u.displayName || '', email:u.email || '' } : null;
+  } catch { fbUserInfo = null; }
+  fbReadyRes(); fbMenu();
+  return fbUserInfo && fbUserInfo.uid;
+}
+function fbColl(uid){
+  const { F, db } = fb, c = F.collection(db, 'users', uid, 'items');
+  return {
+    doc:id => ({ set:d => F.setDoc(F.doc(c, id), d), delete:() => F.deleteDoc(F.doc(c, id)) }),
+    onSnapshot:(cb, err) => F.onSnapshot(c, cb, err),
+  };
+}
+function fbErr(e){
+  const c = e && e.code || '';
+  if (!c || c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return;
+  const m = { 'auth/unauthorized-domain':'Firebaseの「承認済みドメイン」に sereness25-cyber.github.io を追加してください', 'auth/operation-not-allowed':'FirebaseでGoogleログインが有効になっていません', 'auth/network-request-failed':'ネットにつながっていません' }[c];
+  setSave('ログインできませんでした：' + (m || c));
+  if (typeof bakBar === 'function') bakBar('ログインできませんでした：' + (m || c));
+}
+async function fbLogin(){
+  try {
+    const { U, auth } = await fbLoad(), p = new U.GoogleAuthProvider(); p.setCustomParameters({ prompt:'select_account' });
+    try { await U.signInWithPopup(auth, p); }
+    catch (e){ if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported'].includes(e && e.code)) { await U.signInWithRedirect(auth, p); return; } throw e; }
+    location.reload();
+  } catch (e){ fbErr(e); }
+}
+async function fbLogout(){
+  if (!confirm('ログアウトしますか？（データはアカウントに残ります。この端末には今の内容が残ります）')) return;
+  try { const { U, auth } = await fbLoad(); await U.signOut(auth); } catch {}
+  location.reload();
+}
+function fbMenu(){
+  const b = document.getElementById('fbBtn'); if (!b) return;
+  b.innerHTML = fbUserInfo ? `<i>👤</i><span>${esc(fbUserInfo.email || fbUserInfo.name || 'ログイン中')}<small>同期中・タップでログアウト</small></span>` : '<i>🔑</i><span>Googleでログイン<small>ほかの端末と同期できます</small></span>';
+}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0');
@@ -563,10 +617,9 @@ async function connect(){
   loadLocal(); render();
   const timer = setTimeout(() => { if (mode !== 'db') setSave('この端末に保存しています'); }, 10000);
   try {
-    const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
-    const id = db && user ? await user.id() : null;
-    if (!id){ clearTimeout(timer); setSave('この端末に保存しています。ときどき「☰ → バックアップを保存」をしておくと安心です'); return; }
-    coll = db.collection('data/users/' + id);
+    const id = await fbStart();
+    if (!id){ clearTimeout(timer); setSave('この端末に保存しています。☰ →「Googleでログイン」で、ほかの端末とも同期できます'); return; }
+    coll = fbColl(id);
     coll.onSnapshot(snap => {
       clearTimeout(timer);
       const wasLocal = mode !== 'db'; mode = 'db';
@@ -579,11 +632,12 @@ async function connect(){
         else if (x.kind === 'types' && Array.isArray(x.list)) types = x.list;
         else if (x.kind === 'prefs') prefs = x; }
       for (const m of dirty){ for (const [k, v] of Object.entries(S.shifts)) if (k.startsWith(m)) sh[k] = v; for (const [k, v] of Object.entries(S.memos)) if (k.startsWith(m)) mm[k] = v; }
+      if (wasLocal && !snap.empty){ try { const j = localStorage.getItem(LKEY); if (j) localStorage.setItem('schedule.v1.beforeLogin', j); } catch {} }
       S.events = ev; S.shifts = sh; S.memos = mm; S.todos = td;
       if (types && !dirty.has('types')) S.types = types.map(t => ({ id:String(t.id), name:String(t.name), short:String(t.short), color:String(t.color), start:String(t.start || ''), end:String(t.end || '') }));
       if (prefs && !dirty.has('prefs')) S.prefs.weekStart = prefs.weekStart === 1 ? 1 : 0;
       if (!snap.metadata.hasPendingWrites) setSave('アカウントに保存しています。ほかの端末でも同じ内容が見られます');
-      render();
+      render(); saveLocal();
     }, e => setSave('読み込めませんでした：' + (e && e.message || e)));
   } catch { clearTimeout(timer); setSave('この端末に保存しています'); }
 }
@@ -1096,8 +1150,10 @@ $('bakIn').onchange = async e => {
     const j = JSON.parse(await f.text()), d = j && j.app === 'schedule-book' ? j.data : null;
     if (!d || typeof d.events !== 'object' || typeof d.shifts !== 'object') throw 0;
     if (hasData() && !confirm('今のデータを、このバックアップの内容に入れ替えます。よろしいですか？')) return;
+    const old = { ev:Object.keys(S.events), td:Object.keys(S.todos), mo:new Set([...Object.keys(S.shifts), ...Object.keys(S.memos)].map(k => k.slice(0, 7))) };
     S.events = d.events || {}; S.shifts = d.shifts || {}; S.memos = d.memos || {}; S.todos = d.todos || {};
     if (Array.isArray(d.types) && d.types.length) S.types = d.types; if (d.prefs) S.prefs = Object.assign(S.prefs || {}, d.prefs);
+    if (mode === 'db'){ old.ev.filter(id => !S.events[id]).forEach(id => write(id, null)); old.td.filter(id => !S.todos[id]).forEach(id => write(id, null)); old.mo.forEach(m => dirty.add(m)); migrate(); }
     saveLocal(); render(); ls.set(NKEY, '1');
     bakBar('バックアップから戻しました' + (j.savedAt ? `（${new Date(j.savedAt).toLocaleDateString('ja-JP')} の内容）` : ''));
   } catch { bakBar('このファイルは使えません。「schedule-backup.json」を選んでください'); }
@@ -1107,12 +1163,14 @@ $('menu').addEventListener('click', e => {
   closeAll(); if (b.dataset.bak === 'save') bakSave(); else $('bakIn').click();
 });
 // 起動時のお知らせ：データがあって7日以上保存していない → 保存をすすめる／データがない → 戻せることを案内
-setTimeout(() => {
+fbReady.then(() => setTimeout(() => {
+  if (fbUserInfo) return;
   const last = +ls.get(BKEY) || 0, snooze = +ls.get(SKEY) || 0, now = Date.now();
   if (hasData()){
     if (now - last > 7 * 864e5 && now > snooze) bakBar(last ? `最後のバックアップから${Math.floor((now - last) / 864e5)}日たちました` : 'データを守るため、バックアップを保存しましょう', '保存する', bakSave, () => ls.set(SKEY, String(now + 3 * 864e5)));
-  } else if (!ls.get(NKEY)) bakBar('前の端末のデータがあれば、バックアップから戻せます', '戻す', () => $('bakIn').click(), () => ls.set(NKEY, '1'));
-}, 1500);
+  } else if (!ls.get(NKEY)) bakBar('Googleでログインすると、前の端末のデータが使えます', 'ログイン', fbLogin, () => ls.set(NKEY, '1'));
+}, 800));
+$('fbBtn').onclick = () => { closeAll(); fbUserInfo ? fbLogout() : fbLogin(); };
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 navigator.storage?.persist?.().catch(() => {});
 }
