@@ -6,7 +6,7 @@
 import admin from 'firebase-admin';
 import webpush from 'web-push';
 
-const VAPID_PUBLIC = 'BG9E7ieyEkDZ85u3WaEIfbznkJDxoOgQ9m_heSinWJQafI_1q7ilQ3JVfWtoajuqUYTBEF-fJ2M_cTpowJqUbM8';
+const VAPID_PUBLIC = 'BACbmPITLHcG4-QCS_9mKGSNSyvLJGZPIbQGrlOOnsicOZDbc3pUEX0nmSdzZw7t3dd3mG0NhUwQuXmtRnF8q7w';
 const APP_URL = 'https://sereness25-cyber.github.io/schedule/';
 const JST = 9 * 3600e3, MIN = 60e3, DAY = 864e5;
 const WK = ['日', '月', '火', '水', '木', '金', '土'];

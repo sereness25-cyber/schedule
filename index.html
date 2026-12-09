@@ -1185,7 +1185,7 @@ fbReady.then(() => setTimeout(() => {
   } else if (!ls.get(NKEY)) bakBar('Googleでログインすると、前の端末のデータが使えます', 'ログイン', fbLogin, () => ls.set(NKEY, '1'));
 }, 800));
 // ---- プッシュ通知 ----
-const VAPID_PUBLIC = 'BG9E7ieyEkDZ85u3WaEIfbznkJDxoOgQ9m_heSinWJQafI_1q7ilQ3JVfWtoajuqUYTBEF-fJ2M_cTpowJqUbM8';
+const VAPID_PUBLIC = 'BACbmPITLHcG4-QCS_9mKGSNSyvLJGZPIbQGrlOOnsicOZDbc3pUEX0nmSdzZw7t3dd3mG0NhUwQuXmtRnF8q7w';
 const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
 const subId = ep => { let h = 0; for (const c of ep) h = (h * 31 + c.charCodeAt(0)) | 0; return 'push_' + (h >>> 0).toString(36); };
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
