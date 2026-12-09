@@ -1,0 +1,10 @@
+{
+  "name": "schedule-notify",
+  "private": true,
+  "type": "module",
+  "description": "スケジュール帳：アプリを閉じていても通知を送る（GitHub Actions で5分ごとに実行）",
+  "dependencies": {
+    "firebase-admin": "12.1.0",
+    "web-push": "3.6.7"
+  }
+}

@@ -334,6 +334,9 @@ html,body{overflow-x:hidden}
 .bakbar .go{border:0;border-radius:999px;background:var(--fill);color:var(--onfill);font-weight:900;padding:8px 14px;white-space:nowrap;font-size:14px}
 .bakbar .x{border:0;background:none;color:var(--sub);font-size:20px;width:32px;height:32px;flex:0 0 auto}
 @media(max-width:600px){body:not(.docked) .bakbar{bottom:calc(74px + env(safe-area-inset-bottom,0px))}}
+.pushbox{display:grid;gap:8px;background:var(--paper);border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px}
+.pushbox p{margin:0;color:var(--sub)}.pushbox small{color:var(--sub);font-size:12px}
+.pushbox .row{display:flex;gap:8px;flex-wrap:wrap}.pushbox label{display:flex;gap:8px;align-items:center}
 </style>
 
 <div class="band"><div class="book">
@@ -374,7 +377,7 @@ html,body{overflow-x:hidden}
   <button role="menuitem" data-m="paint"><i>🖌</i>まとめて入力（なぞって勤務）</button>
   <button role="menuitem" data-m="m-agenda"><i>📋</i>この先7日間</button>
   <button role="menuitem" data-m="m-sum"><i>📊</i>今月の勤務集計</button>
-  <button role="menuitem" data-m="m-rem"><i>🔔</i>リマインダー・カレンダーに送る</button>
+  <button role="menuitem" data-m="m-rem"><i>🔔</i>通知・リマインダー</button>
   <button role="menuitem" data-m="m-set"><i>⚙️</i>勤務の種類・設定</button>
   <button role="menuitem" data-bak="save"><i>💾</i>バックアップを保存</button>
   <button role="menuitem" data-bak="load"><i>↩️</i>バックアップから戻す</button>
@@ -393,8 +396,15 @@ html,body{overflow-x:hidden}
 <section class="modal" id="m-rem" role="dialog" aria-label="リマインダー" hidden>
   <div class="mh"><h3>🔔 リマインダー</h3><button class="btn icon sm" data-close aria-label="閉じる">×</button></div>
   <div class="rem" id="rem"></div>
+  <div class="pushbox" id="pushBox">
+    <b>📲 アプリを閉じていても通知する</b>
+    <p id="pushMsg">予定の🔔と、毎朝のまとめ（今日の勤務・予定・ToDo）がiPhoneに届きます。</p>
+    <div class="row"><button class="btn solid" id="pushBtn">通知をオンにする</button><button class="btn" id="pushOff" hidden>オフにする</button></div>
+    <label>毎朝のまとめ <select id="morning"><option value="">送らない</option><option>05:00</option><option>05:30</option><option>06:00</option><option>06:30</option><option>07:00</option><option>07:30</option><option>08:00</option><option>08:30</option><option>09:00</option><option>10:00</option></select></label>
+    <small>※ 時間は数分〜15分ほど遅れることがあります。予定ごとの通知は、予定を開いて「🔔 通知」で選べます。</small>
+  </div>
   <div class="ics" id="icsBox">
-    <p style="margin:0">このページを開いている間は、時間になると画面に通知が出ます。<b style="color:var(--ink)">閉じていても通知を受けたいとき</b>は、iPhoneのカレンダーに送ってください（通知つきで登録されます）。</p>
+    <p style="margin:0"><b style="color:var(--ink)">iPhoneのカレンダーにも送れます</b>（通知つきで登録されます）。</p>
     <label><input type="checkbox" id="icsAll"> 通知のない予定も一緒に送る</label>
     <label><input type="checkbox" id="icsShift"> 勤務も一緒に送る</label>
     <button class="btn solid" id="icsBtn">📅 カレンダーに送る（.ics）</button>
@@ -639,7 +649,7 @@ async function connect(){
       if (wasLocal && !snap.empty){ try { const j = localStorage.getItem(LKEY); if (j) localStorage.setItem('schedule.v1.beforeLogin', j); } catch {} }
       S.events = ev; S.shifts = sh; S.memos = mm; S.todos = td;
       if (types && !dirty.has('types')) S.types = types.map(t => ({ id:String(t.id), name:String(t.name), short:String(t.short), color:String(t.color), start:String(t.start || ''), end:String(t.end || '') }));
-      if (prefs && !dirty.has('prefs')) S.prefs.weekStart = prefs.weekStart === 1 ? 1 : 0;
+      if (prefs && !dirty.has('prefs')){ S.prefs.weekStart = prefs.weekStart === 1 ? 1 : 0; if (typeof prefs.morning === 'string') S.prefs.morning = prefs.morning; }
       if (!snap.metadata.hasPendingWrites) setSave('アカウントに保存しています。ほかの端末でも同じ内容が見られます');
       render(); saveLocal();
     }, e => setSave('読み込めませんでした：' + (e && e.message || e)));
@@ -1023,7 +1033,7 @@ function showAlarm(){
 }
 $('alOk').onclick = () => { $('alarm').hidden = true; showAlarm(); };
 $('alTitle').onclick = () => { const k = $('alarm').dataset.k; $('alarm').hidden = true; openDay(k); showAlarm(); };
-function notify(e, k){ try { if ('Notification' in window && Notification.permission === 'granted') new Notification('🔔 ' + e.title, { body:tstr(e), tag:e.id + k }); } catch {} }
+function notify(e, k){ try { if (!('Notification' in window) || Notification.permission !== 'granted') return; const o = { body:tstr(e), tag:e.id + '@' + k }; if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification('🔔 ' + e.title, o)); else new Notification('🔔 ' + e.title, o); } catch {} }
 setInterval(tick, 20000); setTimeout(tick, 1500);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 
@@ -1174,6 +1184,50 @@ fbReady.then(() => setTimeout(() => {
     if (now - last > 7 * 864e5 && now > snooze) bakBar(last ? `最後のバックアップから${Math.floor((now - last) / 864e5)}日たちました` : 'データを守るため、バックアップを保存しましょう', '保存する', bakSave, () => ls.set(SKEY, String(now + 3 * 864e5)));
   } else if (!ls.get(NKEY)) bakBar('Googleでログインすると、前の端末のデータが使えます', 'ログイン', fbLogin, () => ls.set(NKEY, '1'));
 }, 800));
+// ---- プッシュ通知 ----
+const VAPID_PUBLIC = 'BG9E7ieyEkDZ85u3WaEIfbznkJDxoOgQ9m_heSinWJQafI_1q7ilQ3JVfWtoajuqUYTBEF-fJ2M_cTpowJqUbM8';
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+const subId = ep => { let h = 0; for (const c of ep) h = (h * 31 + c.charCodeAt(0)) | 0; return 'push_' + (h >>> 0).toString(36); };
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+async function pushState(){
+  const msg = $('pushMsg'), on = $('pushBtn'), off = $('pushOff');
+  $('morning').value = S.prefs.morning ?? '07:00';
+  let sub = null; try { sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); } catch {}
+  const ok = sub && Notification.permission === 'granted';
+  on.hidden = !!ok; off.hidden = !ok;
+  msg.textContent = ok ? '✅ この端末に通知が届きます。' : !fbUserInfo ? '通知を使うには、先に「Googleでログイン」してください。' : !('PushManager' in window) ? (/iPhone|iPad/.test(navigator.userAgent) && !standalone() ? 'iPhoneでは、ホーム画面に追加したアプリから開くと通知をオンにできます。' : 'この端末・ブラウザは通知に対応していません。') : Notification.permission === 'denied' ? '通知が拒否されています。iPhoneの「設定」→「通知」→「スケジュール帳」で許可してください。' : '予定の🔔と、毎朝のまとめ（今日の勤務・予定・ToDo）がこの端末に届きます。';
+}
+async function pushOn(){
+  if (!fbUserInfo){ closeAll(); bakBar('通知を使うには、先にGoogleでログインしてください', 'ログイン', fbLogin); return; }
+  if (!('PushManager' in window) || !('Notification' in window)){ pushState(); return; }
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted'){ pushState(); return; }
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64u(VAPID_PUBLIC) });
+    const j = sub.toJSON();
+    write(subId(j.endpoint), { kind:'push', endpoint:j.endpoint, keys:j.keys, created:Date.now(), ua:navigator.userAgent.slice(0, 120) });
+    if (S.prefs.morning === undefined){ S.prefs.morning = '07:00'; queue('prefs'); }
+    try { localStorage.setItem('schedule.pushAsk', '1'); } catch {}
+    reg.showNotification('🔔 通知がオンになりました', { body:'予定やToDoを、この端末にお知らせします', tag:'hello' });
+  } catch (e){ $('pushMsg').textContent = '通知をオンにできませんでした：' + (e && e.message || e); return; }
+  pushState();
+}
+async function pushOffFn(){
+  try { const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (sub){ write(subId(sub.endpoint), null); await sub.unsubscribe(); } } catch {}
+  pushState();
+}
+$('pushBtn').onclick = pushOn; $('pushOff').onclick = pushOffFn;
+$('morning').onchange = e => { S.prefs.morning = e.target.value; queue('prefs'); };
+document.querySelector('[data-m="m-rem"]').addEventListener('click', () => pushState());
+// ログイン中で通知がまだなら、一度だけ案内
+fbReady.then(() => setTimeout(async () => {
+  if (!fbUserInfo || !('PushManager' in window) || !standalone()) return;
+  try { if (localStorage.getItem('schedule.pushAsk')) return; } catch {}
+  let sub = null; try { sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); } catch {}
+  if (sub && Notification.permission === 'granted') return;
+  bakBar('予定やToDoを通知でお知らせできます', 'オンにする', pushOn, () => { try { localStorage.setItem('schedule.pushAsk', '1'); } catch {} });
+}, 1500));
 $('fbBtn').onclick = () => { closeAll(); fbUserInfo ? fbLogout() : fbLogin(); };
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 navigator.storage?.persist?.().catch(() => {});
