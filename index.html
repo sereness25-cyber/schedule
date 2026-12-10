@@ -398,6 +398,20 @@ html,body{overflow-x:hidden}
 @media(max-width:600px){.cell .shm{align-self:center;font-size:9.5px;padding:0 3px}}
 .wd .shm{margin-top:4px;align-self:center}
 .ag .shm{align-self:auto;font-size:12px;padding:1px 6px;white-space:normal}
+.nfmt{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--sub);flex:none}.nfmt .btn{min-height:36px;padding:0 12px;font-size:13px}
+.nl .nck{grid-column:1;font:700 12px Outfit,"Zen Kaku Gothic New",sans-serif;color:var(--sub)}.nl .nck.all{color:#3f8f6b}
+.tdy{display:grid;gap:4px;margin:0 0 12px}.tdy h4{margin:0;font-size:12px;font-weight:900;color:var(--sub);letter-spacing:.06em}
+.tdyr{display:flex;gap:10px;align-items:center;min-height:36px;border:0;background:var(--sheetc);border-radius:10px;padding:4px 10px;text-align:left;color:var(--ink);font-size:15px;width:100%}
+.tdyr .badge{transform:none}.tdyr .tdyt{font-size:13px;color:var(--sub);min-width:3.2em}.tdyr .ck{width:32px;height:32px;margin:-4px 0 -4px -6px}
+.tdyr small.late{color:var(--shu);font-weight:700}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
+.tdyauto{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--sub);margin-top:4px}
+#fQ{width:100%;border:1px solid var(--line);background:var(--sheetc);border-radius:12px;padding:8px 12px;min-height:44px;color:var(--ink);margin-bottom:10px}
+#fRes h4{margin:10px 0 4px;font-size:12px;font-weight:900;color:var(--sub);letter-spacing:.06em}
+.fr{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);background:none;padding:8px 4px;color:var(--ink);font-size:14px}
+.fr .fd{font-size:12px;font-weight:700;color:var(--sub)}.fr small{color:var(--sub)}
+.fr mark{background:color-mix(in srgb,#f5c542 55%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.fnone{color:var(--sub);font-size:14px;text-align:center;margin:18px 0}
 .shset{display:grid;gap:6px;font-size:14px;margin-top:12px}.shset select{min-height:40px}
 .pwf .btn.face{background:var(--sel);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .pwforgot{font-size:13px;color:var(--sub)}.pwforgot p{margin:6px 0}
@@ -538,6 +552,7 @@ body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);
       <div class="nbar"><button type="button" class="btn" id="nBack">‹ 一覧</button><span id="nWhen"></span><button type="button" class="btn" id="nPin" aria-pressed="false">📌</button><label class="btn" id="nPhoto" aria-label="写真を貼る">📷<input type="file" id="nFile" accept="image/*" multiple hidden></label><button type="button" class="btn" id="nCol" aria-label="色">🎨</button><button type="button" class="btn" id="nDel" aria-label="このメモを消す">🗑</button></div>
       <div class="ncols" id="nCols" hidden></div>
       <div class="nimgs" id="nImgs" hidden></div>
+      <div class="nfmt"><button type="button" class="btn sm" id="nChk">☑ チェック項目</button><span>行の頭の □ をタップでチェック</span></div>
       <textarea id="nBody" placeholder="ここにメモを書く&#10;（1行目がタイトルになります）" aria-label="メモ"></textarea>
     </div>
   </div>
@@ -557,6 +572,8 @@ body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);
 <div class="menu" id="menu" role="menu" hidden>
   <button role="menuitem" id="fbBtn" class="fb"><i>🔑</i><span>Googleでログイン</span></button>
   <button role="menuitem" data-m="paint"><i>🖌</i>まとめて入力（なぞって勤務）</button>
+  <button role="menuitem" data-m="m-today"><i>☀️</i>今日のまとめ</button>
+  <button role="menuitem" data-m="m-find"><i>🔍</i>さがす（予定・ToDo・メモ）</button>
   <button role="menuitem" data-m="m-agenda"><i>📋</i>この先7日間</button>
   <button role="menuitem" data-m="m-sum"><i>📊</i>今月の勤務集計</button>
   <button role="menuitem" data-m="m-rem"><i>🔔</i>通知・リマインダー</button>
@@ -567,6 +584,16 @@ body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);
   <button role="menuitem" data-m="m-help"><i>❔</i>使い方</button>
   <p class="ms" id="save">読み込み中…</p>
 </div>
+<section class="modal" id="m-today" role="dialog" aria-label="今日のまとめ" hidden>
+  <div class="mh"><h3 id="tdyH">☀️ 今日</h3><button class="btn icon sm" data-close aria-label="閉じる">×</button></div>
+  <div id="tdyBody"></div>
+  <label class="tdyauto"><input type="checkbox" id="tdyAuto"> 毎日、はじめて開いたときに出す</label>
+</section>
+<section class="modal" id="m-find" role="dialog" aria-label="さがす" hidden>
+  <div class="mh"><h3>🔍 さがす</h3><button class="btn icon sm" data-close aria-label="閉じる">×</button></div>
+  <input type="search" id="fQ" placeholder="予定・ToDo・メモの言葉" autocomplete="off" enterkeyhint="search" aria-label="さがす言葉">
+  <div id="fRes"><p class="fnone">言葉を入れると、予定・ToDo・メモ・日のメモをまとめてさがします</p></div>
+</section>
 <section class="modal" id="m-agenda" role="dialog" aria-label="この先7日間" hidden>
   <div class="mh"><h3>📋 この先7日間</h3><button class="btn icon sm" data-close aria-label="閉じる">×</button></div>
   <div id="agenda"></div>
@@ -951,7 +978,7 @@ function render(dir){ queueMicrotask(renderRem);
   document.querySelectorAll('.tabs [data-view]').forEach(b => b.setAttribute('aria-selected', b.dataset.view === view));
   $('prev').setAttribute('aria-label', view === 'week' ? '前の週' : view === 'year' ? '前の年' : '前の月'); $('next').setAttribute('aria-label', view === 'week' ? '次の週' : view === 'year' ? '次の年' : '次の月');
   if (view === 'week') renderWeek(dir); else if (view === 'todo') renderTodo(); else if (view === 'year') renderYear(dir); else if (view === 'shop') renderShop(dir); else if (view === 'note') renderNotes(); else renderGrid(dir);
-  renderDock(); renderAgenda(); renderSum(); renderTypes(); $('weekStart').value = String(S.prefs.weekStart); $('shopCal').value = shopPref(); applyLook(); }
+  renderDock(); renderAgenda(); renderSum(); renderTypes(); if (!$('m-today').hidden) renderToday(); $('weekStart').value = String(S.prefs.weekStart); $('shopCal').value = shopPref(); applyLook(); }
 // ---- きせかえ（背景の写真・紙の色・文字の色・書き込みの文字・明るさ） ----
 const INKS = [['ai', '藍', '#1d2b5c'], ['sumi', '墨', '#2b2b2b'], ['cha', '茶', '#5c3d24'], ['midori', '深緑', '#24544a'], ['wine', 'ワイン', '#7a2444'], ['murasaki', '紫', '#4a3a8c'], ['momo', '桃', '#a8395f']];
 const PAPERS = [['cream', 'クリーム', '#fffdf7', '#ece7dc'], ['white', '白', '#ffffff', '#e8eaef'], ['sakura', '桜', '#fff6f7', '#f2dfe3'], ['sora', '空', '#f6faff', '#dbe6f1'], ['mint', 'ミント', '#f6fbf7', '#d9eadf'], ['lemon', 'レモン', '#fffdea', '#ede6c3']];
@@ -1085,7 +1112,7 @@ const NCOL = [['', '白'], ['#f7d9d9', '桃'], ['#fbe6c4', '橙'], ['#f8f0b8', '
 let noteEdit = null, noteT = null, noteQ = '', pwOn = false;
 const imgTrash = {}, imgPending = new Set();
 const hasNote = n => !!(n.body.trim() || (n.imgs || []).length);
-const noteTitle = n => (n.body.split('\n').find(l => l.trim()) || ((n.imgs || []).length ? '写真' : '新しいメモ')).trim();
+const noteTitle = n => (n.body.split('\n').find(l => l.trim()) || ((n.imgs || []).length ? '写真' : '新しいメモ')).replace(/^[□☑] /, '').trim();
 const noteWhen = t => { if (!t) return ''; const d = new Date(t), k = ymd(d); return k === today ? `${d.getHours()}:${pad(d.getMinutes())}` : k.slice(0, 4) === today.slice(0, 4) ? `${d.getMonth() + 1}/${d.getDate()}` : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
 function putNote(n){ S.notes[n.id] = n; write(n.id, { kind:'note', ...n }); }
 function flushNote(){ if (!noteT) return; clearTimeout(noteT); noteT = null; const n = S.notes[noteEdit]; if (n) putNote(n); }
@@ -1117,7 +1144,7 @@ function renderNotes(){
   const list = Object.values(S.notes).filter(x => hasNote(x) && (!q || x.body.toLowerCase().includes(q))).sort((a, b) => b.pin - a.pin || b.updated - a.updated);
   $('nItems').innerHTML = list.length ? `<ul class="nl">${list.map(x => { const lines = x.body.split('\n').filter(l => l.trim()), t = noteTitle(x), rest = lines.slice(1).join(' ').trim();
     const th = (x.imgs || []).map(id => S.imgs[id]).find(Boolean), np = (x.imgs || []).length;
-    return `<li><button data-nid="${esc(x.id)}" class="${th ? 'hp' : ''}" style="--nc:${esc(x.color || 'var(--sheetc)')}">${th ? `<span class="nth"><img src="${esc(th.data)}" alt="" loading="lazy">${np > 1 ? `<em>${np}</em>` : ''}</span>` : ''}<b>${x.pin ? '📌 ' : ''}${esc(t)}</b><span class="np">${esc(rest.slice(0, 80)) || (np && !x.body.trim() ? `<i>📷 写真${np}枚</i>` : '<i>本文なし</i>')}</span><span class="nw">${noteWhen(x.updated)}</span></button></li>`; }).join('')}</ul>`
+    return `<li><button data-nid="${esc(x.id)}" class="${th ? 'hp' : ''}" style="--nc:${esc(x.color || 'var(--sheetc)')}">${th ? `<span class="nth"><img src="${esc(th.data)}" alt="" loading="lazy">${np > 1 ? `<em>${np}</em>` : ''}</span>` : ''}<b>${x.pin ? '📌 ' : ''}${esc(t)}</b><span class="np">${esc(rest.slice(0, 80)) || (np && !x.body.trim() ? `<i>📷 写真${np}枚</i>` : '<i>本文なし</i>')}</span><span class="nw">${noteWhen(x.updated)}</span>${(() => { const [d, c] = chkCount(x.body); return c ? `<span class="nck${d === c ? ' all' : ''}">☑ ${d}/${c}</span>` : ''; })()}</button></li>`; }).join('')}</ul>`
     : `<p class="nempty">${q ? 'みつかりませんでした' : 'まだメモがありません。<br>「＋ 新しいメモ」から書けます'}</p>`;
 }
 $('nNew').onclick = () => { const id = rid('nt_'), now = Date.now(); S.notes[id] = { id, body:'', pin:false, color:'', created:now, updated:now }; openNote(id); };
@@ -1179,6 +1206,29 @@ $('nvDel').onclick = () => {
   $('nvClose').onclick(); toast('写真を消しました'); renderNotes();
 };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('nView').hidden) $('nvClose').onclick(); });
+// メモのチェック項目：行の頭が「□ 」「☑ 」の行。□ をタップでチェック、改行で次の □ が出る
+const nTA = () => $('nBody'), nFire = () => nTA().dispatchEvent(new Event('input'));
+const lineAt = (v, p) => { const a = v.lastIndexOf('\n', p - 1) + 1; let b = v.indexOf('\n', p); if (b < 0) b = v.length; return [a, b]; };
+$('nChk').onclick = () => {
+  const t = nTA(), v = t.value, p = t.selectionStart ?? v.length, [a] = lineAt(v, p), head = v.slice(a, a + 2);
+  if (head === '□ ' || head === '☑ '){ t.value = v.slice(0, a) + v.slice(a + 2); t.setSelectionRange(Math.max(a, p - 2), Math.max(a, p - 2)); }
+  else { t.value = v.slice(0, a) + '□ ' + v.slice(a); t.setSelectionRange(p + 2, p + 2); }
+  t.focus(); nFire();
+};
+nTA().addEventListener('click', () => {
+  const t = nTA(), v = t.value, p = t.selectionStart; if (p !== t.selectionEnd) return; const [a, b] = lineAt(v, p), c = v[a];
+  if ((c === '□' || c === '☑') && v[a + 1] === ' ' && p - a <= 1){ t.value = v.slice(0, a) + (c === '□' ? '☑' : '□') + v.slice(a + 1); t.setSelectionRange(b, b); nFire(); }
+});
+nTA().addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229 || e.shiftKey) return;
+  const t = nTA(), v = t.value, p = t.selectionStart; if (p !== t.selectionEnd) return; const [a, b] = lineAt(v, p), head = v.slice(a, a + 2);
+  if (head !== '□ ' && head !== '☑ ') return;
+  e.preventDefault();
+  if (v.slice(a + 2, b).trim() === ''){ t.value = v.slice(0, a) + v.slice(a + 2); t.setSelectionRange(a, a); }
+  else { t.value = v.slice(0, p) + '\n□ ' + v.slice(p); t.setSelectionRange(p + 3, p + 3); }
+  nFire();
+});
+const chkCount = body => { let n = 0, d = 0; for (const l of body.split('\n')){ if (l.startsWith('□ ')) n++; else if (l.startsWith('☑ ')){ n++; d++; } } return [d, n]; };
 window.addEventListener('pagehide', flushNote);
 // ---- パスワードメモ（マスターパスワードで暗号化。保存されるのは暗号文だけ） ----
 const TE = new TextEncoder(), TD = new TextDecoder();
@@ -1357,6 +1407,62 @@ $('pwv').addEventListener('submit', async e => {
   } catch (err){ vMsg = 'うまくいきませんでした。もう一度お試しください'; busy(''); renderVault(); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushNote(); });
+// ---- 今日のまとめ（勤務・予定・ToDo・お店・明日・ピンのメモ） ----
+const TKEY = 'schedule.todayAuto', TSKEY = 'schedule.todayShown';
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } }, lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+function renderToday(){
+  const d = parse(today), k = today, tm = addDays(today, 1), t = typeOf(S.shifts[k]), es = evsOn(k), h = holi(k);
+  $('tdyH').textContent = `☀️ ${d.getMonth() + 1}月${d.getDate()}日（${WK[d.getDay()]}）${h ? ' ' + h : ''}`;
+  const sec = (title, body) => body ? `<section class="tdy"><h4>${title}</h4>${body}</section>` : '';
+  const shiftLine = (x) => x ? `<div class="tdyr"><span class="badge" style="--c:${esc(x.color)}">${esc(x.short)}</span><span>${esc(x.name)}${x.start ? ` <span class="num">${esc(x.start)}〜${esc(x.end)}</span>` : ''}</span></div>` : '';
+  const evLines = list => list.map(e => `<button class="tdyr" data-tgo="${k}"><span class="num tdyt">${e.time ? esc(tstr(e)) : '終日'}</span><span><i class="dot" style="--c:${esc(e.color)}"></i>${esc(e.title)}</span></button>`).join('');
+  const late = Object.values(S.todos).filter(x => !x.done && x.due && x.due < k), now = Object.values(S.todos).filter(x => !x.done && x.due === k);
+  const tdLines = [...late, ...now].map(x => `<div class="tdyr"><button class="ck" data-tdyck="${esc(x.id)}" aria-label="${esc(x.title)}を完了にする"><i></i></button><span>${esc(x.title)}${x.repeat ? ' ↻' : ''}${x.due < k ? ' <small class="late">期限切れ</small>' : ''}</span></div>`).join('');
+  let shopL = '';
+  if (shopPref() !== 'off' && typeof shopDay === 'function'){ loadShop(); const bd = ymd(new Date(Date.now() - 5 * 3600000)), sd = shopDay(bd);
+    if (sd) shopL = `<button class="tdyr" data-tview="shop"><span class="shm s-${sd.cls}">${sd.cls === 'off' || sd.cls === 'rin' ? esc(sd.text) : '営業'}</span><span>${sd.cls === 'off' || sd.cls === 'rin' ? '' : esc(sd.text)}${sd.note ? ' ・' + esc(sd.note) : ''}${sd.evs.map(e => ' ★' + esc(e)).join('')}</span></button>`; }
+  const tt = typeOf(S.shifts[tm]), tes = evsOn(tm);
+  const tmL = (tt || tes.length) ? `${shiftLine(tt)}${tes.map(e => `<button class="tdyr" data-tgo="${tm}"><span class="num tdyt">${e.time ? esc(tstr(e)) : '終日'}</span><span><i class="dot" style="--c:${esc(e.color)}"></i>${esc(e.title)}</span></button>`).join('')}` : '';
+  const pins = Object.values(S.notes || {}).filter(n => n.pin && hasNote(n)).sort((a, b) => b.updated - a.updated).slice(0, 4).map(n => `<button class="tdyr" data-tnote="${esc(n.id)}"><span>📌 ${esc(noteTitle(n))}</span></button>`).join('');
+  const memo = S.memos[k] ? `<div class="tdyr"><span>✎ ${esc(S.memos[k])}</span></div>` : '';
+  const body = sec('勤務', shiftLine(t)) + sec('予定', evLines(es) + memo) + sec(`ToDo${late.length + now.length ? ` <span class="num">${late.length + now.length}</span>` : ''}`, tdLines) + sec('🏠 お店', shopL) + sec(`明日 ${parse(tm).getMonth() + 1}/${parse(tm).getDate()}（${WK[parse(tm).getDay()]}）`, tmL) + sec('ピンのメモ', pins);
+  $('tdyBody').innerHTML = body || '<p class="fnone">今日の予定はありません。ゆっくりどうぞ ☕</p>';
+  $('tdyAuto').checked = lsGet(TKEY) !== '0';
+}
+$('tdyAuto').onchange = e => { lsSet(TKEY, e.target.checked ? '1' : '0'); toast(e.target.checked ? '毎日はじめに今日のまとめを出します' : '今日のまとめを自動で出さないようにしました', true); };
+$('tdyBody').addEventListener('click', e => {
+  const ck = e.target.closest('[data-tdyck]'); if (ck){ toggleTodo(ck.dataset.tdyck); render(); return; }
+  const g = e.target.closest('[data-tgo]'), v = e.target.closest('[data-tview]'), n = e.target.closest('[data-tnote]');
+  if (g){ closeAll(); if (view !== 'month' && view !== 'week') setView('month'); openDay(g.dataset.tgo); }
+  else if (v){ closeAll(); setView(v.dataset.tview); }
+  else if (n){ closeAll(); setView('note'); openNote(n.dataset.tnote); }
+});
+function maybeToday(){ if (lsGet(TKEY) === '0' || lsGet(TSKEY) === today || !$('menu').hidden || document.querySelector('.modal:not([hidden])')) return; lsSet(TSKEY, today); openModal('m-today'); }
+// ---- さがす（予定・ToDo・メモ・日のメモをまとめて） ----
+const hl = (t, q) => { const i = t.toLowerCase().indexOf(q); if (i < 0) return esc(t); const a = Math.max(0, i - 20); return (a ? '…' : '') + esc(t.slice(a, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length, i + q.length + 40)); };
+const dlab = k => { const d = parse(k); return `${d.getFullYear() !== +today.slice(0, 4) ? d.getFullYear() + '/' : ''}${d.getMonth() + 1}/${d.getDate()}（${WK[d.getDay()]}）`; };
+function nextOcc(e){ if (!e.repeat) return e.date; let k = e.date > today ? e.date : today; for (let i = 0; i < 800; i++, k = addDays(k, 1)){ if (e.until && k > e.until) break; if (occurs(e, k)) return k; } return e.date; }
+function findRun(){
+  const q = $('fQ').value.trim().toLowerCase(), out = [];
+  if (!q){ $('fRes').innerHTML = '<p class="fnone">言葉を入れると、予定・ToDo・メモ・日のメモをまとめてさがします</p>'; return; }
+  const ev = Object.values(S.events).filter(e => e.title.toLowerCase().includes(q)).map(e => ({ e, k:nextOcc(e) })).sort((a, b) => (a.k < today) - (b.k < today) || (a.k < today ? b.k.localeCompare(a.k) : a.k.localeCompare(b.k))).slice(0, 40);
+  if (ev.length) out.push(`<h4>予定 <span class="num">${ev.length}</span></h4>` + ev.map(({ e, k }) => `<button class="fr" data-fgo="${k}"><span class="fd">${dlab(k)}</span><span><i class="dot" style="--c:${esc(e.color)}"></i>${hl(e.title, q)}${e.repeat ? ` <small>${esc(repText(e))}</small>` : ''}${e.time ? ` <small class="num">${esc(tstr(e))}</small>` : ''}</span></button>`).join(''));
+  const td = Object.values(S.todos).filter(t => (t.title + ' ' + (t.items || []).map(i => i.t).join(' ')).toLowerCase().includes(q)).sort((a, b) => a.done - b.done || b.created - a.created).slice(0, 40);
+  if (td.length) out.push(`<h4>ToDo <span class="num">${td.length}</span></h4>` + td.map(t => `<button class="fr" data-fview="todo"><span class="fd">${t.done ? '✓ 完了' : t.due ? dlab(t.due) : '期限なし'}</span><span>${hl(t.title.toLowerCase().includes(q) ? t.title : (t.items || []).map(i => i.t).find(x => x.toLowerCase().includes(q)) || t.title, q)}</span></button>`).join(''));
+  const nt = Object.values(S.notes || {}).filter(n => hasNote(n) && n.body.toLowerCase().includes(q)).sort((a, b) => b.updated - a.updated).slice(0, 40);
+  if (nt.length) out.push(`<h4>メモ <span class="num">${nt.length}</span></h4>` + nt.map(n => `<button class="fr" data-fnote="${esc(n.id)}"><span class="fd">${esc(noteTitle(n))}</span><span>${hl(n.body.replace(/\n/g, ' '), q)}</span></button>`).join(''));
+  const dm = Object.entries(S.memos).filter(([, v]) => v.toLowerCase().includes(q)).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 40);
+  if (dm.length) out.push(`<h4>日のメモ <span class="num">${dm.length}</span></h4>` + dm.map(([k, v]) => `<button class="fr" data-fgo="${k}"><span class="fd">${dlab(k)}</span><span>${hl(v, q)}</span></button>`).join(''));
+  $('fRes').innerHTML = out.join('') || '<p class="fnone">みつかりませんでした</p>';
+}
+$('fQ').addEventListener('input', findRun);
+$('fQ').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); });
+$('fRes').addEventListener('click', e => {
+  const g = e.target.closest('[data-fgo]'), v = e.target.closest('[data-fview]'), n = e.target.closest('[data-fnote]');
+  if (g){ closeAll(); if (view !== 'month' && view !== 'week') setView('month'); openDay(g.dataset.fgo); }
+  else if (v){ closeAll(); setView(v.dataset.fview); }
+  else if (n){ closeAll(); setView('note'); openNote(n.dataset.fnote); }
+});
 function renderGrid(dir){
   const y = cur.getFullYear(), m = cur.getMonth(), ws = S.prefs.weekStart;
   $('year').textContent = y + '年'; $('month').textContent = (m + 1) + '月';
@@ -1826,14 +1932,20 @@ $('scrim').onclick = closeAll;
 $('menu').onclick = e => {
   const b = e.target.closest('[data-m]'); if (!b) return; const m = b.dataset.m; closeAll();
   if (m === 'paint'){ startPaint(); return; }
-  render(); $('scrim').className = 'scrim'; $('scrim').hidden = false; $(m).hidden = false; $(m).scrollTop = 0; $(m).querySelector('[data-close]').focus();
+  openModal(m);
 };
+function openModal(m){
+  render(); $('scrim').className = 'scrim'; $('scrim').hidden = false; $(m).hidden = false; $(m).scrollTop = 0;
+  if (m === 'm-today') renderToday();
+  if (m === 'm-find'){ $('fQ').focus(); findRun(); } else $(m).querySelector('[data-close]').focus();
+}
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeAll(); }));
 $('agenda').addEventListener('click', () => closeAll(), true);
 $('rem').addEventListener('click', e => { if (e.target.closest('[data-go]')) closeAll(); }, true);
 $('sTabs').onclick = e => { const b = e.target.closest('[data-st]'); if (!b) return; sTab = b.dataset.st; if (sTab !== 'ev' && formOpen){ formOpen = false; editing = null; } renderDock(); if (sTab === 'memo') $('dMemo').focus(); };
 
 connect();
+setTimeout(maybeToday, 1500);
 
 // ---- バックアップ（1タップで保存・戻す） ----
 const BKEY = 'schedule.lastBackup', SKEY = 'schedule.bakSnooze', NKEY = 'schedule.restoreHint';
