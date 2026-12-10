@@ -38,6 +38,13 @@ header a{color:#f6efe6;text-decoration:none;border:1px solid var(--gold);border-
 .btns a,.btns button{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;border-radius:12px;padding:10px 6px;font:700 14px "Zen Kaku Gothic New",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:center}
 .btns .main{grid-column:1/-1;background:var(--gold);border-color:var(--gold);color:#fff;font-size:15px}
 .locbtn{border:0;border-radius:12px;padding:12px;font:700 15px "Zen Kaku Gothic New",sans-serif;background:var(--blue);color:#fff;cursor:pointer}.locbtn[hidden]{display:none}
+.ask{position:fixed;inset:0;z-index:2000;background:rgba(26,26,26,.55);display:grid;place-items:center;padding:20px}.ask[hidden]{display:none}
+.askc{background:var(--card);border-radius:20px;padding:24px 20px 16px;max-width:360px;width:100%;text-align:center;display:grid;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.askc .pin{font-size:40px;line-height:1}
+.askc h2{font-family:"Shippori Mincho",serif;font-weight:600;font-size:19px;margin:0}
+.askc p{margin:0;font-size:14px;color:var(--sub);text-align:left}
+.askc .locbtn{font-size:16px;padding:14px}
+.askc .skip{border:0;background:none;color:var(--sub);font:500 13px "Zen Kaku Gothic New",sans-serif;padding:6px;cursor:pointer;text-decoration:underline}
 .btns[hidden],.sum[hidden],.today[hidden]{display:none}
 .me{width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,111,214,.22),0 1px 4px rgba(0,0,0,.3)}
 .shop{width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--dark);border:2px solid var(--gold);display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.35)}
@@ -60,6 +67,15 @@ header a{color:#f6efe6;text-decoration:none;border:1px solid var(--gold);border-
   <a href="https://sereness25-cyber.github.io/Cafe-Bar-Sereness/">お店のページ</a>
 </header>
 <div id="map" role="application" aria-label="地図"></div>
+<div class="ask" id="ask" hidden>
+  <div class="askc" role="dialog" aria-labelledby="askT">
+    <div class="pin">📍</div>
+    <h2 id="askT">位置情報の利用を許可してください</h2>
+    <p>今いる場所からセレネスまでの道順を、地図に表示します。位置情報は道順を出すためだけに使い、どこにも送りません。</p>
+    <button class="locbtn" id="askOk">位置情報を許可して道順を出す</button>
+    <button class="skip" id="askNo">今はしない（お店の場所だけ見る）</button>
+  </div>
+</div>
 <section class="panel" aria-live="polite">
   <button class="fitbtn" id="fit" aria-label="ルート全体を見る" title="ルート全体を見る">⤢</button>
   <div class="modes" role="group" aria-label="移動手段">
@@ -240,7 +256,16 @@ async function today(){
 }
 
 setMode(mode);
-locate();
+$('askOk').onclick = () => { $('ask').hidden = true; locate(); };
+$('askNo').onclick = () => { $('ask').hidden = true; msg('現在地を使うときは、下の青いボタンを押してください。'); $('loc').hidden = false; links(); shopMk.openPopup(); };
+// すでに許可されていればすぐ道順。まだなら、許可を求める案内を出す（ボタンを押すと iPhone の「許可しますか？」が出る）
+(async () => {
+  let st = 'prompt';
+  try { if (navigator.permissions && navigator.permissions.query) st = (await navigator.permissions.query({ name:'geolocation' })).state; } catch {}
+  if (st === 'granted') locate();
+  else if (st === 'denied') onErr({ code:1 });
+  else { msg(''); $('ask').hidden = false; $('askOk').focus(); }
+})();
 today();
 </script>
 </body>
