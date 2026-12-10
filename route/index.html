@@ -6,6 +6,13 @@
 <title>Café &amp; Bar Sereness へのルート</title>
 <meta name="description" content="今いる場所から Café & Bar Sereness（秋田市大町・川反）までの道順を地図で案内します。">
 <meta name="theme-color" content="#1a1a1a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="セレネス道順">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Shippori+Mincho:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -45,6 +52,7 @@ header a{color:#f6efe6;text-decoration:none;border:1px solid var(--gold);border-
 .askc p{margin:0;font-size:14px;color:var(--sub);text-align:left}
 .askc .locbtn{font-size:16px;padding:14px}
 .askc .skip{border:0;background:none;color:var(--sub);font:500 13px "Zen Kaku Gothic New",sans-serif;padding:6px;cursor:pointer;text-decoration:underline}
+.inst{display:flex;align-items:center;gap:8px;background:var(--sec);border-radius:10px;padding:6px 6px 6px 12px;font-size:13px}.inst[hidden]{display:none}.inst span{flex:1}.inst button{border:0;background:none;font-size:18px;color:var(--sub);width:32px;height:32px;cursor:pointer}
 .btns[hidden],.sum[hidden],.today[hidden]{display:none}
 .me{width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,111,214,.22),0 1px 4px rgba(0,0,0,.3)}
 .shop{width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--dark);border:2px solid var(--gold);display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.35)}
@@ -85,6 +93,7 @@ header a{color:#f6efe6;text-decoration:none;border:1px solid var(--gold);border-
   <div class="sum" id="sum" hidden></div>
   <div class="msg" id="msg">現在地を調べています…</div>
   <div class="today" id="today" hidden></div>
+  <div class="inst" id="inst" hidden><span>📲 アプリにするには：下の <b>共有ボタン</b> →「<b>ホーム画面に追加</b>」</span><button id="instX" aria-label="閉じる">×</button></div>
   <button class="locbtn" id="loc" hidden>📍 現在地から道順を出す</button>
   <div class="btns" id="btns">
     <a class="main" id="gmap" target="_blank" rel="noopener">Googleマップでナビ開始 ↗</a>
@@ -256,6 +265,12 @@ async function today(){
 }
 
 setMode(mode);
+// アプリとして使えるように（ホーム画面に追加すると、アプリごとに位置情報を許可できる）
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+{ const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  let hide = false; try { hide = localStorage.getItem('route.instX') === '1'; } catch {}
+  if (ios && !standalone && !hide) $('inst').hidden = false;
+  $('instX').onclick = () => { $('inst').hidden = true; try { localStorage.setItem('route.instX', '1'); } catch {} }; }
 $('askOk').onclick = () => { $('ask').hidden = true; locate(); };
 $('askNo').onclick = () => { $('ask').hidden = true; msg('現在地を使うときは、下の青いボタンを押してください。'); $('loc').hidden = false; links(); shopMk.openPopup(); };
 (async () => {
