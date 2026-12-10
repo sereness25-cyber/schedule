@@ -1,5 +1,5 @@
 // セレネスへの道順：オフラインでも画面とお店の場所は出るように、本体と地図の部品を保存しておく
-const CACHE = 'sereness-route-v1';
+const CACHE = 'sereness-route-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });

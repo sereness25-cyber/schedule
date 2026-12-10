@@ -60,6 +60,11 @@ header a{color:#f6efe6;text-decoration:none;border:1px solid var(--gold);border-
 .leaflet-container{font-family:"Zen Kaku Gothic New",sans-serif}
 .leaflet-popup-content{margin:10px 12px;font-size:13px;line-height:1.5}
 .leaflet-popup-content b{font-family:"Shippori Mincho",serif;font-size:15px}
+.styles{position:absolute;left:10px;top:10px;z-index:1000;display:flex;gap:0;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.styles button{border:0;background:none;border-radius:999px;padding:5px 11px;font:700 12px "Zen Kaku Gothic New",sans-serif;color:var(--sub);cursor:pointer}
+.styles button[aria-pressed=true]{background:var(--ink);color:#fff}
+#map.t-cafe .leaflet-tile-pane{filter:sepia(.35) saturate(.85) brightness(1.02)}
+#map.t-night .leaflet-tile-pane{filter:sepia(.25) brightness(1.05)}
 .fitbtn{position:absolute;right:12px;bottom:28px;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer}
 @media(min-width:760px){
   body{display:grid;grid-template-columns:1fr 380px;grid-template-rows:auto 1fr}
@@ -123,7 +128,27 @@ try { if (localStorage.getItem('route.mode') === 'car') mode = 'car'; } catch {}
 const map = L.map('map', { zoomControl:false, attributionControl:true }).setView([SHOP.lat, SHOP.lng], 16);
 L.control.zoom({ position:'topright' }).addTo(map);
 $('map').appendChild($('fit'));
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+// 地図の色（えらべる）
+const OSM = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', CARTO = OSM + ' © <a href="https://carto.com/attributions">CARTO</a>';
+const STYLES = {
+  cafe:{ name:'カフェ', url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', attr:CARTO, cls:'t-cafe', sub:'abcd' },
+  night:{ name:'夜', url:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', attr:CARTO, cls:'t-night', sub:'abcd' },
+  simple:{ name:'白', url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', attr:CARTO, cls:'', sub:'abcd' },
+  std:{ name:'標準', url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr:OSM, cls:'', sub:'abc' }
+};
+let style = 'cafe', tiles = null; try { if (STYLES[localStorage.getItem('route.style')]) style = localStorage.getItem('route.style'); } catch {}
+function setStyle(k){
+  style = k; try { localStorage.setItem('route.style', k); } catch {}
+  if (tiles) tiles.remove();
+  tiles = L.tileLayer(STYLES[k].url, { maxZoom:19, subdomains:STYLES[k].sub, attribution:STYLES[k].attr, detectRetina:false }).addTo(map);
+  $('map').className = $('map').className.replace(/\bt-\w+/g, '').trim() + (STYLES[k].cls ? ' ' + STYLES[k].cls : '');
+  document.querySelectorAll('#styles button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.st === k)));
+}
+const sty = document.createElement('div'); sty.id = 'styles'; sty.className = 'styles'; sty.setAttribute('role', 'group'); sty.setAttribute('aria-label', '地図の色');
+sty.innerHTML = Object.entries(STYLES).map(([k, v]) => `<button data-st="${k}">${v.name}</button>`).join('');
+$('map').appendChild(sty); sty.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) setStyle(b.dataset.st); });
+L.DomEvent.disableClickPropagation(sty);
+setStyle(style);
 const shopMk = L.marker([SHOP.lat, SHOP.lng], { icon:L.divIcon({ className:'', html:'<div class="shop"><span>S</span></div>', iconSize:[40, 40], iconAnchor:[20, 40], popupAnchor:[0, -38] }), title:SHOP.name })
   .addTo(map).bindPopup(`<b>${esc(SHOP.name)}</b><br>${esc(SHOP.addr)}<br>川反・ビルの2階です`);
 
