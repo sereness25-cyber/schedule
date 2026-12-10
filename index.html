@@ -1620,6 +1620,15 @@ function fitCells(){
   }
 }
 addEventListener('resize', () => requestAnimationFrame(layout));
+// iPhone：キーボードを閉じたあと画面全体が上にずれたまま残ることがあるので、入力していないときは元の位置に戻す
+const typing = () => { const a = document.activeElement; return !!a && (a.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select') || a.isContentEditable); };
+function unshift(){ if (typing()) return; if (window.scrollY || window.scrollX || document.documentElement.scrollTop || document.body.scrollTop){ window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } }
+let unT = 0; const unshiftSoon = () => { clearTimeout(unT); unT = setTimeout(() => { unshift(); setTimeout(unshift, 250); }, 60); };
+document.addEventListener('focusout', unshiftSoon);
+addEventListener('scroll', unshiftSoon, { passive:true });
+addEventListener('pageshow', unshiftSoon); addEventListener('orientationchange', unshiftSoon);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) unshiftSoon(); });
+if (window.visualViewport){ visualViewport.addEventListener('resize', unshiftSoon); }
 function renderAgenda(){
   const out = [];
   for (let i = 0; i < 7; i++){
