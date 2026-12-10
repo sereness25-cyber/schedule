@@ -393,6 +393,7 @@ html,body{overflow-x:hidden}
 .pwinfo{margin:0;font-size:14px;line-height:1.7}
 .pwwarn{margin:0;font-size:13px;line-height:1.6;background:color-mix(in srgb,var(--shu) 10%,transparent);border-radius:10px;padding:8px 10px}
 .pwmsg{margin:0;font-size:13px;color:var(--shu);font-weight:700}
+.pwf .btn.face{background:var(--sel);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .pwforgot{font-size:13px;color:var(--sub)}.pwforgot p{margin:6px 0}
 .pwl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .pwl li{display:flex;gap:6px;align-items:center;background:var(--sheetc);border:1px solid var(--line);border-radius:12px;padding:4px 6px 4px 4px}
@@ -1164,10 +1165,51 @@ window.addEventListener('pagehide', flushNote);
 const TE = new TextEncoder(), TD = new TextDecoder();
 const b64 = u => { let s = ''; for (const c of u) s += String.fromCharCode(c); return btoa(s); };
 const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-async function vDerive(pass, salt, iter){
-  const base = await crypto.subtle.importKey('raw', TE.encode(pass), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name:'PBKDF2', salt:ub64(salt), iterations:iter, hash:'SHA-256' }, base, { name:'AES-GCM', length:256 }, false, ['encrypt', 'decrypt']);
+async function vRaw(pass, salt, iter){
+  const base = await crypto.subtle.importKey('raw', TE.encode(pass), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name:'PBKDF2', salt:ub64(salt), iterations:iter, hash:'SHA-256' }, base, 256));
 }
+const vImport = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+const vDerive = async (pass, salt, iter) => vImport(await vRaw(pass, salt, iter));
+// ---- Face ID（パスキーの PRF で、この端末だけに置いたカギを開ける） ----
+const FKEY = 'schedule.faceid';
+const faceRec = () => { let r = null; try { r = JSON.parse(localStorage.getItem(FKEY) || 'null'); } catch {} if (r && S.vault && r.vs !== S.vault.salt){ try { localStorage.removeItem(FKEY); } catch {} return null; } return r; };
+let faceOK = null;
+(async () => { try { faceOK = window.top === window && !!window.PublicKeyCredential && window.isSecureContext && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch { faceOK = false; } })();
+async function facePrf(rec){
+  const a = await navigator.credentials.get({ publicKey:{ challenge:crypto.getRandomValues(new Uint8Array(32)), rpId:location.hostname, allowCredentials:[{ type:'public-key', id:ub64(rec.id) }], userVerification:'required', timeout:60000, extensions:{ prf:{ eval:{ first:ub64(rec.ps) } } } } });
+  const r = a && a.getClientExtensionResults().prf; const f = r && r.results && r.results.first;
+  if (!f) throw new Error('noprf');
+  return crypto.subtle.importKey('raw', new Uint8Array(f), 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+async function faceOn(pass){
+  const raw = await vRaw(pass, S.vault.salt, S.vault.iter);
+  let ok = false; try { ok = (await vOpen(await vImport(raw), S.vault)) === VCHECK; } catch {}
+  if (!ok) return 'マスターパスワードがちがいます';
+  const ps = b64(crypto.getRandomValues(new Uint8Array(32)));
+  const c = await navigator.credentials.create({ publicKey:{ rp:{ name:'スケジュール帳', id:location.hostname }, user:{ id:crypto.getRandomValues(new Uint8Array(16)), name:'パスワードメモ', displayName:'スケジュール帳 パスワードメモ' },
+    challenge:crypto.getRandomValues(new Uint8Array(32)), pubKeyCredParams:[{ type:'public-key', alg:-7 }, { type:'public-key', alg:-257 }],
+    authenticatorSelection:{ authenticatorAttachment:'platform', residentKey:'required', userVerification:'required' }, timeout:60000, extensions:{ prf:{ eval:{ first:ub64(ps) } } } } });
+  const ex = c.getClientExtensionResults().prf;
+  if (ex && ex.enabled === false) return 'この端末では、Face IDで開く機能が使えません（iOS 18 以上が必要です）';
+  const rec = { id:b64(new Uint8Array(c.rawId)), ps, vs:S.vault.salt };
+  let wk = null;
+  if (ex && ex.results && ex.results.first) wk = await crypto.subtle.importKey('raw', new Uint8Array(ex.results.first), 'AES-GCM', false, ['encrypt']);
+  else { try { wk = await facePrf(rec); } catch { return 'この端末では、Face IDで開く機能が使えません（iOS 18 以上が必要です）'; } }
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  rec.iv = b64(iv); rec.ct = b64(new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, wk, raw)));
+  try { localStorage.setItem(FKEY, JSON.stringify(rec)); } catch { return '保存できませんでした'; }
+  return '';
+}
+async function faceUnlock(){
+  const rec = faceRec(); if (!rec || !S.vault) return false;
+  try {
+    const wk = await facePrf(rec), raw = new Uint8Array(await crypto.subtle.decrypt({ name:'AES-GCM', iv:ub64(rec.iv) }, wk, ub64(rec.ct)));
+    const key = await vImport(raw); if ((await vOpen(key, S.vault)) !== VCHECK) throw 0;
+    vKey = key; vData = {}; vMsg = ''; vMode = 'list'; vTouch(); await vSync(); return true;
+  } catch (e){ vMsg = e && e.name === 'NotAllowedError' ? 'Face IDがキャンセルされました。マスターパスワードでも開けます' : 'Face IDで開けませんでした。マスターパスワードで開いてください'; return false; }
+}
+const faceOff = () => { try { localStorage.removeItem(FKEY); } catch {} };
 async function vSeal(key, obj){ const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, TE.encode(JSON.stringify(obj))); return { iv:b64(iv), ct:b64(new Uint8Array(ct)) }; }
 async function vOpen(key, x){ return JSON.parse(TD.decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv:ub64(x.iv) }, key, ub64(x.ct)))); }
 let vKey = null, vData = {}, vMode = 'list', vEditId = null, vShow = false, vQ = '', vMsg = '', vIdle = 0, vHideT = 0;
@@ -1202,9 +1244,9 @@ function renderVault(){
   if (!vKey){
     box.innerHTML = bar('🔒 パスワード') + `<form class="pwf" data-v="unlock" autocomplete="off"><p class="pwinfo">マスターパスワードを入れると開きます。</p>
       <label>マスターパスワード<input type="password" name="a" required autocomplete="current-password"></label>${msg}
-      <button class="btn pri">🔓 開く</button>
+      <button class="btn pri">🔓 開く</button>${faceRec() && faceOK ? '<button type="button" class="btn face" data-v="face">🙂 Face IDで開く</button>' : ''}
       <details class="pwforgot"><summary>忘れてしまったとき</summary><p>マスターパスワードは戻せません。入れたパスワードメモをすべて消して、最初から作り直すことはできます。</p><button type="button" class="btn" data-v="wipe">🗑 すべて消して作り直す</button></details></form>`;
-    setTimeout(() => { const i = box.querySelector('input'); i && !$('pwv').hidden && i.focus(); }, 50); return;
+    if (!(faceRec() && faceOK)) setTimeout(() => { const i = box.querySelector('input'); i && !$('pwv').hidden && i.focus(); }, 50); return;
   }
   if (vMode === 'edit'){
     const e = (vEditId && vData[vEditId]) || { site:'', user:'', pass:'', url:'', note:'' };
@@ -1217,6 +1259,12 @@ function renderVault(){
       <label>メモ<textarea name="note" rows="3" maxlength="1000">${esc(e.note)}</textarea></label>
       <div class="pwbtns">${vEditId ? '<button type="button" class="btn" data-v="del">🗑 削除</button>' : ''}<span style="flex:1"></span><button type="button" class="btn" data-v="back">キャンセル</button><button class="btn pri">保存</button></div></form>`; return;
   }
+  if (vMode === 'faceon'){
+    box.innerHTML = bar('Face IDで開く') + `<form class="pwf" data-v="faceon" autocomplete="off"><p class="pwinfo">この端末で、マスターパスワードのかわりに <b>Face ID</b> で開けるようにします。確認のため、マスターパスワードを入れてください。</p>
+      <label>マスターパスワード<input type="password" name="a" required autocomplete="current-password"></label>${msg}
+      <p class="pwfoot">設定はこの端末だけです。ほかの端末では、そちらでもう一度オンにしてください。iPhone は iOS 18 以上が必要です。</p>
+      <div class="pwbtns"><span style="flex:1"></span><button type="button" class="btn" data-v="back">キャンセル</button><button class="btn pri">オンにする</button></div></form>`; return;
+  }
   if (vMode === 'master'){
     box.innerHTML = bar('マスターパスワードを変える') + `<form class="pwf" data-v="remaster" autocomplete="off">
       <label>今のマスターパスワード<input type="password" name="o" required></label>
@@ -1228,9 +1276,9 @@ function renderVault(){
   box.innerHTML = bar('🔒 パスワード', '<button type="button" class="btn" data-v="lock">🔒 カギ</button>') + `<div class="nbar"><input type="search" id="pwSearch" placeholder="🔍 さがす" value="${esc(vQ)}" autocomplete="off"><button type="button" class="btn pri" data-v="new">＋ 追加</button></div>${msg}
     ${list.length ? `<ul class="pwl">${list.map(e => `<li><button type="button" class="pwi" data-v="open" data-id="${esc(e.id)}"><b>${esc(e.site)}</b><small>${esc(e.user) || '　'}</small></button>${e.user ? `<button type="button" class="btn" data-v="cu" data-id="${esc(e.id)}" aria-label="${esc(e.site)}のIDをコピー">ID📋</button>` : ''}${e.pass ? `<button type="button" class="btn" data-v="cp" data-id="${esc(e.id)}" aria-label="${esc(e.site)}のパスワードをコピー">PW📋</button>` : ''}</li>`).join('')}</ul>`
       : `<p class="nempty">${q ? 'みつかりませんでした' : 'まだありません。「＋ 追加」から入れられます'}</p>`}
-    <p class="pwfoot">🔐 この端末で暗号化してから保存しています。5分さわらないか、アプリを離れて1分たつと、自動でカギがかかります。<br><button type="button" class="lk" data-v="master">マスターパスワードを変える</button></p>`;
+    <p class="pwfoot">🔐 この端末で暗号化してから保存しています。5分さわらないか、アプリを離れて1分たつと、自動でカギがかかります。<br>${faceOK ? (faceRec() ? '🙂 Face IDで開く：<b>オン</b>（この端末）　<button type="button" class="lk" data-v="faceoff">オフにする</button><br>' : '<button type="button" class="lk" data-v="faceset">🙂 Face IDで開けるようにする</button><br>') : ''}<button type="button" class="lk" data-v="master">マスターパスワードを変える</button></p>`;
 }
-$('pwOpen').onclick = () => { closeNote(); pwOn = true; vMode = 'list'; vMsg = ''; renderNotes(); };
+$('pwOpen').onclick = () => { closeNote(); pwOn = true; vMode = 'list'; vMsg = ''; renderNotes(); if (!vKey && faceOK && faceRec()) faceUnlock().then(ok => { if (ok) toast('Face IDで開きました', true); if (pwOn) renderVault(); }); };
 $('pwv').addEventListener('input', e => { vTouch(); if (e.target.id === 'pwSearch'){ vQ = e.target.value; const at = e.target.selectionStart; renderVault(); const i = $('pwSearch'); i.focus(); i.setSelectionRange(at, at); } });
 $('pwv').addEventListener('click', async e => {
   const b = e.target.closest('[data-v]'); if (!b || b.tagName === 'FORM') return; vTouch(); const a = b.dataset.v, f = b.closest('form');
@@ -1245,8 +1293,11 @@ $('pwv').addEventListener('click', async e => {
   else if (a === 'eye'){ vShow = !vShow; f.pass.type = vShow ? 'text' : 'password'; b.textContent = vShow ? '🙈' : '👁'; }
   else if (a === 'gen'){ f.pass.value = vGen(); vShow = true; f.pass.type = 'text'; f.querySelector('[data-v=eye]').textContent = '🙈'; toast('強いパスワードを入れました（保存を押すと残ります）', true); }
   else if (a === 'master'){ vMode = 'master'; vMsg = ''; renderVault(); }
+  else if (a === 'faceset'){ vMode = 'faceon'; vMsg = ''; renderVault(); box0('a'); }
+  else if (a === 'faceoff'){ faceOff(); toast('Face IDで開くのをオフにしました', true); renderVault(); }
+  else if (a === 'face'){ b.disabled = true; if (await faceUnlock()) toast('Face IDで開きました', true); renderVault(); }
   else if (a === 'del') twoStep(b, 'もう一度押すと削除', () => { const s0 = vData[vEditId]; delete S.pws[vEditId]; delete vData[vEditId]; write(vEditId, null); if (mode !== 'db') saveLocal(); vMode = 'list'; toast(`「${s0 ? s0.site : ''}」を削除しました`, true); renderVault(); });
-  else if (a === 'wipe') twoStep(b, 'もう一度押すと、すべて消します', () => { for (const id of Object.keys(S.pws)) write(id, null); S.pws = {}; S.vault = null; write('vault', null); if (mode !== 'db') saveLocal(); vLock(); toast('パスワードメモを消しました。新しいマスターパスワードを決めてください', true); renderVault(); });
+  else if (a === 'wipe') twoStep(b, 'もう一度押すと、すべて消します', () => { for (const id of Object.keys(S.pws)) write(id, null); S.pws = {}; S.vault = null; faceOff(); write('vault', null); if (mode !== 'db') saveLocal(); vLock(); toast('パスワードメモを消しました。新しいマスターパスワードを決めてください', true); renderVault(); });
 });
 const box0 = n => setTimeout(() => { const i = $('pwv').querySelector(`[name=${n}]`); i && i.focus(); }, 30);
 $('pwv').addEventListener('submit', async e => {
@@ -1269,6 +1320,11 @@ $('pwv').addEventListener('submit', async e => {
       const id = vEditId || rid('pw_'), now = Date.now(), x = { id, ...(await vSeal(vKey, e2)), updated:now };
       S.pws[id] = x; vData[id] = { ...e2, _u:now }; write(id, { kind:'pw', ...x }); if (mode !== 'db') saveLocal();
       vMode = 'list'; vShow = false; toast(`「${e2.site}」を保存しました`, true); renderVault();
+    } else if (a === 'faceon'){
+      busy('Face IDを設定中…'); let m;
+      try { m = await faceOn(f.a.value); } catch (err){ m = err && err.name === 'NotAllowedError' ? 'キャンセルされました' : 'この端末では、Face IDで開く機能が使えません（iOS 18 以上が必要です）'; }
+      if (m){ vMsg = m; renderVault(); return; }
+      vMode = 'list'; vMsg = ''; toast('次から Face ID で開けます', true); renderVault();
     } else if (a === 'remaster'){
       if (f.a.value !== f.b.value){ vMsg = '新しいパスワードが2つでちがいます'; renderVault(); return; }
       busy('確認中…'); const ok0 = await vDerive(f.o.value, S.vault.salt, S.vault.iter).then(k => vOpen(k, S.vault)).then(v => v === VCHECK).catch(() => false);
@@ -1277,7 +1333,7 @@ $('pwv').addEventListener('submit', async e => {
       const salt = b64(crypto.getRandomValues(new Uint8Array(16))), iter = 310000, key = await vDerive(f.a.value, salt, iter), now = Date.now();
       for (const [id, d] of Object.entries(vData)){ const { _u, ...plain } = d; const x = { id, ...(await vSeal(key, plain)), updated:now }; S.pws[id] = x; vData[id]._u = now; write(id, { kind:'pw', ...x }); }
       S.vault = { salt, iter, ...(await vSeal(key, VCHECK)) }; write('vault', { kind:'vault', ...S.vault }); if (mode !== 'db') saveLocal();
-      vKey = key; vMode = 'list'; vMsg = ''; toast('マスターパスワードを変えました', true); renderVault();
+      vKey = key; vMode = 'list'; vMsg = ''; const hadFace = !!faceRec(); faceOff(); toast(hadFace ? 'マスターパスワードを変えました。Face IDはもう一度オンにしてください' : 'マスターパスワードを変えました', true); renderVault();
     }
   } catch (err){ vMsg = 'うまくいきませんでした。もう一度お試しください'; busy(''); renderVault(); }
 });
