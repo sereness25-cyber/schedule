@@ -14,7 +14,7 @@
 <title>スケジュール帳</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Outfit:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Maru+Gothic:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Outfit:wght@500;600;700&display=swap">
 <style>
 /* VOICE everyday
    IDEA 机の上のリング手帳：月間ページに判子、週間ページの罫線に手書きでメモ
@@ -23,8 +23,8 @@
    TYPE Zen Kaku Gothic New（印字）+ Klee One（書き込み）+ Outfit（数字）
    LAYOUT 手帳1冊だけ。見出しは1行のバー、そのほかの機能は ☰ メニューからポップアップで開く。日付の中身は下から出るパネル（予定 / やること / メモ はタブで切替） */
 :root{color-scheme:light dark;
-  --bg:light-dark(#ffffff,#10131f);--paper:light-dark(#f6f5f1,#181c2c);--ink:light-dark(#1d2b5c,#e9ecf7);--sub:light-dark(#68708c,#9aa1bb);
-  --line:light-dark(#e2e0d8,#2a3048);--shu:light-dark(#e0452b,#ff7a5f);--sat:light-dark(#2d6fd6,#78a8ff);--fill:light-dark(#1d2b5c,#e9ecf7);--onfill:light-dark(#ffffff,#10131f);--sel:light-dark(#eef1fb,#232a44);--desk:light-dark(#ece7dc,#0b0d16);--sheetc:light-dark(#fffdf7,#171b2a);--rule:light-dark(#e6e1d3,#262c42);--metal:light-dark(#a3a8b4,#5b6278);--hand:"Klee One","Zen Kaku Gothic New",sans-serif;--dock:260px}
+  --bg:light-dark(#ffffff,#10131f);--paper:light-dark(#f6f5f1,#181c2c);--ink:light-dark(var(--inkL,#1d2b5c),#e9ecf7);--sub:light-dark(#68708c,#9aa1bb);
+  --line:light-dark(#e2e0d8,#2a3048);--shu:light-dark(#e0452b,#ff7a5f);--sat:light-dark(#2d6fd6,#78a8ff);--fill:light-dark(var(--inkL,#1d2b5c),#e9ecf7);--onfill:light-dark(#ffffff,#10131f);--sel:light-dark(#eef1fb,#232a44);--desk:light-dark(var(--deskL,#ece7dc),#0b0d16);--sheetc:light-dark(var(--sheetL,#fffdf7),#171b2a);--rule:light-dark(#e6e1d3,#262c42);--metal:light-dark(#a3a8b4,#5b6278);--hand:"Klee One","Zen Kaku Gothic New",sans-serif;--dock:260px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -327,6 +327,27 @@ body{padding-bottom:0;overflow:hidden;overscroll-behavior:none}
 input,select,textarea{font-size:max(16px,1em)}
 .memo,#tdDue,#f-until,.wb input{font-size:16px}
 html,body{overflow-x:hidden}
+/* ---- きせかえ ---- */
+.look{display:grid;gap:10px}
+.look h4{margin:8px 0 0;font-size:14px;font-weight:900}
+.look small{color:var(--sub);font-size:12px}
+.look .seg button[aria-pressed=true]{background:var(--sheetc);color:var(--ink);box-shadow:0 1px 3px rgba(16,19,31,.15)}
+.bgrow{display:flex;gap:12px;align-items:center}
+.bgprev{width:84px;height:112px;border-radius:12px;flex:0 0 auto;border:1.5px solid var(--line);background:var(--desk) var(--bgimg,none) center/cover}
+.bgbtns{display:grid;gap:8px;justify-items:start}
+.rng{display:flex;gap:10px;align-items:center;font-size:14px}.rng input{flex:1;accent-color:var(--ink)}.rng span{min-width:3em;text-align:right;color:var(--sub)}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{border:0;background:none;display:grid;justify-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--sub);padding:0;width:52px}
+.sw i{display:block;width:40px;height:40px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px var(--line),inset 0 0 0 5px var(--c2,transparent)}
+.sw button[aria-pressed=true]{color:var(--ink)}.sw button[aria-pressed=true] i{box-shadow:0 0 0 3px var(--sheetc),0 0 0 5px var(--ink),inset 0 0 0 5px var(--c2,transparent)}
+body.photo::before{content:"";position:fixed;inset:0;z-index:-1;background:#000 var(--bgimg) center/cover no-repeat}
+body.photo .book{background:color-mix(in srgb,var(--sheetc) var(--pa,80%),transparent)}
+body.photo .cal,body.photo .cell{background:transparent}
+body.photo .cell.out{background:color-mix(in srgb,var(--paper) 45%,transparent)}
+body.photo .wk div{background:color-mix(in srgb,var(--paper) var(--pa,80%),transparent)}
+body.photo .cell.sel{background:color-mix(in srgb,var(--sel) 85%,transparent)}
+body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@media(max-width:600px){body.photo .book{background:color-mix(in srgb,var(--sheetc) var(--pa,80%),transparent)}}
 @media(max-width:420px){.hbar{gap:4px}.hbar .btn.icon.sm{width:34px;min-height:34px}.hbar #today{min-height:34px;padding:2px 7px;font-size:13px}.hbar h1{font-size:21px;margin:0}.hbar h1 .y{display:none}}
 .menu .fb span{display:grid;line-height:1.3}.menu .fb small{font-size:11px;font-weight:500;color:var(--sub)}
 .bakbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--dock) + 12px);z-index:12;width:min(440px,calc(100% - 24px));background:var(--sheetc);color:var(--ink);border:1.5px solid var(--ink);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 8px 10px 14px;display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.4}
@@ -378,6 +399,7 @@ html,body{overflow-x:hidden}
   <button role="menuitem" data-m="m-agenda"><i>📋</i>この先7日間</button>
   <button role="menuitem" data-m="m-sum"><i>📊</i>今月の勤務集計</button>
   <button role="menuitem" data-m="m-rem"><i>🔔</i>通知・リマインダー</button>
+  <button role="menuitem" data-m="m-look"><i>🎨</i>きせかえ（背景・色・文字）</button>
   <button role="menuitem" data-m="m-set"><i>⚙️</i>勤務の種類・設定</button>
   <button role="menuitem" data-bak="save"><i>💾</i>バックアップを保存</button>
   <button role="menuitem" data-bak="load"><i>↩️</i>バックアップから戻す</button>
@@ -409,6 +431,26 @@ html,body{overflow-x:hidden}
     <label><input type="checkbox" id="icsShift"> 勤務も一緒に送る</label>
     <button class="btn solid" id="icsBtn">📅 カレンダーに送る（.ics）</button>
     <span id="icsMsg"></span>
+  </div>
+</section>
+<section class="modal" id="m-look" role="dialog" aria-label="きせかえ" hidden>
+  <div class="mh"><h3>🎨 きせかえ</h3><button class="btn icon sm" data-close aria-label="閉じる">×</button></div>
+  <div class="look">
+    <h4>背景の写真</h4>
+    <div class="bgrow">
+      <div class="bgprev" id="bgPrev" aria-hidden="true"></div>
+      <div class="bgbtns">
+        <label class="btn solid">📷 写真を選ぶ<input type="file" id="bgFile" accept="image/*" hidden></label>
+        <button class="btn" id="bgDel" hidden>写真をやめる</button>
+      </div>
+    </div>
+    <label class="rng" id="bgAW" hidden>紙の濃さ<input type="range" id="bgA" min="40" max="95" step="5" aria-label="紙の濃さ"><span id="bgAv"></span></label>
+    <small id="bgMsg">写真はこの端末にだけ保存されます。</small>
+    <h4>紙の色</h4><div class="sw" id="lkPaper"></div>
+    <h4>文字・線の色</h4><div class="sw" id="lkInk"></div>
+    <h4>書き込みの文字</h4><div class="seg" id="lkFont"><button data-v="hand">手書き風</button><button data-v="maru">まるもじ</button><button data-v="goth">ふつう</button></div>
+    <h4>明るさ</h4><div class="seg" id="lkTheme"><button data-v="">自動</button><button data-v="light">ライト</button><button data-v="dark">ダーク</button></div>
+    <button class="btn" id="lkReset">はじめの見た目に戻す</button>
   </div>
 </section>
 <section class="modal" id="m-set" role="dialog" aria-label="設定" hidden>
@@ -649,7 +691,7 @@ async function connect(){
       if (wasLocal && !snap.empty){ try { const j = localStorage.getItem(LKEY); if (j) localStorage.setItem('schedule.v1.beforeLogin', j); } catch {} }
       S.events = ev; S.shifts = sh; S.memos = mm; S.todos = td;
       if (types && !dirty.has('types')) S.types = types.map(t => ({ id:String(t.id), name:String(t.name), short:String(t.short), color:String(t.color), start:String(t.start || ''), end:String(t.end || '') }));
-      if (prefs && !dirty.has('prefs')){ S.prefs.weekStart = prefs.weekStart === 1 ? 1 : 0; if (typeof prefs.morning === 'string') S.prefs.morning = prefs.morning; }
+      if (prefs && !dirty.has('prefs')){ S.prefs.weekStart = prefs.weekStart === 1 ? 1 : 0; if (typeof prefs.morning === 'string') S.prefs.morning = prefs.morning; if (prefs.look && typeof prefs.look === 'object') S.prefs.look = prefs.look; }
       if (!snap.metadata.hasPendingWrites) setSave('アカウントに保存しています。ほかの端末でも同じ内容が見られます');
       render(); saveLocal();
     }, e => setSave('読み込めませんでした：' + (e && e.message || e)));
@@ -712,7 +754,49 @@ function render(dir){ queueMicrotask(renderRem);
   document.querySelectorAll('.tabs [data-view]').forEach(b => b.setAttribute('aria-selected', b.dataset.view === view));
   $('prev').setAttribute('aria-label', view === 'week' ? '前の週' : '前の月'); $('next').setAttribute('aria-label', view === 'week' ? '次の週' : '次の月');
   if (view === 'week') renderWeek(dir); else if (view === 'todo') renderTodo(); else renderGrid(dir);
-  renderDock(); renderAgenda(); renderSum(); renderTypes(); $('weekStart').value = String(S.prefs.weekStart); }
+  renderDock(); renderAgenda(); renderSum(); renderTypes(); $('weekStart').value = String(S.prefs.weekStart); applyLook(); }
+// ---- きせかえ（背景の写真・紙の色・文字の色・書き込みの文字・明るさ） ----
+const INKS = [['ai', '藍', '#1d2b5c'], ['sumi', '墨', '#2b2b2b'], ['cha', '茶', '#5c3d24'], ['midori', '深緑', '#24544a'], ['wine', 'ワイン', '#7a2444'], ['murasaki', '紫', '#4a3a8c'], ['momo', '桃', '#a8395f']];
+const PAPERS = [['cream', 'クリーム', '#fffdf7', '#ece7dc'], ['white', '白', '#ffffff', '#e8eaef'], ['sakura', '桜', '#fff6f7', '#f2dfe3'], ['sora', '空', '#f6faff', '#dbe6f1'], ['mint', 'ミント', '#f6fbf7', '#d9eadf'], ['lemon', 'レモン', '#fffdea', '#ede6c3']];
+const FONTS = { hand:'"Klee One","Zen Kaku Gothic New",sans-serif', maru:'"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif', goth:'"Zen Kaku Gothic New",sans-serif' };
+const BGKEY = 'schedule.bg', BGAKEY = 'schedule.bgA';
+let bgImg = null, bgShown = null, themeSet = false;
+try { bgImg = localStorage.getItem(BGKEY); } catch {}
+const lookOf = () => (S.prefs.look && typeof S.prefs.look === 'object') ? S.prefs.look : (S.prefs.look = {});
+const bgA = () => { let v = 70; try { v = +localStorage.getItem(BGAKEY) || 70; } catch {} return v; };
+function applyLook(){
+  const L = lookOf(), r = document.documentElement.style, root = document.documentElement;
+  const ink = INKS.find(x => x[0] === L.ink), pa = PAPERS.find(x => x[0] === L.paper);
+  if (ink) r.setProperty('--inkL', ink[2]); else r.removeProperty('--inkL');
+  if (pa){ r.setProperty('--sheetL', pa[2]); r.setProperty('--deskL', pa[3]); } else { r.removeProperty('--sheetL'); r.removeProperty('--deskL'); }
+  r.setProperty('--hand', FONTS[L.font] || FONTS.hand);
+  if (L.theme === 'light' || L.theme === 'dark'){ root.dataset.theme = L.theme; themeSet = true; } else if (themeSet){ delete root.dataset.theme; themeSet = false; }
+  if (bgShown !== bgImg){ bgShown = bgImg; if (bgImg) r.setProperty('--bgimg', `url("${bgImg}")`); else r.removeProperty('--bgimg'); }
+  r.setProperty('--pa', bgA() + '%');
+  document.body.classList.toggle('photo', !!bgImg);
+  if ($('m-look').hidden) return;
+  $('lkPaper').innerHTML = PAPERS.map(x => `<button data-v="${x[0]}" aria-pressed="${(L.paper || 'cream') === x[0]}" style="--c:${x[3]};--c2:${x[2]}"><i></i>${x[1]}</button>`).join('');
+  $('lkInk').innerHTML = INKS.map(x => `<button data-v="${x[0]}" aria-pressed="${(L.ink || 'ai') === x[0]}" style="--c:${x[2]}"><i></i>${x[1]}</button>`).join('');
+  document.querySelectorAll('#lkFont [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (L.font || 'hand')));
+  document.querySelectorAll('#lkTheme [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (L.theme || '')));
+  $('bgDel').hidden = !bgImg; $('bgAW').hidden = !bgImg; $('bgA').value = bgA(); $('bgAv').textContent = bgA() + '%';
+}
+function setLook(k, v){ const L = lookOf(); if (v) L[k] = v; else delete L[k]; queue('prefs'); render(); }
+function pickBg(file){
+  const msg = $('bgMsg'); msg.textContent = '読み込み中…';
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    const max = 1400, sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    let data = c.toDataURL('image/jpeg', .8);
+    try { localStorage.setItem(BGKEY, data); }
+    catch { data = c.toDataURL('image/jpeg', .55); try { localStorage.setItem(BGKEY, data); } catch { msg.textContent = '写真が大きすぎて保存できませんでした。ほかの写真を選んでください。'; return; } }
+    bgImg = data; msg.textContent = '写真はこの端末にだけ保存されます。'; render();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); msg.textContent = 'この写真は読み込めませんでした。'; };
+  img.src = url;
+}
 function renderGrid(dir){
   const y = cur.getFullYear(), m = cur.getMonth(), ws = S.prefs.weekStart;
   $('year').textContent = y + '年'; $('month').textContent = (m + 1) + '月';
@@ -993,6 +1077,15 @@ $('types').onchange = e => {
 $('types').onclick = e => { const b = e.target.closest('[data-tdel]'); if (!b) return; const id = b.dataset.tdel, n = Object.values(S.shifts).filter(v => v === id).length;
   twoStep(b, n ? `${n}日分も消えます。もう一度押す` : 'もう一度押すと削除', () => { S.types = S.types.filter(t => t.id !== id); for (const k of Object.keys(S.shifts)) if (S.shifts[k] === id){ delete S.shifts[k]; queue(k.slice(0, 7)); } if (brush === id) brush = null; queue('types'); render(); }); };
 $('addType').onclick = () => { const t = { id:rid('w-'), name:'新しい勤務', short:'新', color:COLORS[S.types.length % COLORS.length], start:'09:00', end:'17:00' }; S.types.push(t); queue('types'); render(); const inp = $('types').querySelector(`[data-ty="${t.id}"] [data-f=name]`); inp && inp.select(); };
+document.querySelector('[data-m="m-look"]').addEventListener('click', () => setTimeout(applyLook));
+$('lkPaper').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setLook('paper', b.dataset.v === 'cream' ? '' : b.dataset.v); };
+$('lkInk').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setLook('ink', b.dataset.v === 'ai' ? '' : b.dataset.v); };
+$('lkFont').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setLook('font', b.dataset.v === 'hand' ? '' : b.dataset.v); };
+$('lkTheme').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setLook('theme', b.dataset.v); };
+$('bgFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) pickBg(f); };
+$('bgDel').onclick = () => { bgImg = null; try { localStorage.removeItem(BGKEY); } catch {} render(); };
+$('bgA').oninput = e => { try { localStorage.setItem(BGAKEY, e.target.value); } catch {} document.documentElement.style.setProperty('--pa', e.target.value + '%'); $('bgAv').textContent = e.target.value + '%'; };
+$('lkReset').onclick = () => { S.prefs.look = {}; bgImg = null; try { localStorage.removeItem(BGKEY); localStorage.removeItem(BGAKEY); } catch {} queue('prefs'); render(); };
 $('weekStart').onchange = e => { S.prefs.weekStart = e.target.value === '1' ? 1 : 0; queue('prefs'); render(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!$('scrim').hidden) closeAll(); else if (formOpen) closeForm(); else if (sel){ sel = null; render(); } else if (paint){ paint = false; brush = null; render(); } } });
 
