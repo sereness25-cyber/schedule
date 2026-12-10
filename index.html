@@ -56,7 +56,7 @@ h1 .y{display:block;font-size:15px;font-weight:700;color:var(--sub);letter-spaci
 #paintBtn[aria-pressed=true]{background:var(--fill);color:var(--onfill);border-color:var(--fill)}
 
 .hbar h1{flex:1;margin:0 2px;font-size:clamp(24px,5vw,30px);display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}
-.hbar h1 .y{display:inline;order:2;font-size:13px;margin:0}
+.hbar h1 .y{display:inline;order:0;font-size:13px;margin:0}
 .btn.sm{min-height:38px;padding:4px 12px;font-size:14px}
 .btn.icon.sm{width:38px;padding:0}
 .seg{display:flex;background:var(--paper);border-radius:10px;padding:3px;gap:2px}
@@ -308,7 +308,7 @@ body{padding-bottom:0;overflow:hidden;overscroll-behavior:none}
 .viewseg .ic{display:none}
 @media(max-width:600px){
   .band{padding-left:0;padding-right:0}
-  .book{margin:0;border-radius:0;box-shadow:none;padding:calc(env(safe-area-inset-top,0px) + 12px) 6px 0}
+  .book{margin:0;border-radius:0;box-shadow:none;padding:calc(env(safe-area-inset-top,0px) + 6px) 6px 0}
   .rings{display:none}
   .viewseg{order:9;margin:6px -6px 0;border-radius:0;background:var(--sheetc);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));gap:0}
   .viewseg button{display:grid;justify-items:center;align-content:center;gap:2px;font-size:11px;min-height:52px;padding:2px 0;background:none!important;box-shadow:none!important;color:var(--sub)}
@@ -515,7 +515,7 @@ body.photo .wk div{background:color-mix(in srgb,var(--paper) var(--pa,80%),trans
 body.photo .cell.sel{background:color-mix(in srgb,var(--sel) 85%,transparent)}
 body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 @media(max-width:600px){body.photo .book{background:color-mix(in srgb,var(--sheetc) var(--pa,80%),transparent)}}
-@media(max-width:420px){.hbar{gap:4px}.hbar .btn.icon.sm{width:34px;min-height:34px}.hbar #today{min-height:34px;padding:2px 7px;font-size:13px}.hbar h1{font-size:21px;margin:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;line-height:1.05}.hbar h1 .y{display:block;order:0;font-size:12px;line-height:1.25;padding-top:1px}.hbar h1 .y:empty{display:none}}
+@media(max-width:420px){.hbar{gap:4px}.hbar .btn.icon.sm{width:34px;min-height:34px}.hbar #today{min-height:34px;padding:2px 7px;font-size:13px}.hbar h1{font-size:21px;margin:0;gap:4px;align-items:baseline}.hbar h1 .y{display:inline;order:0;font-size:13px}.hbar h1.fit{font-size:16px;gap:3px}.hbar h1.fit .y{font-size:11px}.hbar h1 .y:empty{display:none}}
 .menu .fb span{display:grid;line-height:1.3}.menu .fb small{font-size:11px;font-weight:500;color:var(--sub)}
 .bakbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--dock) + 12px);z-index:12;width:min(440px,calc(100% - 24px));background:var(--sheetc);color:var(--ink);border:1.5px solid var(--ink);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 8px 10px 14px;display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.4}
 .bakbar span{flex:1}
@@ -996,7 +996,9 @@ function render(dir){ queueMicrotask(renderRem);
   document.querySelectorAll('.tabs [data-view]').forEach(b => b.setAttribute('aria-selected', b.dataset.view === view));
   $('prev').setAttribute('aria-label', view === 'week' ? '前の週' : view === 'year' ? '前の年' : '前の月'); $('next').setAttribute('aria-label', view === 'week' ? '次の週' : view === 'year' ? '次の年' : '次の月');
   if (view === 'week') renderWeek(dir); else if (view === 'todo') renderTodo(); else if (view === 'year') renderYear(dir); else if (view === 'shop') renderShop(dir); else if (view === 'note') renderNotes(); else renderGrid(dir);
-  renderDock(); renderAgenda(); renderSum(); renderTypes(); if (!$('m-today').hidden) renderToday(); $('weekStart').value = String(S.prefs.weekStart); $('shopCal').value = shopPref(); applyLook(); }
+  renderDock(); renderAgenda(); renderSum(); renderTypes(); if (!$('m-today').hidden) renderToday(); $('weekStart').value = String(S.prefs.weekStart); $('shopCal').value = shopPref(); applyLook(); fitTitle(); }
+// 見出しが入りきらないときは、文字を少し小さくする
+function fitTitle(){ const h = document.querySelector('.hbar h1'); if (!h) return; h.classList.remove('fit'); if (h.scrollWidth > h.clientWidth + 1) h.classList.add('fit'); }
 // ---- きせかえ（背景の写真・紙の色・文字の色・書き込みの文字・明るさ） ----
 const INKS = [['ai', '藍', '#1d2b5c'], ['sumi', '墨', '#2b2b2b'], ['cha', '茶', '#5c3d24'], ['midori', '深緑', '#24544a'], ['wine', 'ワイン', '#7a2444'], ['murasaki', '紫', '#4a3a8c'], ['momo', '桃', '#a8395f']];
 const PAPERS = [['cream', 'クリーム', '#fffdf7', '#ece7dc'], ['white', '白', '#ffffff', '#e8eaef'], ['sakura', '桜', '#fff6f7', '#f2dfe3'], ['sora', '空', '#f6faff', '#dbe6f1'], ['mint', 'ミント', '#f6fbf7', '#d9eadf'], ['lemon', 'レモン', '#fffdea', '#ede6c3']];
@@ -1553,7 +1555,7 @@ function renderTodo(){
 }
 function renderWeek(dir){
   const ws = weekStartOf(anchor), we = addDays(ws, 6), a = parse(ws), b = parse(we);
-  $('year').textContent = a.getFullYear() + '年' + (a.getFullYear() !== b.getFullYear() ? '〜' + b.getFullYear() + '年' : '');
+  $('year').textContent = a.getFullYear() !== b.getFullYear() ? a.getFullYear() + '〜' + String(b.getFullYear()).slice(2) + '年' : a.getFullYear() + '年';
   $('month').innerHTML = `<span class="num">${a.getMonth() + 1}/${a.getDate()}〜${a.getMonth() === b.getMonth() ? '' : (b.getMonth() + 1) + '/'}${b.getDate()}</span>`;
   setCoach();
   const box = $('weekv');
@@ -1619,7 +1621,7 @@ function fitCells(){
     while (n > 0 && c.scrollHeight > c.clientHeight + 1){ evs[--n].hidden = true; upd(); }
   }
 }
-addEventListener('resize', () => requestAnimationFrame(layout));
+addEventListener('resize', () => requestAnimationFrame(() => { layout(); fitTitle(); }));
 // iPhone：キーボードを閉じたあと画面全体が上にずれたまま残ることがあるので、入力していないときは元の位置に戻す
 const typing = () => { const a = document.activeElement; return !!a && (a.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select') || a.isContentEditable); };
 function unshift(){ if (typing()) return; if (window.scrollY || window.scrollX || document.documentElement.scrollTop || document.body.scrollTop){ window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } }
