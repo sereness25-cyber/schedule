@@ -15,7 +15,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Shippori+Mincho:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{--bg:#FAF4EE;--sec:#F5EDE3;--ink:#3E2A20;--gold:#A68B5B;--sub:#7a6658;--line:#e6d9ca;--card:#fffdf9;--dark:#1a1a1a;--blue:#2f6fd6;--red:#b8453a}
 *{box-sizing:border-box}
@@ -26,50 +25,30 @@ header .t{flex:1;min-width:0}
 header .en{font-family:"Playfair Display",serif;font-style:italic;color:var(--gold);font-size:12px;letter-spacing:.12em;margin:0}
 header h1{font-family:"Shippori Mincho",serif;font-weight:600;font-size:18px;margin:0;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header a{color:#f6efe6;text-decoration:none;border:1px solid var(--gold);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;white-space:nowrap}
-#map{flex:1;min-height:0;background:#e9e2d8}
-.panel{background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;box-shadow:0 -8px 24px rgba(62,42,32,.08);position:relative;z-index:500}
+.mapw{flex:1;min-height:0;position:relative;background:#e9e2d8}
+.mapw iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mapw .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub);font-size:14px}
+.panel{background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;box-shadow:0 -8px 24px rgba(62,42,32,.08);position:relative;z-index:5}
 .modes{display:flex;gap:6px}
-.modes button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 0;font:700 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.modes button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 0;font:700 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer;white-space:nowrap}
 .modes button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.sum{display:flex;align-items:baseline;gap:12px;min-height:34px;flex-wrap:wrap}
-.sum .big{font-family:"Playfair Display",serif;font-size:28px;font-weight:600;line-height:1}
-.sum .big small{font-family:"Zen Kaku Gothic New",sans-serif;font-size:14px;margin-left:2px}
-.sum .sub{color:var(--sub);font-size:13px}
 .msg{font-size:14px;color:var(--sub)}
 .msg.warn{color:var(--red);font-weight:700}
+.msg[hidden],.today[hidden],.inst[hidden],.locbtn[hidden]{display:none}
 .today{font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .today .tg{font-weight:700;border-radius:6px;padding:1px 8px;font-size:12px;background:var(--sec);color:var(--ink)}
 .today .tg.off{background:var(--red);color:#fff}
 .today .tg.on{background:var(--gold);color:#fff}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.btns a,.btns button{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;border-radius:12px;padding:10px 6px;font:700 14px "Zen Kaku Gothic New",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:center}
-.btns .main{grid-column:1/-1;background:var(--gold);border-color:var(--gold);color:#fff;font-size:15px}
-.locbtn{border:0;border-radius:12px;padding:12px;font:700 15px "Zen Kaku Gothic New",sans-serif;background:var(--blue);color:#fff;cursor:pointer}.locbtn[hidden]{display:none}
-.ask{position:fixed;inset:0;z-index:2000;background:rgba(26,26,26,.55);display:grid;place-items:center;padding:20px}.ask[hidden]{display:none}
-.askc{background:var(--card);border-radius:20px;padding:24px 20px 16px;max-width:360px;width:100%;text-align:center;display:grid;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
-.askc .pin{font-size:40px;line-height:1}
-.askc h2{font-family:"Shippori Mincho",serif;font-weight:600;font-size:19px;margin:0}
-.askc p{margin:0;font-size:14px;color:var(--sub);text-align:left}
-.askc .locbtn{font-size:16px;padding:14px}
-.askc .skip{border:0;background:none;color:var(--sub);font:500 13px "Zen Kaku Gothic New",sans-serif;padding:6px;cursor:pointer;text-decoration:underline}
-.inst{display:flex;align-items:center;gap:8px;background:var(--sec);border-radius:10px;padding:6px 6px 6px 12px;font-size:13px}.inst[hidden]{display:none}.inst span{flex:1}.inst button{border:0;background:none;font-size:18px;color:var(--sub);width:32px;height:32px;cursor:pointer}
-.btns[hidden],.sum[hidden],.today[hidden]{display:none}
-.me{width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,111,214,.22),0 1px 4px rgba(0,0,0,.3)}
-.shop{width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--dark);border:2px solid var(--gold);display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.35)}
-.shop span{transform:rotate(45deg);font-family:"Playfair Display",serif;font-style:italic;color:var(--gold);font-size:18px;font-weight:600}
-.leaflet-container{font-family:"Zen Kaku Gothic New",sans-serif}
-.leaflet-popup-content{margin:10px 12px;font-size:13px;line-height:1.5}
-.leaflet-popup-content b{font-family:"Shippori Mincho",serif;font-size:15px}
-.styles{position:absolute;left:10px;top:10px;z-index:1000;display:flex;gap:0;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-.styles button{border:0;background:none;border-radius:999px;padding:5px 11px;font:700 12px "Zen Kaku Gothic New",sans-serif;color:var(--sub);cursor:pointer}
-.styles button[aria-pressed=true]{background:var(--ink);color:#fff}
-#map.t-cafe .leaflet-tile-pane{filter:sepia(.35) saturate(.85) brightness(1.02)}
-#map.t-night .leaflet-tile-pane{filter:sepia(.25) brightness(1.05)}
-.fitbtn{position:absolute;right:12px;bottom:28px;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer}
+.btns a{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;border-radius:12px;padding:10px 6px;font:700 14px "Zen Kaku Gothic New",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+.btns .main{background:var(--gold);border-color:var(--gold);color:#fff}
+.locbtn{border:0;border-radius:12px;padding:12px;font:700 15px "Zen Kaku Gothic New",sans-serif;background:var(--blue);color:#fff;cursor:pointer}
+.inst{display:flex;align-items:center;gap:8px;background:var(--sec);border-radius:10px;padding:6px 6px 6px 12px;font-size:13px}
+.inst span{flex:1}.inst button{border:0;background:none;font-size:18px;color:var(--sub);width:32px;height:32px;cursor:pointer}
 @media(min-width:760px){
   body{display:grid;grid-template-columns:1fr 380px;grid-template-rows:auto 1fr}
   header{grid-column:1/-1}
-  #map{grid-column:1;grid-row:2}
+  .mapw{grid-column:1;grid-row:2}
   .panel{grid-column:2;grid-row:2;border-top:0;border-left:1px solid var(--line);align-content:start;overflow:auto;box-shadow:none}
 }
 </style>
@@ -79,37 +58,25 @@ header a{color:#f6efe6;text-decoration:none;border:1px solid var(--gold);border-
   <div class="t"><p class="en">Route to Sereness</p><h1>セレネスまでの道順</h1></div>
   <a href="https://sereness25-cyber.github.io/Cafe-Bar-Sereness/">お店のページ</a>
 </header>
-<div id="map" role="application" aria-label="地図"></div>
-<div class="ask" id="ask" hidden>
-  <div class="askc" role="dialog" aria-labelledby="askT">
-    <div class="pin">📍</div>
-    <h2 id="askT">位置情報の利用を許可してください</h2>
-    <p>今いる場所からセレネスまでの道順を、地図に表示します。位置情報は道順を出すためだけに使い、どこにも送りません。</p>
-    <button class="locbtn" id="askOk">位置情報を許可して道順を出す</button>
-    <button class="skip" id="askNo">今はしない（お店の場所だけ見る）</button>
-  </div>
-</div>
+<div class="mapw"><div class="loading">地図を読み込んでいます…</div><iframe id="gm" title="Googleマップ：セレネスまでの道順" loading="eager" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
 <section class="panel" aria-live="polite">
-  <button class="fitbtn" id="fit" aria-label="ルート全体を見る" title="ルート全体を見る">⤢</button>
   <div class="modes" role="group" aria-label="移動手段">
-    <button data-mode="foot" aria-pressed="true">🚶 徒歩</button>
-    <button data-mode="car" aria-pressed="false">🚗 車・タクシー</button>
+    <button data-mode="w" aria-pressed="true">🚶 徒歩</button>
+    <button data-mode="d" aria-pressed="false">🚗 車</button>
+    <button data-mode="r" aria-pressed="false">🚃 電車・バス</button>
   </div>
-  <div class="sum" id="sum" hidden></div>
   <div class="msg" id="msg">現在地を調べています…</div>
   <div class="today" id="today" hidden></div>
   <div class="inst" id="inst" hidden><span>📲 アプリにするには：下の <b>共有ボタン</b> →「<b>ホーム画面に追加</b>」</span><button id="instX" aria-label="閉じる">×</button></div>
   <button class="locbtn" id="loc" hidden>📍 現在地から道順を出す</button>
-  <div class="btns" id="btns">
-    <a class="main" id="gmap" target="_blank" rel="noopener">Googleマップでナビ開始 ↗</a>
-    <a id="gtransit" target="_blank" rel="noopener">🚃 電車・バスで</a>
+  <div class="btns">
+    <a class="main" id="gmap" target="_blank" rel="noopener">Googleマップで開く ↗</a>
     <a id="amap" target="_blank" rel="noopener">🗺 Appleマップ</a>
   </div>
 </section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-// ===== お店の情報（ここを変えれば別のお店にも使えます） =====
+// ===== お店の情報 =====
 const SHOP = {
   name:'Café & Bar Sereness',
   addr:'秋田県秋田市大町5-2-7 SCビル2F',
@@ -117,151 +84,78 @@ const SHOP = {
   query:'Café & Bar Sereness 秋田市大町5-2-7',
   cal:['https://script.google.com/macros/s/AKfycbzQRAhDa8-BhxaB6IqsQ-hTmkAYLlu_x-5VK44U20hibIarUrgLSGz7wmZDgPgFsQKD6g/exec', 'https://sereness25-cyber.github.io/Cafe-Bar-Sereness/data.json']
 };
-const ROUTER = { foot:'https://routing.openstreetmap.de/routed-foot/route/v1/driving/', car:'https://routing.openstreetmap.de/routed-car/route/v1/driving/' };
-
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-let picked = false, mode = 'foot', me = null, meMk = null, meCircle = null, line = null, lastRouted = null, lastRouteAt = 0, routing = false, followed = false, route = null;
-try { if (localStorage.getItem('route.mode') === 'car') mode = 'car'; } catch {}
-
-// 地図
-const map = L.map('map', { zoomControl:false, attributionControl:true }).setView([SHOP.lat, SHOP.lng], 16);
-L.control.zoom({ position:'topright' }).addTo(map);
-$('map').appendChild($('fit'));
-// 地図の色（えらべる）
-const OSM = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', CARTO = OSM + ' © <a href="https://carto.com/attributions">CARTO</a>';
-const STYLES = {
-  cafe:{ name:'カフェ', url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', attr:CARTO, cls:'t-cafe', sub:'abcd' },
-  night:{ name:'夜', url:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', attr:CARTO, cls:'t-night', sub:'abcd' },
-  simple:{ name:'白', url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', attr:CARTO, cls:'', sub:'abcd' },
-  std:{ name:'標準', url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr:OSM, cls:'', sub:'abc' }
-};
-let style = 'cafe', tiles = null; try { if (STYLES[localStorage.getItem('route.style')]) style = localStorage.getItem('route.style'); } catch {}
-function setStyle(k){
-  style = k; try { localStorage.setItem('route.style', k); } catch {}
-  if (tiles) tiles.remove();
-  tiles = L.tileLayer(STYLES[k].url, { maxZoom:19, subdomains:STYLES[k].sub, attribution:STYLES[k].attr, detectRetina:false }).addTo(map);
-  $('map').className = $('map').className.replace(/\bt-\w+/g, '').trim() + (STYLES[k].cls ? ' ' + STYLES[k].cls : '');
-  document.querySelectorAll('#styles button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.st === k)));
-}
-const sty = document.createElement('div'); sty.id = 'styles'; sty.className = 'styles'; sty.setAttribute('role', 'group'); sty.setAttribute('aria-label', '地図の色');
-sty.innerHTML = Object.entries(STYLES).map(([k, v]) => `<button data-st="${k}">${v.name}</button>`).join('');
-$('map').appendChild(sty); sty.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) setStyle(b.dataset.st); });
-L.DomEvent.disableClickPropagation(sty);
-setStyle(style);
-const shopMk = L.marker([SHOP.lat, SHOP.lng], { icon:L.divIcon({ className:'', html:'<div class="shop"><span>S</span></div>', iconSize:[40, 40], iconAnchor:[20, 40], popupAnchor:[0, -38] }), title:SHOP.name })
-  .addTo(map).bindPopup(`<b>${esc(SHOP.name)}</b><br>${esc(SHOP.addr)}<br>川反・ビルの2階です`);
-
-// 外部の地図アプリへのリンク
-function links(){
-  const d = encodeURIComponent(SHOP.query), o = me ? `&origin=${me.lat},${me.lng}` : '';
-  $('gmap').href = `https://www.google.com/maps/dir/?api=1${o}&destination=${d}&travelmode=${mode === 'car' ? 'driving' : 'walking'}`;
-  $('gtransit').href = `https://www.google.com/maps/dir/?api=1${o}&destination=${d}&travelmode=transit`;
-  $('amap').href = `https://maps.apple.com/?daddr=${SHOP.lat},${SHOP.lng}&q=${encodeURIComponent(SHOP.name)}&dirflg=${mode === 'car' ? 'd' : 'w'}${me ? `&saddr=${me.lat},${me.lng}` : ''}`;
-}
-
-function setMode(m){
-  mode = m; try { localStorage.setItem('route.mode', m); } catch {}
-  document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
-  links(); if (me) getRoute(true);
-}
-document.querySelectorAll('.modes button').forEach(b => b.onclick = () => { picked = true; setMode(b.dataset.mode); });
+const MODE_NAME = { w:'歩いて', d:'車で', r:'電車・バスで' };
+let mode = 'w', picked = false, me = null, shownAt = null, shownMode = null, shownTime = 0, watchId = null, tries = 0;
+try { const m = localStorage.getItem('route.gmode'); if (MODE_NAME[m]) { mode = m; picked = true; } } catch {}
 
 const dist = (a, b) => { const R = 6371000, r = Math.PI / 180, dl = (b.lat - a.lat) * r, dg = (b.lng - a.lng) * r, x = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dg / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
-const kmText = m => m < 1000 ? `${Math.round(m / 10) * 10}<small>m</small>` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)}<small>km</small>`;
-const minText = s => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ? `${m}<small>分</small>` : `${Math.floor(m / 60)}<small>時間</small>${m % 60 ? `${m % 60}<small>分</small>` : ''}`; };
-const hm = d => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
-
 function msg(t, warn){ $('msg').textContent = t; $('msg').className = 'msg' + (warn ? ' warn' : ''); $('msg').hidden = !t; }
 
-function showSum(){
-  if (!route){ $('sum').hidden = true; return; }
-  const arrive = new Date(Date.now() + route.duration * 1000);
-  $('sum').innerHTML = `<span class="big">${minText(route.duration)}</span><span class="big" style="font-size:20px">${kmText(route.distance)}</span><span class="sub">${mode === 'car' ? '車で' : '歩いて'}・${hm(arrive)}ごろ到着</span>`;
-  $('sum').hidden = false;
+// Googleマップを画面に表示（現在地がわかれば道順、わからなければお店の場所）
+function show(force){
+  const dest = encodeURIComponent(SHOP.query);
+  let src;
+  if (me){
+    if (!force && shownAt && shownMode === mode && (dist(shownAt, me) < 200 || Date.now() - shownTime < 60000)) return;
+    src = `https://maps.google.com/maps?saddr=${me.lat.toFixed(6)},${me.lng.toFixed(6)}&daddr=${SHOP.lat},${SHOP.lng}&dirflg=${mode}&hl=ja&output=embed`;
+    shownAt = { ...me }; shownTime = Date.now();
+  } else {
+    if (!force && shownAt === 'shop') return;
+    src = `https://maps.google.com/maps?q=${dest}&z=17&hl=ja&output=embed`;
+    shownAt = 'shop';
+  }
+  shownMode = mode;
+  $('gm').src = src;
+  links();
 }
-
-function fitAll(){
-  if (line) map.fitBounds(line.getBounds().extend([SHOP.lat, SHOP.lng]), { padding:[40, 40] });
-  else if (me) map.fitBounds(L.latLngBounds([[me.lat, me.lng], [SHOP.lat, SHOP.lng]]), { padding:[50, 50] });
-  else map.setView([SHOP.lat, SHOP.lng], 16);
+function links(){
+  const d = encodeURIComponent(SHOP.query), o = me ? `&origin=${me.lat},${me.lng}` : '';
+  const tm = { w:'walking', d:'driving', r:'transit' }[mode];
+  $('gmap').href = `https://www.google.com/maps/dir/?api=1${o}&destination=${d}&travelmode=${tm}`;
+  $('amap').href = `https://maps.apple.com/?daddr=${SHOP.lat},${SHOP.lng}&q=${encodeURIComponent(SHOP.name)}&dirflg=${{ w:'w', d:'d', r:'r' }[mode]}${me ? `&saddr=${me.lat},${me.lng}` : ''}`;
 }
-$('fit').onclick = fitAll;
-
-async function getRoute(force){
-  if (!me || routing) return;
-  const d = dist(me, SHOP);
-  if (d < 30){ route = null; if (line){ line.remove(); line = null; } $('sum').hidden = true; msg('お店に着きました。ビルの2階です。いらっしゃいませ 🍸'); return; }
-  if (!force && lastRouted && dist(lastRouted, me) < 120 && Date.now() - lastRouteAt < 60000) return;
-  if (mode === 'foot' && d > 4000 && !picked){ mode = 'car'; document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === 'car'))); links(); }
-  if (mode === 'foot' && d > 25000){ msg('お店まで遠いので、車か「電車・バスで」をおすすめします。'); }
-  routing = true;
-  try {
-    const url = `${ROUTER[mode]}${me.lng},${me.lat};${SHOP.lng},${SHOP.lat}?overview=full&geometries=geojson`;
-    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 12000);
-    const r = await fetch(url, { signal:ac.signal }).finally(() => clearTimeout(tm));
-    const j = await r.json();
-    if (!j.routes || !j.routes[0]) throw new Error('no route');
-    route = j.routes[0]; lastRouted = { ...me }; lastRouteAt = Date.now();
-    const pts = route.geometry.coordinates.map(c => [c[1], c[0]]);
-    if (line) line.remove();
-    line = L.layerGroup([
-      L.polyline(pts, { color:'#3E2A20', weight:9, opacity:.25 }),
-      L.polyline(pts, { color: mode === 'car' ? '#2f6fd6' : '#A68B5B', weight:6, opacity:.95, dashArray: mode === 'foot' ? '1 10' : null, lineCap:'round' })
-    ]).addTo(map);
-    line.getBounds = () => L.latLngBounds(pts);
-    if (!followed){ followed = true; fitAll(); }
-    showSum();
-    if (!(mode === 'foot' && d > 25000)) msg('');
-  } catch (e) {
-    route = null; $('sum').hidden = true;
-    if (line){ line.remove(); line = null; }
-    $('sum').innerHTML = `<span class="big" style="font-size:20px">直線で ${kmText(d)}</span>`; $('sum').hidden = false;
-    msg('道順を取得できませんでした。下のボタンから地図アプリで案内できます。');
-    if (!followed){ followed = true; fitAll(); }
-  } finally { routing = false; }
+function setMode(m, byUser){
+  mode = m; if (byUser){ picked = true; try { localStorage.setItem('route.gmode', m); } catch {} }
+  document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+  show(true);
 }
+document.querySelectorAll('.modes button').forEach(b => b.onclick = () => setMode(b.dataset.mode, true));
 
 function onPos(p){
-  $('loc').hidden = true; if ($('msg').classList.contains('warn')) msg('');
-  me = { lat:p.coords.latitude, lng:p.coords.longitude, acc:p.coords.accuracy };
-  const ll = [me.lat, me.lng];
-  if (!meMk){
-    meMk = L.marker(ll, { icon:L.divIcon({ className:'', html:'<div class="me"></div>', iconSize:[18, 18], iconAnchor:[9, 9] }), title:'現在地', zIndexOffset:500 }).addTo(map).bindPopup('現在地');
-    meCircle = L.circle(ll, { radius:me.acc, color:'#2f6fd6', weight:1, opacity:.4, fillOpacity:.08, interactive:false }).addTo(map);
-  } else { meMk.setLatLng(ll); meCircle.setLatLng(ll).setRadius(me.acc); }
-  links(); getRoute(false);
+  me = { lat:p.coords.latitude, lng:p.coords.longitude };
+  $('loc').hidden = true;
+  const d = dist(me, SHOP);
+  if (!picked && mode === 'w' && d > 4000) setMode('d');
+  if (d < 40) msg('お店に着きました。ビルの2階です。いらっしゃいませ 🍸');
+  else msg('');
+  show(false);
 }
-function inApp(){ const u = navigator.userAgent; return /Line\/|Instagram|FBAN|FBAV|Twitter|Claude|; wv\)|GSA\//i.test(u); }
-let watchId = null, tries = 0;
+function inApp(){ return /Line\/|Instagram|FBAN|FBAV|Twitter|Claude|; wv\)|GSA\//i.test(navigator.userAgent); }
 function onErr(e){
-  links();
   if (me) return;
   const c = e && e.code;
   let t;
   if (!('geolocation' in navigator)) t = 'この画面では現在地が使えません。SafariやChromeで開いてください。';
   else if (c === 1) t = inApp()
-    ? 'このアプリの中の画面では現在地が使えないことがあります。右上のメニューから「Safariで開く」（ブラウザで開く）を選んでください。'
+    ? 'このアプリの中の画面では現在地が使えないことがあります。メニューから「Safariで開く」（ブラウザで開く）を選んでください。'
     : '位置情報が許可されていません。iPhoneは「設定」→「プライバシーとセキュリティ」→「位置情報サービス」をオンにし、「Safari Webサイト」を「使用中のみ許可」にしてから、下の青いボタンを押してください。';
-  else if (c === 3) t = '現在地を調べるのに時間がかかっています。空が見える所や電波のよい所で、下の青いボタンを押してください。';
-  else t = '現在地がわかりませんでした。下の青いボタンでもう一度試すか、Googleマップのボタンから案内できます。';
+  else if (c === 3) t = '現在地を調べるのに時間がかかっています。電波のよい所で、下の青いボタンを押してください。';
+  else t = '現在地がわかりませんでした。下の青いボタンでもう一度試せます。';
   msg(t, true);
   $('loc').hidden = false;
-  shopMk.openPopup();
+  show(false);
 }
 function locate(){
   if (!('geolocation' in navigator) || !window.isSecureContext){ onErr(); return; }
-  msg('現在地を調べています…（「位置情報の利用」を聞かれたら「許可」を選んでください）');
+  msg('現在地を調べています…');
   $('loc').hidden = true;
   if (watchId !== null) navigator.geolocation.clearWatch(watchId);
   const hi = tries++ === 0;
-  // まず1回取る（ここで許可を聞かれる）。取れたら歩きに合わせて追いかける
-  navigator.geolocation.getCurrentPosition(p => {
-    onPos(p);
-    watchId = navigator.geolocation.watchPosition(onPos, () => {}, { enableHighAccuracy:true, maximumAge:10000, timeout:30000 });
-  }, e => {
-    // 精度を下げてもう一度
-    if (hi && e.code !== 1) navigator.geolocation.getCurrentPosition(p => { onPos(p); watchId = navigator.geolocation.watchPosition(onPos, () => {}, { maximumAge:10000, timeout:30000 }); }, onErr, { enableHighAccuracy:false, maximumAge:60000, timeout:15000 });
+  const follow = () => { watchId = navigator.geolocation.watchPosition(onPos, () => {}, { enableHighAccuracy:true, maximumAge:10000, timeout:30000 }); };
+  navigator.geolocation.getCurrentPosition(p => { onPos(p); follow(); }, e => {
+    if (hi && e.code !== 1) navigator.geolocation.getCurrentPosition(p => { onPos(p); follow(); }, onErr, { enableHighAccuracy:false, maximumAge:60000, timeout:15000 });
     else onErr(e);
   }, { enableHighAccuracy:hi, maximumAge:30000, timeout:12000 });
 }
@@ -289,19 +183,18 @@ async function today(){
   }
 }
 
-setMode(mode);
-// アプリとして使えるように（ホーム画面に追加すると、アプリごとに位置情報を許可できる）
+// アプリとして使えるように
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 { const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   let hide = false; try { hide = localStorage.getItem('route.instX') === '1'; } catch {}
   if (ios && !standalone && !hide) $('inst').hidden = false;
   $('instX').onclick = () => { $('inst').hidden = true; try { localStorage.setItem('route.instX', '1'); } catch {} }; }
-$('askOk').onclick = () => { $('ask').hidden = true; locate(); };
-$('askNo').onclick = () => { $('ask').hidden = true; msg('現在地を使うときは、下の青いボタンを押してください。'); $('loc').hidden = false; links(); shopMk.openPopup(); };
+
+setMode(mode);
+// 開いたらすぐ、スマホの「位置情報の利用を許可しますか？」を出す
 (async () => {
   let st = 'prompt';
   try { if (navigator.permissions && navigator.permissions.query) st = (await navigator.permissions.query({ name:'geolocation' })).state; } catch {}
-  // 開いたらすぐ、スマホの「位置情報の利用を許可しますか？」を出す
   if (st === 'denied') onErr({ code:1 }); else locate();
 })();
 today();
