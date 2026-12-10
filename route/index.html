@@ -258,13 +258,11 @@ async function today(){
 setMode(mode);
 $('askOk').onclick = () => { $('ask').hidden = true; locate(); };
 $('askNo').onclick = () => { $('ask').hidden = true; msg('現在地を使うときは、下の青いボタンを押してください。'); $('loc').hidden = false; links(); shopMk.openPopup(); };
-// すでに許可されていればすぐ道順。まだなら、許可を求める案内を出す（ボタンを押すと iPhone の「許可しますか？」が出る）
 (async () => {
   let st = 'prompt';
   try { if (navigator.permissions && navigator.permissions.query) st = (await navigator.permissions.query({ name:'geolocation' })).state; } catch {}
-  if (st === 'granted') locate();
-  else if (st === 'denied') onErr({ code:1 });
-  else { msg(''); $('ask').hidden = false; $('askOk').focus(); }
+  // 開いたらすぐ、スマホの「位置情報の利用を許可しますか？」を出す
+  if (st === 'denied') onErr({ code:1 }); else locate();
 })();
 today();
 </script>
