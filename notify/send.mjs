@@ -59,11 +59,12 @@ async function forUser(uid, now){
   const stRef = db.collection('users').doc(uid).collection('state').doc('push');
   const st = (await stRef.get()).data() || {};
   const from = Math.max(st.last || now - 10 * MIN, now - 3 * 3600e3);   // 長く止まっていても、さかのぼるのは3時間まで
-  const inWin = t => t > from && t <= now;
+  const LEAD = 2 * MIN;   // 5分ごとの実行でも遅れにくいよう、2分前から送る
+  const inWin = t => t > from + LEAD && t <= now + LEAD;
   const out = [];
 
   // 予定ごとの🔔
-  for (let k = addDays(keyOf(from), -1); k <= addDays(keyOf(now), 2); k = addDays(k, 1)){
+  for (let k = addDays(keyOf(from), -1); k <= addDays(keyOf(now + LEAD), 2); k = addDays(k, 1)){
     for (const e of events){
       if (e.remind === '' || e.remind == null || !occurs(e, k)) continue;
       const t = at(k, e.time || '00:00') - Number(e.remind) * MIN;
@@ -77,7 +78,7 @@ async function forUser(uid, now){
   // 毎朝のまとめ
   const morning = typeof prefs.morning === 'string' ? prefs.morning : '07:00';
   if (/^\d\d:\d\d$/.test(morning)){
-    for (const k of new Set([keyOf(from), keyOf(now)])){
+    for (const k of new Set([keyOf(from + LEAD), keyOf(now + LEAD)])){
       if (!inWin(at(k, morning))) continue;
       const lines = [], t = types.find(x => x.id === shifts[k]);
       if (t) lines.push(`勤務：${t.name}${t.start ? ` ${t.start}〜${t.end}` : ''}`);
@@ -92,7 +93,7 @@ async function forUser(uid, now){
 
   for (const n of out){
     for (const s of subs){
-      try { await webpush.sendNotification(s.sub, JSON.stringify({ ...n, url:APP_URL }), { TTL:3600 }); }
+      try { await webpush.sendNotification(s.sub, JSON.stringify({ ...n, url:APP_URL }), { TTL:3600, urgency:'high' }); }
       catch (err){
         if (err.statusCode === 404 || err.statusCode === 410){ await db.collection('users').doc(uid).collection('items').doc(s.id).delete(); }
         else console.error('送信失敗', err.statusCode || err.message);
