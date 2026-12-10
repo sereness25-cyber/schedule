@@ -1,5 +1,5 @@
 // オフラインでも開けるようにする。アプリ本体は「ネット優先」で更新を取り込み、フォントは保存したものを使う
-const CACHE = 'schedule-book-v25';
+const CACHE = 'schedule-book-v26';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

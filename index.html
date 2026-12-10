@@ -211,6 +211,7 @@ form.add #f-title{flex:1 1 100%}
 .trange button{border:1px solid var(--line);background:var(--sheetc);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:44px;white-space:nowrap}
 .trange button[aria-pressed=true]{background:var(--fill);color:var(--onfill);border-color:var(--fill)}
 .ev .num{font-size:11px;color:var(--sub);margin-right:3px}
+.ev.evtd{border-left-style:dotted}
 .rep{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:14px;color:var(--sub)}
 .rep .lb,.scope .lb{font-weight:700;color:var(--ink);white-space:nowrap}
 .rep select{flex:1 1 150px;color:var(--ink)}
@@ -1508,9 +1509,9 @@ function renderGrid(dir){
   const lead = (new Date(y, m, 1).getDay() - ws + 7) % 7, days = new Date(y, m + 1, 0).getDate(), cells = [];
   for (let i = 0; i < lead; i++) cells.push('<div class="cell out"></div>');
   for (let d = 1; d <= days; d++){
-    const k = `${y}-${pad(m + 1)}-${pad(d)}`, w = new Date(y, m, d).getDay(), h = holi(k), t = typeOf(S.shifts[k]), es = evsOn(k);
+    const k = `${y}-${pad(m + 1)}-${pad(d)}`, w = new Date(y, m, d).getDay(), h = holi(k), t = typeOf(S.shifts[k]), es = evsOn(k); let it;
     const cls = ['cell', w === 0 && 'su', w === 6 && 'sa', h && 'ho', k === today && 'today', k === sel && 'sel'].filter(Boolean).join(' ');
-    cells.push(`<button class="${cls}" data-k="${k}" aria-label="${m + 1}月${d}日${h ? ' ' + esc(h) : ''}${t ? ' ' + esc(t.name) : ''}${es.length ? ' 予定' + es.length + '件' : ''}${S.memos[k] ? ' メモあり' : ''}"><span class="d">${d}</span>${h ? `<span class="hn">${esc(h)}</span>` : ''}${t ? `<span class="badge${popKeys.has(k) ? ' pop' : ''}" style="--c:${esc(t.color)}">${esc(t.short)}</span>` : ''}${shopMark(k)}${S.memos[k] ? '<span class="pen" aria-hidden="true">✎</span>' : ''}${es.length || S.memos[k] || todosOn(k).some(t => !t.done) ? `<span class="evs">${es.slice(0, 6).map(e => `<span class="ev" style="--c:${esc(e.color)}">${e.time ? `<span class="num">${esc(e.time)}</span>` : ''}${esc(e.title)}</span>`).join('')}${es.length ? `<span class="more mo" data-n="${es.length}"${es.length > 6 ? '' : ' hidden'}>+${es.length - 6}</span>` : ''}${todosOn(k).filter(t => !t.done).length ? `<span class="more">☐${todosOn(k).filter(t => !t.done).length}</span>` : ''}${S.memos[k] ? `<span class="ev memo-l">${esc(S.memos[k])}</span>` : ''}</span>` : ''}</button>`);
+    cells.push(`<button class="${cls}" data-k="${k}" aria-label="${m + 1}月${d}日${h ? ' ' + esc(h) : ''}${t ? ' ' + esc(t.name) : ''}${es.length ? ' 予定' + es.length + '件' : ''}${S.memos[k] ? ' メモあり' : ''}"><span class="d">${d}</span>${h ? `<span class="hn">${esc(h)}</span>` : ''}${t ? `<span class="badge${popKeys.has(k) ? ' pop' : ''}" style="--c:${esc(t.color)}">${esc(t.short)}</span>` : ''}${shopMark(k)}${S.memos[k] ? '<span class="pen" aria-hidden="true">✎</span>' : ''}${(it = [...es.map(e => `<span class="ev" style="--c:${esc(e.color)}">${e.time ? `<span class="num">${esc(e.time)}</span>` : ''}${esc(e.title)}</span>`), ...todosOn(k).filter(x => !x.done).map(x => `<span class="ev evtd" style="--c:var(--sub)">☐${x.time ? `<span class="num">${esc(x.time)}</span>` : ''}${esc(x.title)}</span>`)]).length || S.memos[k] ? `<span class="evs">${it.slice(0, 6).join('')}${it.length ? `<span class="more mo" data-n="${it.length}"${it.length > 6 ? '' : ' hidden'}>+${it.length - 6}</span>` : ''}${S.memos[k] ? `<span class="ev memo-l">${esc(S.memos[k])}</span>` : ''}</span>` : ''}</button>`);
   }
   while (cells.length % 7) cells.push('<div class="cell out"></div>');
   const g = $('grid'); g.innerHTML = cells.join(''); popKeys = new Set();
