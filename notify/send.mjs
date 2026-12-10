@@ -71,6 +71,9 @@ async function forUser(uid, now){
     }
   }
 
+  // 手動実行で「テスト通知」にチェックしたとき
+  if (process.env.TEST === 'true') out.push({ title:'🔔 テスト通知', body:'アプリを閉じていても、通知が届いています', tag:'test@' + now });
+
   // 毎朝のまとめ
   const morning = typeof prefs.morning === 'string' ? prefs.morning : '07:00';
   if (/^\d\d:\d\d$/.test(morning)){
