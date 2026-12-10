@@ -345,6 +345,7 @@ html,body{overflow-x:hidden}
 /* ---- お店の営業 ---- */
 .shopv{border-top:1.5px solid var(--ink);overflow-y:auto;overscroll-behavior:contain;padding:10px 2px 12px;display:grid;gap:10px;align-content:start}
 .book>.shopv{flex:1;min-height:0}
+.shopv,.yearv{touch-action:pan-y}
 .shopv{--open:#3f8f6b;--late:#2c5fa8;--kas:#8a4fb8;--short:#d0832a;--rin:#d24b3a;--offc:#9aa0ab}
 .sc{background:var(--sheetc);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:grid;gap:4px}
 .sc .sh{display:flex;gap:8px;align-items:baseline}.sc .sh b{font-size:15px}.sc .dt{font-size:13px;color:var(--sub)}
@@ -1128,7 +1129,9 @@ $('grid').addEventListener('pointerdown', e => {
 });
 function paintDay(k){ if (gesture.painted.has(k)) return; gesture.painted.add(k); setShift([k], gesture.val); if (gesture.val) popKeys.add(k); renderGrid(); }
 $('weekv').addEventListener('pointerdown', e => { if (e.target.closest('input')) return; gesture = { x:e.clientX, y:e.clientY, painted:new Set(), moved:false }; });
+for (const id of ['shopv', 'yearv']) $(id).addEventListener('pointerdown', e => { gesture = { x:e.clientX, y:e.clientY, painted:new Set(), moved:false }; });
 $('shopv').addEventListener('click', e => {
+  if (swiped) return;
   if (e.target.closest('#shopReload')){ loadShop(true); toast('お店の営業日を読み込んでいます'); return; }
   const d = e.target.closest('[data-sk]'); if (!d) return;
   shopSel = d.dataset.sk && d.dataset.sk !== shopSel ? d.dataset.sk : null; renderShop();
@@ -1136,6 +1139,7 @@ $('shopv').addEventListener('click', e => {
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && view === 'shop') loadShop(); });
 $('yearv').addEventListener('click', e => {
+  if (swiped) return;
   const d = e.target.closest('[data-k]'), m = e.target.closest('[data-ym]');
   if (d){ view = 'month'; try { localStorage.setItem('schedule.view', 'month'); } catch {} openDay(d.dataset.k); }
   else if (m){ cur = new Date(cur.getFullYear(), +m.dataset.ym, 1); setView('month'); }
