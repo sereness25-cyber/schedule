@@ -37,6 +37,7 @@ header a{color:#f6efe6;text-decoration:none;border:1px solid var(--gold);border-
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btns a,.btns button{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;border-radius:12px;padding:10px 6px;font:700 14px "Zen Kaku Gothic New",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:center}
 .btns .main{grid-column:1/-1;background:var(--gold);border-color:var(--gold);color:#fff;font-size:15px}
+.locbtn{border:0;border-radius:12px;padding:12px;font:700 15px "Zen Kaku Gothic New",sans-serif;background:var(--blue);color:#fff;cursor:pointer}.locbtn[hidden]{display:none}
 .btns[hidden],.sum[hidden],.today[hidden]{display:none}
 .me{width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,111,214,.22),0 1px 4px rgba(0,0,0,.3)}
 .shop{width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--dark);border:2px solid var(--gold);display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.35)}
@@ -68,6 +69,7 @@ header a{color:#f6efe6;text-decoration:none;border:1px solid var(--gold);border-
   <div class="sum" id="sum" hidden></div>
   <div class="msg" id="msg">現在地を調べています…</div>
   <div class="today" id="today" hidden></div>
+  <button class="locbtn" id="loc" hidden>📍 現在地から道順を出す</button>
   <div class="btns" id="btns">
     <a class="main" id="gmap" target="_blank" rel="noopener">Googleマップでナビ開始 ↗</a>
     <a id="gtransit" target="_blank" rel="noopener">🚃 電車・バスで</a>
@@ -171,6 +173,7 @@ async function getRoute(force){
 }
 
 function onPos(p){
+  $('loc').hidden = true; if ($('msg').classList.contains('warn')) msg('');
   me = { lat:p.coords.latitude, lng:p.coords.longitude, acc:p.coords.accuracy };
   const ll = [me.lat, me.lng];
   if (!meMk){
@@ -179,19 +182,40 @@ function onPos(p){
   } else { meMk.setLatLng(ll); meCircle.setLatLng(ll).setRadius(me.acc); }
   links(); getRoute(false);
 }
+function inApp(){ const u = navigator.userAgent; return /Line\/|Instagram|FBAN|FBAV|Twitter|Claude|; wv\)|GSA\//i.test(u); }
+let watchId = null, tries = 0;
 function onErr(e){
   links();
   if (me) return;
-  const t = e && e.code === 1 ? '位置情報がオフになっています。設定で許可すると、今いる場所からの道順が出ます。下のボタンからも案内できます。'
-    : '現在地がわかりませんでした。下のボタンから地図アプリで案内できます。';
-  msg(t, e && e.code === 1);
+  const c = e && e.code;
+  let t;
+  if (!('geolocation' in navigator)) t = 'この画面では現在地が使えません。SafariやChromeで開いてください。';
+  else if (c === 1) t = inApp()
+    ? 'このアプリの中の画面では現在地が使えないことがあります。右上のメニューから「Safariで開く」（ブラウザで開く）を選んでください。'
+    : '位置情報が許可されていません。iPhoneは「設定」→「プライバシーとセキュリティ」→「位置情報サービス」をオンにし、「Safari Webサイト」を「使用中のみ許可」にしてから、下の青いボタンを押してください。';
+  else if (c === 3) t = '現在地を調べるのに時間がかかっています。空が見える所や電波のよい所で、下の青いボタンを押してください。';
+  else t = '現在地がわかりませんでした。下の青いボタンでもう一度試すか、Googleマップのボタンから案内できます。';
+  msg(t, true);
+  $('loc').hidden = false;
   shopMk.openPopup();
 }
 function locate(){
-  if (!('geolocation' in navigator)){ onErr(); return; }
-  msg('現在地を調べています…');
-  navigator.geolocation.watchPosition(onPos, onErr, { enableHighAccuracy:true, maximumAge:15000, timeout:20000 });
+  if (!('geolocation' in navigator) || !window.isSecureContext){ onErr(); return; }
+  msg('現在地を調べています…（「位置情報の利用」を聞かれたら「許可」を選んでください）');
+  $('loc').hidden = true;
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  const hi = tries++ === 0;
+  // まず1回取る（ここで許可を聞かれる）。取れたら歩きに合わせて追いかける
+  navigator.geolocation.getCurrentPosition(p => {
+    onPos(p);
+    watchId = navigator.geolocation.watchPosition(onPos, () => {}, { enableHighAccuracy:true, maximumAge:10000, timeout:30000 });
+  }, e => {
+    // 精度を下げてもう一度
+    if (hi && e.code !== 1) navigator.geolocation.getCurrentPosition(p => { onPos(p); watchId = navigator.geolocation.watchPosition(onPos, () => {}, { maximumAge:10000, timeout:30000 }); }, onErr, { enableHighAccuracy:false, maximumAge:60000, timeout:15000 });
+    else onErr(e);
+  }, { enableHighAccuracy:hi, maximumAge:30000, timeout:12000 });
 }
+$('loc').onclick = locate;
 
 // 今日の営業（お店のカレンダーから）
 async function today(){
