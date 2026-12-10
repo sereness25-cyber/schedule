@@ -1061,13 +1061,17 @@ function renderYear(dir){
   if (dir){ box.style.setProperty('--dx', dir > 0 ? '40px' : '-40px'); box.classList.remove('slide'); void box.offsetWidth; box.classList.add('slide'); }
 }
 // ---- お店の営業（Café & Bar Sereness の営業カレンダーを GitHub の公開サイトから読む） ----
+const SHOP_GAS = 'https://script.google.com/macros/s/AKfycbzQRAhDa8-BhxaB6IqsQ-hTmkAYLlu_x-5VK44U20hibIarUrgLSGz7wmZDgPgFsQKD6g/exec';
 const SHOP_URL = 'https://sereness25-cyber.github.io/Cafe-Bar-Sereness/data.json', SHOP_SITE = 'https://sereness25-cyber.github.io/Cafe-Bar-Sereness/#calendar', SHOPKEY = 'schedule.shop';
 let shop = null, shopState = 'idle', shopSel = null, shopErrAt = 0;
 try { shop = JSON.parse(localStorage.getItem(SHOPKEY) || 'null'); } catch {}
 function loadShop(force){
   if (shopState === 'loading' || (!force && shop && Date.now() - shop.at < 5 * 60000) || (!force && shopState === 'err' && Date.now() - shopErrAt < 120000)) return;
   shopState = 'loading';
-  fetch(SHOP_URL + '?t=' + Math.floor(Date.now() / 60000), { cache:'no-store' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => {
+  // メインページと同じく、管理画面（Apps Script）から直接読む。だめなときはサイトの data.json
+  const get = (u, ms) => { const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac && setTimeout(() => ac.abort(), ms);
+    return fetch(u, { cache:'no-store', signal:ac ? ac.signal : undefined }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => { if (!j || !Array.isArray(j.calendar)) throw 0; return j; }).finally(() => clearTimeout(tm)); };
+  get(SHOP_GAS, 15000).catch(() => get(SHOP_URL + '?t=' + Math.floor(Date.now() / 60000), 15000)).then(j => {
     const cal = {};
     for (const c of (j && Array.isArray(j.calendar) ? j.calendar : [])) if (c && /^\d{4}-\d\d-\d\d$/.test(c.date)) (cal[c.date] = cal[c.date] || []).push({ type:String(c.type || ''), note:String(c.note || '') });
     shop = { at:Date.now(), cal }; shopState = 'ok';
@@ -1078,9 +1082,9 @@ const shopTime = t => { const m = String(t).replace(/：/g, ':').match(/(\d{1,2}
 // その日の営業 {cls, label, text, note}
 function shopDay(k){
   const list = shop && shop.cal[k]; if (!list) return null;
-  const off = list.find(c => /休/.test(c.type)), out = { evs:list.filter(c => /イベント/.test(c.type)).map(c => c.note).filter(Boolean) };
+  const off = list.find(c => /休/.test(c.type)), out = { evs:list.filter(c => c.type && !/休|貸切|短縮|通常営業/.test(c.type)).map(c => c.note || c.type).filter(Boolean) };
   if (off){ const tmp = !/^定休日?$/.test(off.note.trim()); return { ...out, cls:tmp ? 'rin' : 'off', label:tmp ? '臨休' : '休', text:tmp ? (off.note || '臨時休業') : '定休日' }; }
-  const kas = list.find(c => /貸切/.test(c.type)), sho = list.find(c => /短縮/.test(c.type)), base = list.find(c => !/イベント|貸切/.test(c.type) && shopTime(c.note));
+  const kas = list.find(c => /貸切/.test(c.type)), sho = list.find(c => /短縮/.test(c.type)), base = list.find(c => /短縮|通常営業/.test(c.type) && shopTime(c.note));
   const t = shopTime((sho || base || {}).note || '');
   let cls = t && t.late ? 'late' : 'open', label = t ? '〜' + t.c.split(':')[0] + '時' : '営業', text = t ? `${t.o}〜${t.c}` : '営業', notes = [];
   if (sho){ cls = 'short'; notes.push('短縮営業'); }
