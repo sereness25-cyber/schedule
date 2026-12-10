@@ -378,6 +378,29 @@ html,body{overflow-x:hidden}
 .nview img{max-width:100%;max-height:calc(100% - 70px);object-fit:contain;border-radius:8px}
 .nvbar{display:flex;gap:10px}
 .nvbar .btn{min-height:44px}
+/* ---- パスワードメモ ---- */
+.pwcard{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);background:var(--sheetc);border-radius:14px;padding:10px 14px;color:var(--ink);font-size:15px;flex:none}
+.pwcard small{color:var(--sub);font-size:12px}.pwcard .ar{color:var(--sub);font-size:20px}
+.pwv{display:flex;flex-direction:column;gap:10px;overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0;padding-bottom:96px}
+.pwt{flex:1;font-size:16px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pwf{display:grid;gap:12px;background:var(--sheetc);border:1px solid var(--line);border-radius:14px;padding:14px}
+.pwf label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--sub)}
+.pwf input,.pwf textarea{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:44px;color:var(--ink);font-weight:600;width:100%;min-width:0}
+.pwf textarea{resize:vertical;font-family:inherit}
+.pwrow{display:flex;gap:6px}.pwrow .btn{flex:none;min-width:44px;padding:0 10px}
+.pwf .btn.sm{justify-self:start;min-height:36px;font-size:13px}
+.pwbtns{display:flex;gap:8px;align-items:center}
+.pwinfo{margin:0;font-size:14px;line-height:1.7}
+.pwwarn{margin:0;font-size:13px;line-height:1.6;background:color-mix(in srgb,var(--shu) 10%,transparent);border-radius:10px;padding:8px 10px}
+.pwmsg{margin:0;font-size:13px;color:var(--shu);font-weight:700}
+.pwforgot{font-size:13px;color:var(--sub)}.pwforgot p{margin:6px 0}
+.pwl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pwl li{display:flex;gap:6px;align-items:center;background:var(--sheetc);border:1px solid var(--line);border-radius:12px;padding:4px 6px 4px 4px}
+.pwi{flex:1;min-width:0;border:0;background:none;text-align:left;display:grid;padding:6px 8px;color:var(--ink)}
+.pwi b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pwi small{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pwl .btn{flex:none;min-height:40px;padding:0 10px;font-size:12px}
+.pwfoot{margin:0;font-size:11px;color:var(--sub);line-height:1.7}
+.pwfoot .lk{border:0;background:none;color:var(--sub);text-decoration:underline;padding:0;font-size:12px}
 /* ---- お店の営業 ---- */
 .shopv{border-top:1.5px solid var(--ink);overflow-y:auto;overscroll-behavior:contain;padding:10px 2px 12px;display:grid;gap:10px;align-content:start}
 .book>.shopv{flex:1;min-height:0}
@@ -500,8 +523,10 @@ body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);
   <div class="notev" id="notev" hidden>
     <div class="nlist" id="nList">
       <div class="nbar"><input type="search" id="nSearch" placeholder="🔍 メモをさがす" aria-label="メモをさがす" autocomplete="off"><button type="button" class="btn pri" id="nNew">＋ 新しいメモ</button></div>
+      <button type="button" class="pwcard" id="pwOpen"><span>🔒</span><b>パスワード</b><small id="pwCnt"></small><span class="ar">›</span></button>
       <div id="nItems"></div>
     </div>
+    <div class="pwv" id="pwv" hidden></div>
     <div class="ned" id="nEd" hidden>
       <div class="nbar"><button type="button" class="btn" id="nBack">‹ 一覧</button><span id="nWhen"></span><button type="button" class="btn" id="nPin" aria-pressed="false">📌</button><label class="btn" id="nPhoto" aria-label="写真を貼る">📷<input type="file" id="nFile" accept="image/*" multiple hidden></label><button type="button" class="btn" id="nCol" aria-label="色">🎨</button><button type="button" class="btn" id="nDel" aria-label="このメモを消す">🗑</button></div>
       <div class="ncols" id="nCols" hidden></div>
@@ -738,7 +763,7 @@ function holidays(y){
 const holi = k => holidays(+k.slice(0, 4))[k];
 
 /* ---------- 状態 ---------- */
-const S = { events:{}, shifts:{}, memos:{}, todos:{}, notes:{}, imgs:{}, types:DEFAULT_TYPES.map(t => ({...t})), prefs:{ weekStart:0 } };
+const S = { events:{}, shifts:{}, memos:{}, todos:{}, notes:{}, imgs:{}, pws:{}, vault:null, types:DEFAULT_TYPES.map(t => ({...t})), prefs:{ weekStart:0 } };
 const today = ymd(new Date());
 let cur = new Date(); cur = new Date(cur.getFullYear(), cur.getMonth(), 1);
 let sel = null;          // 日付パネルで開いている日
@@ -782,7 +807,7 @@ const dirty = new Set(); let flushT = null;
 const LKEY = 'schedule.v1';
 const setSave = t => { $('save').textContent = t; };
 function saveLocal(){ try { localStorage.setItem(LKEY, JSON.stringify(S)); return true; } catch { return false; } }
-function loadLocal(){ try { const j = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (j) Object.assign(S, j); } catch {} S.memos = S.memos || {}; S.todos = S.todos || {}; S.notes = S.notes || {}; S.imgs = S.imgs || {}; }
+function loadLocal(){ try { const j = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (j) Object.assign(S, j); } catch {} S.memos = S.memos || {}; S.todos = S.todos || {}; S.notes = S.notes || {}; S.imgs = S.imgs || {}; S.pws = S.pws || {}; }
 function write(path, data){
   if (mode !== 'db'){ saveLocal(); return; }
   setSave('保存中…');
@@ -810,21 +835,24 @@ async function connect(){
       clearTimeout(timer);
       const wasLocal = mode !== 'db'; mode = 'db';
       if (snap.empty && wasLocal && (Object.keys(S.events).length || Object.keys(S.todos).length || Object.keys(S.notes || {}).length || Object.keys(S.shifts).length || Object.keys(S.memos).length)){ migrate(); return; }
-      const ev = {}, sh = {}, mm = {}, td = {}, nt = {}, im = {}; let types = null, prefs = null;
+      const ev = {}, sh = {}, mm = {}, td = {}, nt = {}, im = {}, pw = {}; let vlt = null, types = null, prefs = null;
       for (const d of snap.docs){ const x = d.data() || {};
         if (x.kind === 'event') ev[d.id] = { id:d.id, date:String(x.date), time:String(x.time || ''), end:String(x.end || ''), remind:x.remind === undefined || x.remind === null ? '' : String(x.remind), repeat:String(x.repeat || ''), until:String(x.until || ''), skip:Array.isArray(x.skip) ? x.skip.map(String) : [], title:String(x.title || ''), color:String(x.color || COLORS[5]) };
         else if (x.kind === 'shifts' && !dirty.has(x.month)){ for (const [dd, v] of Object.entries(x.days || {})) sh[`${x.month}-${dd}`] = String(v); for (const [dd, v] of Object.entries(x.memos || {})) mm[`${x.month}-${dd}`] = String(v); }
         else if (x.kind === 'todo') td[d.id] = { spawned:!!x.spawned, id:d.id, title:String(x.title || ''), done:!!x.done, due:String(x.due || ''), created:Number(x.created) || 0, doneAt:Number(x.doneAt) || 0, repeat:String(x.repeat || ''), items:Array.isArray(x.items) ? x.items.map(i => ({ id:String(i.id), t:String(i.t || ''), d:!!i.d })) : [] };
         else if (x.kind === 'note') nt[d.id] = { id:d.id, body:String(x.body || ''), pin:!!x.pin, color:String(x.color || ''), created:Number(x.created) || 0, updated:Number(x.updated) || 0, imgs:Array.isArray(x.imgs) ? x.imgs.map(String) : [] };
+        else if (x.kind === 'pw') pw[d.id] = { id:d.id, iv:String(x.iv || ''), ct:String(x.ct || ''), updated:Number(x.updated) || 0 };
+        else if (x.kind === 'vault') vlt = { salt:String(x.salt || ''), iter:Number(x.iter) || 310000, iv:String(x.iv || ''), ct:String(x.ct || '') };
         else if (x.kind === 'img') im[d.id] = { id:d.id, note:String(x.note || ''), data:String(x.data || ''), created:Number(x.created) || 0 };
         else if (x.kind === 'types' && Array.isArray(x.list)) types = x.list;
         else if (x.kind === 'prefs') prefs = x; }
       for (const m of dirty){ for (const [k, v] of Object.entries(S.shifts)) if (k.startsWith(m)) sh[k] = v; for (const [k, v] of Object.entries(S.memos)) if (k.startsWith(m)) mm[k] = v; }
       if (wasLocal && !snap.empty){ try { const j = localStorage.getItem(LKEY); if (j) localStorage.setItem('schedule.v1.beforeLogin', j); } catch {} }
       S.events = ev; S.shifts = sh; S.memos = mm; S.todos = td;
-      if (noteEdit && S.notes[noteEdit]) nt[noteEdit] = S.notes[noteEdit]; S.notes = nt; for (const [k, v] of Object.entries(S.imgs || {})) if (!im[k] && imgPending.has(k)) im[k] = v; S.imgs = im;
+      if (noteEdit && S.notes[noteEdit]) nt[noteEdit] = S.notes[noteEdit]; S.notes = nt; for (const [k, v] of Object.entries(S.imgs || {})) if (!im[k] && imgPending.has(k)) im[k] = v; S.imgs = im; S.pws = pw; S.vault = vlt;
       if (types && !dirty.has('types')) S.types = types.map(t => ({ id:String(t.id), name:String(t.name), short:String(t.short), color:String(t.color), start:String(t.start || ''), end:String(t.end || '') }));
       if (prefs && !dirty.has('prefs')){ S.prefs.weekStart = prefs.weekStart === 1 ? 1 : 0; if (typeof prefs.morning === 'string') S.prefs.morning = prefs.morning; if (prefs.look && typeof prefs.look === 'object') S.prefs.look = prefs.look; }
+      if (vKey) vSync().then(c => { if (c && view === 'note' && pwOn) renderVault(); });
       if (!snap.metadata.hasPendingWrites) setSave('アカウントに保存しています。ほかの端末でも同じ内容が見られます');
       render(); saveLocal();
     }, e => setSave('読み込めませんでした：' + (e && e.message || e)));
@@ -835,6 +863,8 @@ function migrate(){
   for (const t of Object.values(S.todos)) write(t.id, { kind:'todo', ...t });
   for (const n of Object.values(S.notes || {})) write(n.id, { kind:'note', ...n });
   for (const m of Object.values(S.imgs || {})) write(m.id, { kind:'img', ...m });
+  if (S.vault) write('vault', { kind:'vault', ...S.vault });
+  for (const x of Object.values(S.pws || {})) write(x.id, { kind:'pw', ...x });
   for (const k of [...Object.keys(S.shifts), ...Object.keys(S.memos)]) dirty.add(k.slice(0, 7));
   dirty.add('types'); dirty.add('prefs'); flush();
 }
@@ -842,7 +872,7 @@ function migrate(){
 /* ---------- 元に戻す ---------- */
 const hist = []; let toastT = null;
 function snapshot(){ hist.push(JSON.stringify({ shifts:S.shifts, events:S.events, todos:S.todos, notes:S.notes })); if (hist.length > 30) hist.shift(); }
-function toast(msg){ $('toastMsg').textContent = msg; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, 5000); }
+function toast(msg, plain){ $('toastMsg').textContent = msg; $('undo').hidden = !!plain; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, 5000); }
 $('undo').onclick = () => {
   const prev = hist.pop(); if (!prev) return; const p = JSON.parse(prev);
   const months = new Set([...Object.keys(S.shifts), ...Object.keys(p.shifts)].filter(k => S.shifts[k] !== p.shifts[k]).map(k => k.slice(0, 7)));
@@ -895,7 +925,7 @@ function goMonth(n){ cur = new Date(cur.getFullYear(), cur.getMonth() + n, 1); r
 function goWeek(n){ anchor = addDays(weekStartOf(anchor), n * 7); const d = parse(anchor); cur = new Date(d.getFullYear(), d.getMonth(), 1); render(n); }
 const go = n => view === 'week' ? goWeek(n) : goMonth(view === 'year' ? n * 12 : n);
 function setMemo(k, v){ v = v.trim(); if (v) S.memos[k] = v; else delete S.memos[k]; queue(k.slice(0, 7)); }
-function setView(v){ if (view === 'note' && v !== 'note') closeNote(); view = v; brush = null; paint = false; if (v === 'todo') sel = null; anchor = sel || (ymOf(parse(anchor)) === ymOf(cur) ? anchor : (ymOf(cur) === today.slice(0, 7) ? today : ymd(cur))); try { localStorage.setItem('schedule.view', v); } catch {} render(); }
+function setView(v){ if (view === 'note' && v !== 'note'){ closeNote(); pwOn = false; vLock(); } view = v; brush = null; paint = false; if (v === 'todo') sel = null; anchor = sel || (ymOf(parse(anchor)) === ymOf(cur) ? anchor : (ymOf(cur) === today.slice(0, 7) ? today : ymd(cur))); try { localStorage.setItem('schedule.view', v); } catch {} render(); }
 function openDay(k){
   sel = k; anchor = k; if (!paint) brush = null; editing = null; formOpen = false; $('evForm').reset(); syncAllday();
   const d = parse(k); if (ymOf(d) !== ymOf(cur)){ cur = new Date(d.getFullYear(), d.getMonth(), 1); }
@@ -1032,7 +1062,7 @@ function renderShop(dir){
 }
 // ---- メモ帳（1行目がタイトル。書いたそばから自動で保存） ----
 const NCOL = [['', '白'], ['#f7d9d9', '桃'], ['#fbe6c4', '橙'], ['#f8f0b8', '黄'], ['#d6ecd2', '緑'], ['#d4e6f6', '青'], ['#e3dcf2', '紫']];
-let noteEdit = null, noteT = null, noteQ = '';
+let noteEdit = null, noteT = null, noteQ = '', pwOn = false;
 const imgTrash = {}, imgPending = new Set();
 const hasNote = n => !!(n.body.trim() || (n.imgs || []).length);
 const noteTitle = n => (n.body.split('\n').find(l => l.trim()) || ((n.imgs || []).length ? '写真' : '新しいメモ')).trim();
@@ -1049,7 +1079,9 @@ function renderNotes(){
   setCoach();
   const n = noteEdit && S.notes[noteEdit];
   if (noteEdit && !n) noteEdit = null;
-  $('nList').hidden = !!n; $('nEd').hidden = !n;
+  $('nList').hidden = !!n || pwOn; $('nEd').hidden = !n || pwOn; $('pwv').hidden = !pwOn;
+  if (pwOn){ renderVault(); return; }
+  $('pwCnt').textContent = S.vault ? `${Object.keys(S.pws).length}件・${vKey ? 'ひらいています' : 'カギつき'}` : 'はじめて使う';
   if (n){
     if (document.activeElement !== $('nBody') || $('nBody').value === '') $('nBody').value = n.body;
     $('nWhen').textContent = n.updated ? noteWhen(n.updated) + ' 更新' : '';
@@ -1128,6 +1160,127 @@ $('nvDel').onclick = () => {
 };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('nView').hidden) $('nvClose').onclick(); });
 window.addEventListener('pagehide', flushNote);
+// ---- パスワードメモ（マスターパスワードで暗号化。保存されるのは暗号文だけ） ----
+const TE = new TextEncoder(), TD = new TextDecoder();
+const b64 = u => { let s = ''; for (const c of u) s += String.fromCharCode(c); return btoa(s); };
+const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function vDerive(pass, salt, iter){
+  const base = await crypto.subtle.importKey('raw', TE.encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name:'PBKDF2', salt:ub64(salt), iterations:iter, hash:'SHA-256' }, base, { name:'AES-GCM', length:256 }, false, ['encrypt', 'decrypt']);
+}
+async function vSeal(key, obj){ const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, TE.encode(JSON.stringify(obj))); return { iv:b64(iv), ct:b64(new Uint8Array(ct)) }; }
+async function vOpen(key, x){ return JSON.parse(TD.decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv:ub64(x.iv) }, key, ub64(x.ct)))); }
+let vKey = null, vData = {}, vMode = 'list', vEditId = null, vShow = false, vQ = '', vMsg = '', vIdle = 0, vHideT = 0;
+const VCHECK = 'schedule-book-vault';
+function vLock(){ vKey = null; vData = {}; vMode = 'list'; vEditId = null; vShow = false; vMsg = ''; }
+const vTouch = () => { vIdle = Date.now(); };
+setInterval(() => { if (vKey && Date.now() - vIdle > 5 * 60000){ vLock(); vMsg = '5分さわらなかったので、カギをかけました'; if (view === 'note') renderNotes(); } }, 15000);
+document.addEventListener('visibilitychange', () => {
+  clearTimeout(vHideT);
+  if (document.hidden && vKey) vHideT = setTimeout(() => { vLock(); vMsg = 'アプリを離れたので、カギをかけました'; if (view === 'note') renderNotes(); }, 60000);
+});
+async function vSync(){
+  if (!vKey) return; let ch = false;
+  for (const x of Object.values(S.pws)) if (!vData[x.id] || vData[x.id]._u !== x.updated){ try { vData[x.id] = { ...(await vOpen(vKey, x)), _u:x.updated }; ch = true; } catch {} }
+  for (const id of Object.keys(vData)) if (!S.pws[id]){ delete vData[id]; ch = true; }
+  return ch;
+}
+function vGen(){ const cs = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!#$%&*+-=?@_', a = crypto.getRandomValues(new Uint32Array(16)); return [...a].map(n => cs[n % cs.length]).join(''); }
+async function vCopy(t, what){ try { await navigator.clipboard.writeText(t); toast(`${what}をコピーしました`, true); } catch { toast('コピーできませんでした', true); } vTouch(); }
+function renderVault(){
+  const box = $('pwv'); if (box.contains(document.activeElement) && document.activeElement.matches('input,textarea') && vMode !== 'list') return;
+  const bar = (title, right) => `<div class="nbar"><button type="button" class="btn" data-v="back">‹ ${vMode === 'list' || !vKey ? 'メモ' : '一覧'}</button><b class="pwt">${title}</b>${right || ''}</div>`;
+  const msg = vMsg ? `<p class="pwmsg">${esc(vMsg)}</p>` : '';
+  if (!window.crypto || !crypto.subtle){ box.innerHTML = bar('🔒 パスワード') + '<p class="pwmsg">この画面では暗号化が使えません。ホーム画面のアプリから開いてください。</p>'; return; }
+  if (!S.vault){
+    box.innerHTML = bar('🔒 パスワード') + `<form class="pwf" data-v="setup" autocomplete="off"><p class="pwinfo">はじめに<b>マスターパスワード</b>を決めます。パスワードメモは、これを知っている人しか読めないように<b>暗号化</b>して保存します。</p>
+      <label>マスターパスワード（6文字以上）<input type="password" name="a" minlength="6" required autocomplete="new-password"></label>
+      <label>もう一度<input type="password" name="b" minlength="6" required autocomplete="new-password"></label>
+      <p class="pwwarn">⚠️ マスターパスワードを忘れると、<b>だれにも（作った人にも）戻せません</b>。紙に書くなどして大事にしまってください。</p>${msg}
+      <button class="btn pri">はじめる</button></form>`; return;
+  }
+  if (!vKey){
+    box.innerHTML = bar('🔒 パスワード') + `<form class="pwf" data-v="unlock" autocomplete="off"><p class="pwinfo">マスターパスワードを入れると開きます。</p>
+      <label>マスターパスワード<input type="password" name="a" required autocomplete="current-password"></label>${msg}
+      <button class="btn pri">🔓 開く</button>
+      <details class="pwforgot"><summary>忘れてしまったとき</summary><p>マスターパスワードは戻せません。入れたパスワードメモをすべて消して、最初から作り直すことはできます。</p><button type="button" class="btn" data-v="wipe">🗑 すべて消して作り直す</button></details></form>`;
+    setTimeout(() => { const i = box.querySelector('input'); i && !$('pwv').hidden && i.focus(); }, 50); return;
+  }
+  if (vMode === 'edit'){
+    const e = (vEditId && vData[vEditId]) || { site:'', user:'', pass:'', url:'', note:'' };
+    box.innerHTML = bar(vEditId ? '編集' : '新しいパスワード') + `<form class="pwf" data-v="save" autocomplete="off">
+      <label>サイト・アプリ名<input name="site" value="${esc(e.site)}" required maxlength="60" placeholder="例：Amazon"></label>
+      <label>ID・メールアドレス<span class="pwrow"><input name="user" value="${esc(e.user)}" maxlength="120" autocapitalize="off" spellcheck="false"><button type="button" class="btn" data-v="cpu" aria-label="IDをコピー">📋</button></span></label>
+      <label>パスワード<span class="pwrow"><input name="pass" type="${vShow ? 'text' : 'password'}" value="${esc(e.pass)}" maxlength="200" autocapitalize="off" spellcheck="false" autocomplete="off"><button type="button" class="btn" data-v="eye" aria-label="表示を切り替え">${vShow ? '🙈' : '👁'}</button><button type="button" class="btn" data-v="cpp" aria-label="パスワードをコピー">📋</button></span></label>
+      <button type="button" class="btn sm" data-v="gen">🎲 強いパスワードを作る</button>
+      <label>URL<input name="url" value="${esc(e.url)}" maxlength="300" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://"></label>
+      <label>メモ<textarea name="note" rows="3" maxlength="1000">${esc(e.note)}</textarea></label>
+      <div class="pwbtns">${vEditId ? '<button type="button" class="btn" data-v="del">🗑 削除</button>' : ''}<span style="flex:1"></span><button type="button" class="btn" data-v="back">キャンセル</button><button class="btn pri">保存</button></div></form>`; return;
+  }
+  if (vMode === 'master'){
+    box.innerHTML = bar('マスターパスワードを変える') + `<form class="pwf" data-v="remaster" autocomplete="off">
+      <label>今のマスターパスワード<input type="password" name="o" required></label>
+      <label>新しいマスターパスワード（6文字以上）<input type="password" name="a" minlength="6" required autocomplete="new-password"></label>
+      <label>もう一度<input type="password" name="b" minlength="6" required autocomplete="new-password"></label>${msg}
+      <div class="pwbtns"><span style="flex:1"></span><button type="button" class="btn" data-v="back">キャンセル</button><button class="btn pri">変える</button></div></form>`; return;
+  }
+  const q = vQ.trim().toLowerCase(), list = Object.entries(vData).map(([id, e]) => ({ id, ...e })).filter(e => !q || (e.site + ' ' + e.user + ' ' + e.url).toLowerCase().includes(q)).sort((a, b) => a.site.localeCompare(b.site, 'ja'));
+  box.innerHTML = bar('🔒 パスワード', '<button type="button" class="btn" data-v="lock">🔒 カギ</button>') + `<div class="nbar"><input type="search" id="pwSearch" placeholder="🔍 さがす" value="${esc(vQ)}" autocomplete="off"><button type="button" class="btn pri" data-v="new">＋ 追加</button></div>${msg}
+    ${list.length ? `<ul class="pwl">${list.map(e => `<li><button type="button" class="pwi" data-v="open" data-id="${esc(e.id)}"><b>${esc(e.site)}</b><small>${esc(e.user) || '　'}</small></button>${e.user ? `<button type="button" class="btn" data-v="cu" data-id="${esc(e.id)}" aria-label="${esc(e.site)}のIDをコピー">ID📋</button>` : ''}${e.pass ? `<button type="button" class="btn" data-v="cp" data-id="${esc(e.id)}" aria-label="${esc(e.site)}のパスワードをコピー">PW📋</button>` : ''}</li>`).join('')}</ul>`
+      : `<p class="nempty">${q ? 'みつかりませんでした' : 'まだありません。「＋ 追加」から入れられます'}</p>`}
+    <p class="pwfoot">🔐 この端末で暗号化してから保存しています。5分さわらないか、アプリを離れて1分たつと、自動でカギがかかります。<br><button type="button" class="lk" data-v="master">マスターパスワードを変える</button></p>`;
+}
+$('pwOpen').onclick = () => { closeNote(); pwOn = true; vMode = 'list'; vMsg = ''; renderNotes(); };
+$('pwv').addEventListener('input', e => { vTouch(); if (e.target.id === 'pwSearch'){ vQ = e.target.value; const at = e.target.selectionStart; renderVault(); const i = $('pwSearch'); i.focus(); i.setSelectionRange(at, at); } });
+$('pwv').addEventListener('click', async e => {
+  const b = e.target.closest('[data-v]'); if (!b || b.tagName === 'FORM') return; vTouch(); const a = b.dataset.v, f = b.closest('form');
+  if (a === 'back'){ if (vKey && vMode !== 'list'){ vMode = 'list'; vShow = false; vMsg = ''; } else { pwOn = false; vMsg = ''; } renderNotes(); }
+  else if (a === 'lock'){ vLock(); pwOn = false; toast('カギをかけました', true); renderNotes(); }
+  else if (a === 'new'){ vMode = 'edit'; vEditId = null; vShow = false; renderVault(); box0('site'); }
+  else if (a === 'open'){ vMode = 'edit'; vEditId = b.dataset.id; vShow = false; renderVault(); }
+  else if (a === 'cu') vCopy(vData[b.dataset.id].user, 'ID');
+  else if (a === 'cp') vCopy(vData[b.dataset.id].pass, 'パスワード');
+  else if (a === 'cpu') vCopy(f.user.value, 'ID');
+  else if (a === 'cpp') vCopy(f.pass.value, 'パスワード');
+  else if (a === 'eye'){ vShow = !vShow; f.pass.type = vShow ? 'text' : 'password'; b.textContent = vShow ? '🙈' : '👁'; }
+  else if (a === 'gen'){ f.pass.value = vGen(); vShow = true; f.pass.type = 'text'; f.querySelector('[data-v=eye]').textContent = '🙈'; toast('強いパスワードを入れました（保存を押すと残ります）', true); }
+  else if (a === 'master'){ vMode = 'master'; vMsg = ''; renderVault(); }
+  else if (a === 'del') twoStep(b, 'もう一度押すと削除', () => { const s0 = vData[vEditId]; delete S.pws[vEditId]; delete vData[vEditId]; write(vEditId, null); if (mode !== 'db') saveLocal(); vMode = 'list'; toast(`「${s0 ? s0.site : ''}」を削除しました`, true); renderVault(); });
+  else if (a === 'wipe') twoStep(b, 'もう一度押すと、すべて消します', () => { for (const id of Object.keys(S.pws)) write(id, null); S.pws = {}; S.vault = null; write('vault', null); if (mode !== 'db') saveLocal(); vLock(); toast('パスワードメモを消しました。新しいマスターパスワードを決めてください', true); renderVault(); });
+});
+const box0 = n => setTimeout(() => { const i = $('pwv').querySelector(`[name=${n}]`); i && i.focus(); }, 30);
+$('pwv').addEventListener('submit', async e => {
+  e.preventDefault(); vTouch(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); const f = e.target, a = f.dataset.v, btn = f.querySelector('.btn.pri');
+  const busy = t => { btn.disabled = !!t; if (t) btn.textContent = t; };
+  try {
+    if (a === 'setup'){
+      if (f.a.value !== f.b.value){ vMsg = '2つのパスワードがちがいます'; renderVault(); return; }
+      busy('準備中…'); const salt = b64(crypto.getRandomValues(new Uint8Array(16))), iter = 310000, key = await vDerive(f.a.value, salt, iter);
+      S.vault = { salt, iter, ...(await vSeal(key, VCHECK)) }; write('vault', { kind:'vault', ...S.vault }); if (mode !== 'db') saveLocal();
+      vKey = key; vData = {}; vMode = 'list'; vMsg = ''; toast('パスワードメモを作りました', true); renderVault();
+    } else if (a === 'unlock'){
+      busy('確認中…'); const key = await vDerive(f.a.value, S.vault.salt, S.vault.iter);
+      let ok = false; try { ok = (await vOpen(key, S.vault)) === VCHECK; } catch {}
+      if (!ok){ vMsg = 'マスターパスワードがちがいます'; renderVault(); return; }
+      vKey = key; vData = {}; vMsg = ''; vMode = 'list'; await vSync(); renderVault();
+    } else if (a === 'save'){
+      const e2 = { site:f.site.value.trim(), user:f.user.value.trim(), pass:f.pass.value, url:f.url.value.trim(), note:f.note.value };
+      if (!e2.site) return; busy('保存中…');
+      const id = vEditId || rid('pw_'), now = Date.now(), x = { id, ...(await vSeal(vKey, e2)), updated:now };
+      S.pws[id] = x; vData[id] = { ...e2, _u:now }; write(id, { kind:'pw', ...x }); if (mode !== 'db') saveLocal();
+      vMode = 'list'; vShow = false; toast(`「${e2.site}」を保存しました`, true); renderVault();
+    } else if (a === 'remaster'){
+      if (f.a.value !== f.b.value){ vMsg = '新しいパスワードが2つでちがいます'; renderVault(); return; }
+      busy('確認中…'); const ok0 = await vDerive(f.o.value, S.vault.salt, S.vault.iter).then(k => vOpen(k, S.vault)).then(v => v === VCHECK).catch(() => false);
+      if (!ok0){ vMsg = '今のマスターパスワードがちがいます'; renderVault(); return; }
+      busy('入れ替え中…'); await vSync();
+      const salt = b64(crypto.getRandomValues(new Uint8Array(16))), iter = 310000, key = await vDerive(f.a.value, salt, iter), now = Date.now();
+      for (const [id, d] of Object.entries(vData)){ const { _u, ...plain } = d; const x = { id, ...(await vSeal(key, plain)), updated:now }; S.pws[id] = x; vData[id]._u = now; write(id, { kind:'pw', ...x }); }
+      S.vault = { salt, iter, ...(await vSeal(key, VCHECK)) }; write('vault', { kind:'vault', ...S.vault }); if (mode !== 'db') saveLocal();
+      vKey = key; vMode = 'list'; vMsg = ''; toast('マスターパスワードを変えました', true); renderVault();
+    }
+  } catch (err){ vMsg = 'うまくいきませんでした。もう一度お試しください'; busy(''); renderVault(); }
+});
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushNote(); });
 function renderGrid(dir){
   const y = cur.getFullYear(), m = cur.getMonth(), ws = S.prefs.weekStart;
@@ -1291,7 +1444,7 @@ $('weekv').addEventListener('pointerdown', e => { if (e.target.closest('input'))
 for (const id of ['shopv', 'yearv']) $(id).addEventListener('pointerdown', e => { gesture = { x:e.clientX, y:e.clientY, painted:new Set(), moved:false }; });
 $('shopv').addEventListener('click', e => {
   if (swiped) return;
-  if (e.target.closest('#shopReload')){ loadShop(true); toast('お店の営業日を読み込んでいます'); return; }
+  if (e.target.closest('#shopReload')){ loadShop(true); toast('お店の営業日を読み込んでいます', true); return; }
   const d = e.target.closest('[data-sk]'); if (!d) return;
   shopSel = d.dataset.sk && d.dataset.sk !== shopSel ? d.dataset.sk : null; renderShop();
   if (shopSel) $('shopv').scrollTo({ top:0, behavior:'smooth' });
@@ -1629,10 +1782,10 @@ $('bakIn').onchange = async e => {
     const j = JSON.parse(await f.text()), d = j && j.app === 'schedule-book' ? j.data : null;
     if (!d || typeof d.events !== 'object' || typeof d.shifts !== 'object') throw 0;
     if (hasData() && !confirm('今のデータを、このバックアップの内容に入れ替えます。よろしいですか？')) return;
-    const old = { ev:Object.keys(S.events), td:Object.keys(S.todos), nt:Object.keys(S.notes || {}), im:Object.keys(S.imgs || {}), mo:new Set([...Object.keys(S.shifts), ...Object.keys(S.memos)].map(k => k.slice(0, 7))) };
-    S.events = d.events || {}; S.shifts = d.shifts || {}; S.memos = d.memos || {}; S.todos = d.todos || {}; S.notes = d.notes || {}; S.imgs = d.imgs || {};
+    const old = { ev:Object.keys(S.events), td:Object.keys(S.todos), nt:Object.keys(S.notes || {}), im:Object.keys(S.imgs || {}), pw:Object.keys(S.pws || {}), hadV:!!S.vault, mo:new Set([...Object.keys(S.shifts), ...Object.keys(S.memos)].map(k => k.slice(0, 7))) };
+    S.events = d.events || {}; S.shifts = d.shifts || {}; S.memos = d.memos || {}; S.todos = d.todos || {}; S.notes = d.notes || {}; S.imgs = d.imgs || {}; S.pws = d.pws || {}; S.vault = d.vault || null; if (typeof vLock === 'function') vLock();
     if (Array.isArray(d.types) && d.types.length) S.types = d.types; if (d.prefs) S.prefs = Object.assign(S.prefs || {}, d.prefs);
-    if (mode === 'db'){ old.ev.filter(id => !S.events[id]).forEach(id => write(id, null)); old.td.filter(id => !S.todos[id]).forEach(id => write(id, null)); old.nt.filter(id => !S.notes[id]).forEach(id => write(id, null)); old.im.filter(id => !S.imgs[id]).forEach(id => write(id, null)); old.mo.forEach(m => dirty.add(m)); migrate(); }
+    if (mode === 'db'){ old.ev.filter(id => !S.events[id]).forEach(id => write(id, null)); old.td.filter(id => !S.todos[id]).forEach(id => write(id, null)); old.nt.filter(id => !S.notes[id]).forEach(id => write(id, null)); old.im.filter(id => !S.imgs[id]).forEach(id => write(id, null)); old.pw.filter(id => !S.pws[id]).forEach(id => write(id, null)); if (old.hadV && !S.vault) write('vault', null); old.mo.forEach(m => dirty.add(m)); migrate(); }
     saveLocal(); render(); ls.set(NKEY, '1');
     bakBar('バックアップから戻しました' + (j.savedAt ? `（${new Date(j.savedAt).toLocaleDateString('ja-JP')} の内容）` : ''));
   } catch { bakBar('このファイルは使えません。「schedule-backup.json」を選んでください'); }
