@@ -350,7 +350,8 @@ html,body{overflow-x:hidden}
 .nbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .nbar input{flex:1 1 160px;min-width:0;border:1px solid var(--line);background:var(--sheetc);border-radius:12px;padding:8px 12px;min-height:44px;color:var(--ink)}
 .nbar .btn{min-height:44px}
-.nbar #nWhen{font-size:12px;color:var(--sub)}
+.nbar #nWhen{font-size:12px;color:var(--sub);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ned .nbar{flex-wrap:nowrap;gap:6px}.ned .nbar .btn{padding:0 10px;min-width:44px;flex:none}
 #nPin[aria-pressed=true]{background:var(--sel);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .nl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 @media(min-width:700px){.nl{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -365,6 +366,18 @@ html,body{overflow-x:hidden}
 .ncols{display:flex;gap:8px;flex-wrap:wrap}
 .ncols button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--c)}
 .ncols button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.nimgs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;flex:none}
+.nimgs button{flex:none;border:1px solid var(--line);border-radius:10px;padding:0;overflow:hidden;width:84px;height:84px;background:var(--sheetc)}
+.nimgs img{width:100%;height:100%;object-fit:cover;display:block}
+#nPhoto{cursor:pointer}
+.nl button.hp{grid-template-columns:minmax(0,1fr) auto 56px}
+.nl .nth{grid-column:3;grid-row:1/3;width:56px;height:56px;border-radius:10px;overflow:hidden;position:relative;align-self:center}
+.nl .nth img{width:100%;height:100%;object-fit:cover;display:block}
+.nl .nth em{position:absolute;right:3px;bottom:3px;background:rgba(0,0,0,.6);color:#fff;font:700 10px/1 Outfit,sans-serif;font-style:normal;border-radius:6px;padding:2px 5px}
+.nview{position:fixed;inset:0;z-index:30;background:rgba(10,12,20,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.nview img{max-width:100%;max-height:calc(100% - 70px);object-fit:contain;border-radius:8px}
+.nvbar{display:flex;gap:10px}
+.nvbar .btn{min-height:44px}
 /* ---- お店の営業 ---- */
 .shopv{border-top:1.5px solid var(--ink);overflow-y:auto;overscroll-behavior:contain;padding:10px 2px 12px;display:grid;gap:10px;align-content:start}
 .book>.shopv{flex:1;min-height:0}
@@ -483,14 +496,16 @@ body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);
   <div class="weekv" id="weekv" hidden></div>
   <div class="yearv" id="yearv" hidden></div>
   <div class="shopv" id="shopv" hidden></div>
+  <div class="nview" id="nView" hidden role="dialog" aria-label="写真"><img id="nViewImg" alt=""><div class="nvbar"><button type="button" class="btn" id="nvDel">🗑 この写真を消す</button><button type="button" class="btn pri" id="nvClose">✕ 閉じる</button></div></div>
   <div class="notev" id="notev" hidden>
     <div class="nlist" id="nList">
       <div class="nbar"><input type="search" id="nSearch" placeholder="🔍 メモをさがす" aria-label="メモをさがす" autocomplete="off"><button type="button" class="btn pri" id="nNew">＋ 新しいメモ</button></div>
       <div id="nItems"></div>
     </div>
     <div class="ned" id="nEd" hidden>
-      <div class="nbar"><button type="button" class="btn" id="nBack">‹ 一覧</button><span id="nWhen"></span><span style="flex:1"></span><button type="button" class="btn" id="nPin" aria-pressed="false">📌</button><button type="button" class="btn" id="nCol" aria-label="色">🎨</button><button type="button" class="btn" id="nDel" aria-label="このメモを消す">🗑</button></div>
+      <div class="nbar"><button type="button" class="btn" id="nBack">‹ 一覧</button><span id="nWhen"></span><button type="button" class="btn" id="nPin" aria-pressed="false">📌</button><label class="btn" id="nPhoto" aria-label="写真を貼る">📷<input type="file" id="nFile" accept="image/*" multiple hidden></label><button type="button" class="btn" id="nCol" aria-label="色">🎨</button><button type="button" class="btn" id="nDel" aria-label="このメモを消す">🗑</button></div>
       <div class="ncols" id="nCols" hidden></div>
+      <div class="nimgs" id="nImgs" hidden></div>
       <textarea id="nBody" placeholder="ここにメモを書く&#10;（1行目がタイトルになります）" aria-label="メモ"></textarea>
     </div>
   </div>
@@ -723,7 +738,7 @@ function holidays(y){
 const holi = k => holidays(+k.slice(0, 4))[k];
 
 /* ---------- 状態 ---------- */
-const S = { events:{}, shifts:{}, memos:{}, todos:{}, notes:{}, types:DEFAULT_TYPES.map(t => ({...t})), prefs:{ weekStart:0 } };
+const S = { events:{}, shifts:{}, memos:{}, todos:{}, notes:{}, imgs:{}, types:DEFAULT_TYPES.map(t => ({...t})), prefs:{ weekStart:0 } };
 const today = ymd(new Date());
 let cur = new Date(); cur = new Date(cur.getFullYear(), cur.getMonth(), 1);
 let sel = null;          // 日付パネルで開いている日
@@ -766,8 +781,8 @@ let coll = null, mode = 'local';
 const dirty = new Set(); let flushT = null;
 const LKEY = 'schedule.v1';
 const setSave = t => { $('save').textContent = t; };
-function saveLocal(){ try { localStorage.setItem(LKEY, JSON.stringify(S)); } catch {} }
-function loadLocal(){ try { const j = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (j) Object.assign(S, j); } catch {} S.memos = S.memos || {}; S.todos = S.todos || {}; S.notes = S.notes || {}; }
+function saveLocal(){ try { localStorage.setItem(LKEY, JSON.stringify(S)); return true; } catch { return false; } }
+function loadLocal(){ try { const j = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (j) Object.assign(S, j); } catch {} S.memos = S.memos || {}; S.todos = S.todos || {}; S.notes = S.notes || {}; S.imgs = S.imgs || {}; }
 function write(path, data){
   if (mode !== 'db'){ saveLocal(); return; }
   setSave('保存中…');
@@ -795,18 +810,19 @@ async function connect(){
       clearTimeout(timer);
       const wasLocal = mode !== 'db'; mode = 'db';
       if (snap.empty && wasLocal && (Object.keys(S.events).length || Object.keys(S.todos).length || Object.keys(S.notes || {}).length || Object.keys(S.shifts).length || Object.keys(S.memos).length)){ migrate(); return; }
-      const ev = {}, sh = {}, mm = {}, td = {}, nt = {}; let types = null, prefs = null;
+      const ev = {}, sh = {}, mm = {}, td = {}, nt = {}, im = {}; let types = null, prefs = null;
       for (const d of snap.docs){ const x = d.data() || {};
         if (x.kind === 'event') ev[d.id] = { id:d.id, date:String(x.date), time:String(x.time || ''), end:String(x.end || ''), remind:x.remind === undefined || x.remind === null ? '' : String(x.remind), repeat:String(x.repeat || ''), until:String(x.until || ''), skip:Array.isArray(x.skip) ? x.skip.map(String) : [], title:String(x.title || ''), color:String(x.color || COLORS[5]) };
         else if (x.kind === 'shifts' && !dirty.has(x.month)){ for (const [dd, v] of Object.entries(x.days || {})) sh[`${x.month}-${dd}`] = String(v); for (const [dd, v] of Object.entries(x.memos || {})) mm[`${x.month}-${dd}`] = String(v); }
         else if (x.kind === 'todo') td[d.id] = { spawned:!!x.spawned, id:d.id, title:String(x.title || ''), done:!!x.done, due:String(x.due || ''), created:Number(x.created) || 0, doneAt:Number(x.doneAt) || 0, repeat:String(x.repeat || ''), items:Array.isArray(x.items) ? x.items.map(i => ({ id:String(i.id), t:String(i.t || ''), d:!!i.d })) : [] };
-        else if (x.kind === 'note') nt[d.id] = { id:d.id, body:String(x.body || ''), pin:!!x.pin, color:String(x.color || ''), created:Number(x.created) || 0, updated:Number(x.updated) || 0 };
+        else if (x.kind === 'note') nt[d.id] = { id:d.id, body:String(x.body || ''), pin:!!x.pin, color:String(x.color || ''), created:Number(x.created) || 0, updated:Number(x.updated) || 0, imgs:Array.isArray(x.imgs) ? x.imgs.map(String) : [] };
+        else if (x.kind === 'img') im[d.id] = { id:d.id, note:String(x.note || ''), data:String(x.data || ''), created:Number(x.created) || 0 };
         else if (x.kind === 'types' && Array.isArray(x.list)) types = x.list;
         else if (x.kind === 'prefs') prefs = x; }
       for (const m of dirty){ for (const [k, v] of Object.entries(S.shifts)) if (k.startsWith(m)) sh[k] = v; for (const [k, v] of Object.entries(S.memos)) if (k.startsWith(m)) mm[k] = v; }
       if (wasLocal && !snap.empty){ try { const j = localStorage.getItem(LKEY); if (j) localStorage.setItem('schedule.v1.beforeLogin', j); } catch {} }
       S.events = ev; S.shifts = sh; S.memos = mm; S.todos = td;
-      if (noteEdit && S.notes[noteEdit]) nt[noteEdit] = S.notes[noteEdit]; S.notes = nt;
+      if (noteEdit && S.notes[noteEdit]) nt[noteEdit] = S.notes[noteEdit]; S.notes = nt; for (const [k, v] of Object.entries(S.imgs || {})) if (!im[k] && imgPending.has(k)) im[k] = v; S.imgs = im;
       if (types && !dirty.has('types')) S.types = types.map(t => ({ id:String(t.id), name:String(t.name), short:String(t.short), color:String(t.color), start:String(t.start || ''), end:String(t.end || '') }));
       if (prefs && !dirty.has('prefs')){ S.prefs.weekStart = prefs.weekStart === 1 ? 1 : 0; if (typeof prefs.morning === 'string') S.prefs.morning = prefs.morning; if (prefs.look && typeof prefs.look === 'object') S.prefs.look = prefs.look; }
       if (!snap.metadata.hasPendingWrites) setSave('アカウントに保存しています。ほかの端末でも同じ内容が見られます');
@@ -818,6 +834,7 @@ function migrate(){
   for (const e of Object.values(S.events)) write(e.id, { kind:'event', ...e });
   for (const t of Object.values(S.todos)) write(t.id, { kind:'todo', ...t });
   for (const n of Object.values(S.notes || {})) write(n.id, { kind:'note', ...n });
+  for (const m of Object.values(S.imgs || {})) write(m.id, { kind:'img', ...m });
   for (const k of [...Object.keys(S.shifts), ...Object.keys(S.memos)]) dirty.add(k.slice(0, 7));
   dirty.add('types'); dirty.add('prefs'); flush();
 }
@@ -841,7 +858,7 @@ $('undo').onclick = () => {
     const a = S.notes[id], b = p.notes[id];
     if (JSON.stringify(a) !== JSON.stringify(b)) write(id, b ? { kind:'note', ...b } : null);
   }
-  if (p.notes) S.notes = p.notes;
+  if (p.notes){ S.notes = p.notes; for (const n of Object.values(S.notes)) for (const id of n.imgs || []) if (!S.imgs[id] && imgTrash[id]){ S.imgs[id] = imgTrash[id]; write(id, { kind:'img', ...imgTrash[id] }); } }
   S.shifts = p.shifts; S.events = p.events; S.todos = p.todos || {}; months.forEach(queue); if (mode !== 'db') saveLocal();
   $('toast').hidden = true; render();
 };
@@ -1016,14 +1033,16 @@ function renderShop(dir){
 // ---- メモ帳（1行目がタイトル。書いたそばから自動で保存） ----
 const NCOL = [['', '白'], ['#f7d9d9', '桃'], ['#fbe6c4', '橙'], ['#f8f0b8', '黄'], ['#d6ecd2', '緑'], ['#d4e6f6', '青'], ['#e3dcf2', '紫']];
 let noteEdit = null, noteT = null, noteQ = '';
-const noteTitle = n => (n.body.split('\n').find(l => l.trim()) || '新しいメモ').trim();
+const imgTrash = {}, imgPending = new Set();
+const hasNote = n => !!(n.body.trim() || (n.imgs || []).length);
+const noteTitle = n => (n.body.split('\n').find(l => l.trim()) || ((n.imgs || []).length ? '写真' : '新しいメモ')).trim();
 const noteWhen = t => { if (!t) return ''; const d = new Date(t), k = ymd(d); return k === today ? `${d.getHours()}:${pad(d.getMinutes())}` : k.slice(0, 4) === today.slice(0, 4) ? `${d.getMonth() + 1}/${d.getDate()}` : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
 function putNote(n){ S.notes[n.id] = n; write(n.id, { kind:'note', ...n }); }
 function flushNote(){ if (!noteT) return; clearTimeout(noteT); noteT = null; const n = S.notes[noteEdit]; if (n) putNote(n); }
 function openNote(id){ noteEdit = id; renderNotes(); const t = $('nBody'); t.focus(); if (!S.notes[id].body) return; t.setSelectionRange(t.value.length, t.value.length); t.scrollTop = t.scrollHeight; }
 function closeNote(){
   if (!noteEdit) return; flushNote(); const n = S.notes[noteEdit]; noteEdit = null; $('nCols').hidden = true;
-  if (n && !n.body.trim()){ delete S.notes[n.id]; write(n.id, null); }
+  if (n && !hasNote(n)){ delete S.notes[n.id]; write(n.id, null); }
 }
 function renderNotes(){
   $('year').textContent = 'メモ帳'; $('month').textContent = 'メモ';
@@ -1036,13 +1055,17 @@ function renderNotes(){
     $('nWhen').textContent = n.updated ? noteWhen(n.updated) + ' 更新' : '';
     $('nPin').setAttribute('aria-pressed', String(n.pin)); $('nPin').title = n.pin ? 'ピンを外す' : '上に固定';
     $('nEd').style.setProperty('--nc', n.color || 'var(--sheetc)');
+    const ims = (n.imgs || []).map(id => S.imgs[id]).filter(Boolean);
+    $('nImgs').hidden = !ims.length;
+    $('nImgs').innerHTML = ims.map(m => `<button type="button" data-im="${esc(m.id)}" aria-label="写真を大きく見る"><img src="${esc(m.data)}" alt=""></button>`).join('');
     $('nCols').innerHTML = NCOL.map(([c, t]) => `<button type="button" data-nc="${c}" aria-label="${t}" aria-pressed="${(n.color || '') === c}" style="--c:${c || 'var(--sheetc)'}"></button>`).join('');
     return;
   }
   const q = noteQ.trim().toLowerCase();
-  const list = Object.values(S.notes).filter(x => x.body.trim() && (!q || x.body.toLowerCase().includes(q))).sort((a, b) => b.pin - a.pin || b.updated - a.updated);
+  const list = Object.values(S.notes).filter(x => hasNote(x) && (!q || x.body.toLowerCase().includes(q))).sort((a, b) => b.pin - a.pin || b.updated - a.updated);
   $('nItems').innerHTML = list.length ? `<ul class="nl">${list.map(x => { const lines = x.body.split('\n').filter(l => l.trim()), t = noteTitle(x), rest = lines.slice(1).join(' ').trim();
-    return `<li><button data-nid="${esc(x.id)}" style="--nc:${esc(x.color || 'var(--sheetc)')}"><b>${x.pin ? '📌 ' : ''}${esc(t)}</b><span class="np">${esc(rest.slice(0, 80)) || '<i>本文なし</i>'}</span><span class="nw">${noteWhen(x.updated)}</span></button></li>`; }).join('')}</ul>`
+    const th = (x.imgs || []).map(id => S.imgs[id]).find(Boolean), np = (x.imgs || []).length;
+    return `<li><button data-nid="${esc(x.id)}" class="${th ? 'hp' : ''}" style="--nc:${esc(x.color || 'var(--sheetc)')}">${th ? `<span class="nth"><img src="${esc(th.data)}" alt="" loading="lazy">${np > 1 ? `<em>${np}</em>` : ''}</span>` : ''}<b>${x.pin ? '📌 ' : ''}${esc(t)}</b><span class="np">${esc(rest.slice(0, 80)) || (np && !x.body.trim() ? `<i>📷 写真${np}枚</i>` : '<i>本文なし</i>')}</span><span class="nw">${noteWhen(x.updated)}</span></button></li>`; }).join('')}</ul>`
     : `<p class="nempty">${q ? 'みつかりませんでした' : 'まだメモがありません。<br>「＋ 新しいメモ」から書けます'}</p>`;
 }
 $('nNew').onclick = () => { const id = rid('nt_'), now = Date.now(); S.notes[id] = { id, body:'', pin:false, color:'', created:now, updated:now }; openNote(id); };
@@ -1052,13 +1075,58 @@ $('nBack').onclick = () => { closeNote(); renderNotes(); };
 $('nBody').oninput = e => {
   const n = S.notes[noteEdit]; if (!n) return; n.body = e.target.value; n.updated = Date.now();
   $('nWhen').textContent = '保存中…'; clearTimeout(noteT);
-  noteT = setTimeout(() => { noteT = null; if (S.notes[n.id] && n.body.trim()) putNote(n); $('nWhen').textContent = noteWhen(n.updated) + ' 保存済み'; }, 600);
+  noteT = setTimeout(() => { noteT = null; if (S.notes[n.id] && hasNote(n)) putNote(n); $('nWhen').textContent = noteWhen(n.updated) + ' 保存済み'; }, 600);
 };
 $('nBody').onblur = flushNote;
 $('nPin').onclick = () => { const n = S.notes[noteEdit]; if (!n) return; flushNote(); snapshot(); putNote({ ...n, pin:!n.pin }); toast(n.pin ? 'ピンを外しました' : '一覧のいちばん上に固定しました'); renderNotes(); };
 $('nCol').onclick = () => { $('nCols').hidden = !$('nCols').hidden; };
 $('nCols').onclick = e => { const b = e.target.closest('[data-nc]'), n = S.notes[noteEdit]; if (!b || !n) return; flushNote(); snapshot(); putNote({ ...n, color:b.dataset.nc }); $('nCols').hidden = true; renderNotes(); };
-$('nDel').onclick = () => { const n = S.notes[noteEdit]; if (!n) return; clearTimeout(noteT); noteT = null; noteEdit = null; if (n.body.trim()){ snapshot(); delete S.notes[n.id]; write(n.id, null); toast(`「${noteTitle(n)}」を消しました`); } else delete S.notes[n.id]; renderNotes(); };
+$('nDel').onclick = () => { const n = S.notes[noteEdit]; if (!n) return; clearTimeout(noteT); noteT = null; noteEdit = null; if (hasNote(n)){ snapshot(); delete S.notes[n.id]; write(n.id, null); for (const id of n.imgs || []) dropImg(id); toast(`「${noteTitle(n)}」を消しました`); } else delete S.notes[n.id]; renderNotes(); };
+// ---- メモの写真（端末で小さくしてから保存。1枚ずつ別に保存する） ----
+function shrinkImg(file){
+  return new Promise((ok, ng) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url); let max = 1280, q = .78, data = '';
+      for (let i = 0; i < 8; i++){
+        const sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * sc)); c.height = Math.max(1, Math.round(img.naturalHeight * sc));
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        data = c.toDataURL('image/jpeg', q);
+        if (data.length < 420000) return ok(data);
+        if (q > .5) q -= .12; else max = Math.round(max * .75);
+      }
+      ok(data);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ng(new Error('img')); };
+    img.src = url;
+  });
+}
+function dropImg(id){ if (S.imgs[id]){ imgTrash[id] = S.imgs[id]; delete S.imgs[id]; } write(id, null); }
+$('nFile').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = ''; const n = S.notes[noteEdit]; if (!n || !files.length) return;
+  flushNote(); $('nWhen').textContent = '写真を読み込み中…'; let added = 0, bad = 0;
+  for (const f of files){
+    let data; try { data = await shrinkImg(f); } catch { bad++; continue; }
+    const id = rid('im_'), m = { id, note:n.id, data, created:Date.now() };
+    S.imgs[id] = m; imgPending.add(id); n.imgs = [...(n.imgs || []), id]; n.updated = Date.now();
+    if (mode !== 'db' && !saveLocal()){ delete S.imgs[id]; n.imgs = n.imgs.filter(x => x !== id); saveLocal(); toast('この端末の保存容量がいっぱいです。Googleでログインすると写真を保存できます'); break; }
+    write(id, { kind:'img', ...m }); added++;
+  }
+  if (added){ putNote(n); setTimeout(() => imgPending.clear(), 8000); }
+  if (bad) toast('読み込めない写真がありました');
+  renderNotes(); $('nWhen').textContent = added ? `写真を${added}枚貼りました` : '';
+};
+let viewImg = null;
+$('nImgs').onclick = e => { const b = e.target.closest('[data-im]'); if (!b || !S.imgs[b.dataset.im]) return; viewImg = b.dataset.im; $('nViewImg').src = S.imgs[viewImg].data; $('nView').hidden = false; };
+$('nvClose').onclick = () => { $('nView').hidden = true; viewImg = null; };
+$('nView').onclick = e => { if (e.target === $('nView')) $('nvClose').onclick(); };
+$('nvDel').onclick = () => {
+  const n = S.notes[noteEdit]; if (!n || !viewImg) return; flushNote(); snapshot();
+  const id = viewImg; dropImg(id); putNote({ ...n, imgs:(n.imgs || []).filter(x => x !== id), updated:Date.now() });
+  $('nvClose').onclick(); toast('写真を消しました'); renderNotes();
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('nView').hidden) $('nvClose').onclick(); });
 window.addEventListener('pagehide', flushNote);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushNote(); });
 function renderGrid(dir){
@@ -1561,10 +1629,10 @@ $('bakIn').onchange = async e => {
     const j = JSON.parse(await f.text()), d = j && j.app === 'schedule-book' ? j.data : null;
     if (!d || typeof d.events !== 'object' || typeof d.shifts !== 'object') throw 0;
     if (hasData() && !confirm('今のデータを、このバックアップの内容に入れ替えます。よろしいですか？')) return;
-    const old = { ev:Object.keys(S.events), td:Object.keys(S.todos), nt:Object.keys(S.notes || {}), mo:new Set([...Object.keys(S.shifts), ...Object.keys(S.memos)].map(k => k.slice(0, 7))) };
-    S.events = d.events || {}; S.shifts = d.shifts || {}; S.memos = d.memos || {}; S.todos = d.todos || {}; S.notes = d.notes || {};
+    const old = { ev:Object.keys(S.events), td:Object.keys(S.todos), nt:Object.keys(S.notes || {}), im:Object.keys(S.imgs || {}), mo:new Set([...Object.keys(S.shifts), ...Object.keys(S.memos)].map(k => k.slice(0, 7))) };
+    S.events = d.events || {}; S.shifts = d.shifts || {}; S.memos = d.memos || {}; S.todos = d.todos || {}; S.notes = d.notes || {}; S.imgs = d.imgs || {};
     if (Array.isArray(d.types) && d.types.length) S.types = d.types; if (d.prefs) S.prefs = Object.assign(S.prefs || {}, d.prefs);
-    if (mode === 'db'){ old.ev.filter(id => !S.events[id]).forEach(id => write(id, null)); old.td.filter(id => !S.todos[id]).forEach(id => write(id, null)); old.nt.filter(id => !S.notes[id]).forEach(id => write(id, null)); old.mo.forEach(m => dirty.add(m)); migrate(); }
+    if (mode === 'db'){ old.ev.filter(id => !S.events[id]).forEach(id => write(id, null)); old.td.filter(id => !S.todos[id]).forEach(id => write(id, null)); old.nt.filter(id => !S.notes[id]).forEach(id => write(id, null)); old.im.filter(id => !S.imgs[id]).forEach(id => write(id, null)); old.mo.forEach(m => dirty.add(m)); migrate(); }
     saveLocal(); render(); ls.set(NKEY, '1');
     bakBar('バックアップから戻しました' + (j.savedAt ? `（${new Date(j.savedAt).toLocaleDateString('ja-JP')} の内容）` : ''));
   } catch { bakBar('このファイルは使えません。「schedule-backup.json」を選んでください'); }
