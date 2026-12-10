@@ -83,7 +83,7 @@ h1 .y{display:block;font-size:15px;font-weight:700;color:var(--sub);letter-spaci
 .wk div{padding:6px 0;text-align:center;font-size:13px;font-weight:700;border-bottom:1.5px solid var(--ink);background:var(--paper)}
 .wk .su,.cell.su .d,.cell.ho .d{color:var(--shu)}
 .wk .sa,.cell.sa .d{color:var(--sat)}
-.grid.slide,.weekv.slide{animation:slide .22s ease-out}
+.grid.slide,.weekv.slide,.yearv.slide{animation:slide .22s ease-out}
 @keyframes slide{from{opacity:.2;transform:translateX(var(--dx,0))}}
 .cell{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--sheetc);min-height:clamp(60px,11vw,100px);padding:4px 5px 5px;text-align:left;display:flex;flex-direction:column;gap:3px;position:relative;scroll-margin-bottom:calc(var(--dock) + 16px);scroll-margin-top:16px}
 .cell:nth-child(7n){border-right:0}
@@ -251,7 +251,8 @@ form.add #f-title{flex:1 1 100%}
 .tdg h4{margin:0 0 4px;font-size:13px;font-weight:900;color:var(--sub);letter-spacing:.06em;display:flex;gap:8px;align-items:center}
 .tdg h4 .n{font-family:Outfit,sans-serif;font-weight:600}
 .tdg.late h4{color:var(--shu)}
-.tdl{list-style:none;margin:0;padding:0;background:repeating-linear-gradient(to bottom,transparent 0 47px,var(--rule) 47px 48px)}
+.tdl{list-style:none;margin:0;padding:0}
+.tdl>.td{border-bottom:1px solid var(--rule)}.tdl>.td.edit{border-bottom:0}
 .td{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;min-height:48px}
 .ck{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0}
 .ck i{width:22px;height:22px;line-height:1;border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:900;color:#fff;transition:background .15s}
@@ -270,7 +271,7 @@ form.add #f-title{flex:1 1 100%}
 .wtd button i{width:18px;height:18px;line-height:1;border:2px solid var(--ink);border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900}
 .wtd.done{color:var(--sub);text-decoration:line-through}
 .wtd.done button i{background:var(--ink);color:var(--sheetc)}
-.sheet .tdl{background:none}
+.sheet .tdl{background:none}.sheet .tdl>.td{border-bottom:0}
 .sheet .td{min-height:44px}
 .rem{display:grid;gap:6px}
 .rem .r{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:8px;font-size:14px;padding:6px 0;border-top:1px solid var(--line);cursor:pointer}
@@ -327,6 +328,43 @@ body{padding-bottom:0;overflow:hidden;overscroll-behavior:none}
 input,select,textarea{font-size:max(16px,1em)}
 .memo,#tdDue,#f-until,.wb input{font-size:16px}
 html,body{overflow-x:hidden}
+/* ---- 年間カレンダー ---- */
+.yearv{border-top:1.5px solid var(--ink);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;padding:10px 2px 8px;overflow-y:auto;overscroll-behavior:contain;align-content:start;user-select:none;-webkit-user-select:none}
+@media(min-width:700px){.yearv{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 14px}}
+.ym{display:grid;gap:3px;align-content:start}
+.ymh{border:0;background:none;text-align:left;font-weight:900;font-size:14px;color:var(--ink);padding:2px 2px 0}
+.ym.now .ymh{color:var(--shu)}
+.ymg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;text-align:center}
+.ymg b{font-size:8.5px;font-weight:700;color:var(--sub)}.ymg b.su{color:var(--shu)}.ymg b.sa{color:var(--sat)}
+.yd{border:0;background:none;padding:0;aspect-ratio:1;display:grid;place-items:center;font:600 clamp(9px,2.6vw,13px)/1 Outfit,sans-serif;color:var(--ink);border-radius:4px;position:relative}
+.yd.su,.yd.ho{color:var(--shu)}.yd.sa{color:var(--sat)}
+.yd.sh{background:color-mix(in srgb,var(--c) 28%,transparent)}
+.yd.ev::after{content:"";position:absolute;bottom:1px;left:50%;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:var(--ink)}
+.yd.today{box-shadow:inset 0 0 0 1.5px var(--shu);font-weight:800}
+.book>.yearv{flex:1;min-height:0}
+/* ---- ToDo：くり返し・チェックリスト ---- */
+.td .tb{display:grid;min-width:0}
+.td .tb .tt{padding-bottom:2px}
+.tm{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px 6px;font-size:12px;color:var(--sub)}
+.tm button{border:1px solid var(--line);background:var(--sheetc);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;color:var(--sub)}
+.tm .rpt{font-weight:700}
+.cl{grid-column:2/-1;list-style:none;margin:0 0 8px;padding:0 4px 0 0;display:grid;gap:2px}
+.cl li{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:center}
+.cl .cki{width:32px;height:32px;border:0;background:none;display:grid;place-items:center;padding:0}
+.cl .cki i{width:17px;height:17px;border:1.5px solid var(--sub);border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900;line-height:1;color:var(--sheetc)}
+.cl li.d .cki i{background:var(--sub)}
+.cl li span{font-family:var(--hand);font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.cl li.d span{color:var(--sub);text-decoration:line-through}
+.cl .cx{border:0;background:none;color:var(--sub);font-size:16px;width:32px;height:32px}
+.cl form{grid-column:1/-1;display:block;padding-left:32px}
+.cl form input{width:100%;min-height:36px;padding:4px 8px;border-radius:8px;font-family:var(--hand);font-weight:600}
+#tdForm .tdrep{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub)}
+#tdForm .tdrep select{min-height:36px;padding:4px 28px 4px 10px;width:auto;min-width:9em;flex:0 0 auto}
+.td.edit select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;min-height:44px;color:var(--ink)}
+/* ---- 予定のコピー・移動 ---- */
+.mv{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;background:var(--sheetc);border-radius:10px;padding:8px}
+.mv input{flex:1 1 140px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 8px;min-height:40px;color:var(--ink);font:600 16px Outfit,sans-serif}
+.mv .btn{min-height:40px;padding:4px 12px;font-size:14px}
 /* ---- きせかえ ---- */
 .look{display:grid;gap:10px}
 .look h4{margin:8px 0 0;font-size:14px;font-weight:900}
@@ -373,6 +411,7 @@ body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);
   <div class="seg tabs viewseg" role="tablist" aria-label="ページ">
     <button role="tab" data-view="month"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2" stroke-width="2.2"/></svg></span><span>月間</span></button>
     <button role="tab" data-view="week"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M7 14h10M7 17h6"/></svg></span><span>週間</span></button>
+    <button role="tab" data-view="year"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M9.2 9v11M14.8 9v11M3.5 14.5h17"/></svg></span><span>年間</span></button>
     <button role="tab" data-view="todo"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg></span><span>ToDo</span></button>
   </div>
   <p class="coach" id="coach" hidden><span id="coachTx"></span></p>
@@ -381,11 +420,13 @@ body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);
     <div class="grid" id="grid"></div>
   </div>
   <div class="weekv" id="weekv" hidden></div>
+  <div class="yearv" id="yearv" hidden></div>
   <div class="todov" id="todov" hidden>
     <form class="tdadd" id="tdForm" autocomplete="off">
       <input type="text" id="tdTitle" placeholder="やることを書く" maxlength="60" enterkeyhint="done">
       <select id="tdDueS" aria-label="期限"><option value="">期限なし</option><option value="0">今日まで</option><option value="1">明日まで</option><option value="7">1週間後</option><option value="pick">日付を選ぶ</option></select>
       <button class="btn solid" type="submit">追加</button>
+      <label class="tdrep">↻ くり返し<select id="tdRepS" aria-label="くり返し"></select></label>
       <label class="due" id="tdDueW" hidden>期限 <input type="date" id="tdDue"></label>
     </form>
     <div id="tdList"></div>
@@ -501,6 +542,7 @@ body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);
         <div class="rep"><span class="lb">繰り返し</span><select id="f-rep" aria-label="繰り返し"></select><label id="f-untilW" hidden>いつまで<input type="date" id="f-until" aria-label="繰り返しの終わりの日（空ならずっと）"></label><span class="note" id="f-note" hidden>「いつまで」が空なら、ずっと続きます</span></div>
         <div class="bell"><span class="lb">🔔 通知</span><select id="f-rem" aria-label="通知"></select></div>
         <div class="scope" id="f-scope" role="radiogroup" aria-label="変更する範囲" hidden><span class="lb">どの回を？</span><label><input type="radio" name="sc" value="one" checked><span>この日だけ</span></label><label><input type="radio" name="sc" value="after"><span>この日以降</span></label><label><input type="radio" name="sc" value="all"><span>すべての回</span></label></div>
+        <div class="mv" id="mvRow" hidden><span class="lb">別の日へ</span><input type="date" id="mvDate" aria-label="コピー・移動する日"><button type="button" class="btn" id="mvCopy">📋 コピー</button><button type="button" class="btn" id="mvMove">➡️ 移動</button></div>
         <div class="cols" id="f-colors" role="radiogroup" aria-label="色"></div>
         <div class="acts"><button type="button" class="btn warn" id="f-del" hidden>削除</button><span class="sp"></span><button type="button" class="btn" id="f-cancel">やめる</button><button type="submit" class="btn solid" id="f-submit">追加</button></div>
       </form>
@@ -614,8 +656,8 @@ let cur = new Date(); cur = new Date(cur.getFullYear(), cur.getMonth(), 1);
 let sel = null;          // 日付パネルで開いている日
 let brush = null;        // なぞって入力で選んでいる勤務（'erase' は消しゴム）
 let formOpen = false, editing = null, pickColor = COLORS[5], popKeys = new Set();
-let view = 'month'; try { const v = localStorage.getItem('schedule.view'); if (v === 'week' || v === 'todo') view = v; } catch {}
-let tdEdit = null, tdDueSel = '', showDone = false, paint = false, sTab = 'ev';
+let view = 'month'; try { const v = localStorage.getItem('schedule.view'); if (v === 'week' || v === 'todo' || v === 'year') view = v; } catch {}
+const tdOpen = new Set(); let tdFocus = null; let tdEdit = null, tdDueSel = '', showDone = false, paint = false, sTab = 'ev';
 let anchor = today;   // 週間ページで見ている週の1日
 const weekStartOf = k => { const d = parse(k); return addDays(k, -((d.getDay() - S.prefs.weekStart + 7) % 7)); };
 const typeOf = id => S.types.find(t => t.id === id);
@@ -684,7 +726,7 @@ async function connect(){
       for (const d of snap.docs){ const x = d.data() || {};
         if (x.kind === 'event') ev[d.id] = { id:d.id, date:String(x.date), time:String(x.time || ''), end:String(x.end || ''), remind:x.remind === undefined || x.remind === null ? '' : String(x.remind), repeat:String(x.repeat || ''), until:String(x.until || ''), skip:Array.isArray(x.skip) ? x.skip.map(String) : [], title:String(x.title || ''), color:String(x.color || COLORS[5]) };
         else if (x.kind === 'shifts' && !dirty.has(x.month)){ for (const [dd, v] of Object.entries(x.days || {})) sh[`${x.month}-${dd}`] = String(v); for (const [dd, v] of Object.entries(x.memos || {})) mm[`${x.month}-${dd}`] = String(v); }
-        else if (x.kind === 'todo') td[d.id] = { id:d.id, title:String(x.title || ''), done:!!x.done, due:String(x.due || ''), created:Number(x.created) || 0, doneAt:Number(x.doneAt) || 0 };
+        else if (x.kind === 'todo') td[d.id] = { spawned:!!x.spawned, id:d.id, title:String(x.title || ''), done:!!x.done, due:String(x.due || ''), created:Number(x.created) || 0, doneAt:Number(x.doneAt) || 0, repeat:String(x.repeat || ''), items:Array.isArray(x.items) ? x.items.map(i => ({ id:String(i.id), t:String(i.t || ''), d:!!i.d })) : [] };
         else if (x.kind === 'types' && Array.isArray(x.list)) types = x.list;
         else if (x.kind === 'prefs') prefs = x; }
       for (const m of dirty){ for (const [k, v] of Object.entries(S.shifts)) if (k.startsWith(m)) sh[k] = v; for (const [k, v] of Object.entries(S.memos)) if (k.startsWith(m)) mm[k] = v; }
@@ -727,15 +769,33 @@ $('undo').onclick = () => {
 function setShift(keys, typeId){ for (const k of keys){ if (typeId) S.shifts[k] = typeId; else delete S.shifts[k]; queue(k.slice(0, 7)); } }
 function putTodo(t){ S.todos[t.id] = t; write(t.id, { kind:'todo', ...t }); }
 function dropTodo(id){ delete S.todos[id]; write(id, null); }
-function addTodo(title, due){ title = title.trim(); if (!title) return false; snapshot(); putTodo({ id:rid('td_'), title, done:false, due:due || '', created:Date.now(), doneAt:0 }); return true; }
-function toggleTodo(id){ const t = S.todos[id]; if (!t) return; snapshot(); putTodo({ ...t, done:!t.done, doneAt:t.done ? 0 : Date.now() }); if (!t.done) toast(`「${t.title}」完了！`); }
+function addTodo(title, due, repeat){ title = title.trim(); if (!title) return false; repeat = repeat || ''; if (repeat && !due) due = today; snapshot(); putTodo({ id:rid('td_'), title, done:false, due:due || '', created:Date.now(), doneAt:0, repeat, items:[] }); return true; }
+const TREP = [['', 'くり返さない'], ['daily', '毎日'], ['weekdays', '平日（月〜金）'], ['weekly', '毎週'], ['biweekly', '2週間ごと'], ['monthly', '毎月']];
+const trepText = r => ({ daily:'毎日', weekdays:'平日', weekly:'毎週', biweekly:'2週ごと', monthly:'毎月' })[r] || '';
+function stepDue(k, r){
+  if (r === 'monthly'){ const d = parse(k), day = d.getDate(), n = new Date(d.getFullYear(), d.getMonth() + 1, 1); n.setDate(Math.min(day, new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate())); return ymd(n); }
+  if (r === 'weekdays'){ let n = addDays(k, 1); while ([0, 6].includes(parse(n).getDay())) n = addDays(n, 1); return n; }
+  return addDays(k, r === 'weekly' ? 7 : r === 'biweekly' ? 14 : 1);
+}
+function nextDue(t){ let n = stepDue(t.due || today, t.repeat); while (n <= today) n = stepDue(n, t.repeat); return n; }
+function toggleTodo(id){
+  const t = S.todos[id]; if (!t) return; snapshot(); putTodo({ ...t, done:!t.done, doneAt:t.done ? 0 : Date.now() });
+  if (t.done) return;
+  if (t.repeat && !t.spawned){
+    const n = nextDue(t), d = parse(n);
+    S.todos[id].spawned = true; write(id, { kind:'todo', ...S.todos[id] });
+    putTodo({ id:rid('td_'), title:t.title, done:false, due:n, created:Date.now(), doneAt:0, repeat:t.repeat, items:(t.items || []).map(i => ({ ...i, d:false })) });
+    toast(`「${t.title}」完了！ 次は ${d.getMonth() + 1}/${d.getDate()}`);
+  } else toast(`「${t.title}」完了！`);
+}
+function setItems(id, fn){ const t = S.todos[id]; if (!t) return; putTodo({ ...t, items:fn([...(t.items || [])]) }); }
 const todosOn = k => Object.values(S.todos).filter(t => t.due === k).sort((a, b) => a.done - b.done || a.created - b.created);
 const dueText = k => { if (!k) return ''; const n = Math.round((parse(k) - parse(today)) / 864e5); if (n === 0) return '今日'; if (n === 1) return '明日'; if (n === -1) return '昨日'; const d = parse(k); return `${d.getMonth() + 1}/${d.getDate()}（${WK[d.getDay()]}）`; };
 function putEvent(e){ S.events[e.id] = e; write(e.id, { kind:'event', ...e }); }
 function dropEvent(id){ delete S.events[id]; write(id, null); }
 function goMonth(n){ cur = new Date(cur.getFullYear(), cur.getMonth() + n, 1); render(n); }
 function goWeek(n){ anchor = addDays(weekStartOf(anchor), n * 7); const d = parse(anchor); cur = new Date(d.getFullYear(), d.getMonth(), 1); render(n); }
-const go = n => view === 'week' ? goWeek(n) : goMonth(n);
+const go = n => view === 'week' ? goWeek(n) : goMonth(view === 'year' ? n * 12 : n);
 function setMemo(k, v){ v = v.trim(); if (v) S.memos[k] = v; else delete S.memos[k]; queue(k.slice(0, 7)); }
 function setView(v){ view = v; brush = null; paint = false; if (v === 'todo') sel = null; anchor = sel || (ymOf(parse(anchor)) === ymOf(cur) ? anchor : (ymOf(cur) === today.slice(0, 7) ? today : ymd(cur))); try { localStorage.setItem('schedule.view', v); } catch {} render(); }
 function openDay(k){
@@ -747,13 +807,13 @@ function openDay(k){
 
 /* ---------- 描画 ---------- */
 function render(dir){ queueMicrotask(renderRem);
-  $('cal').hidden = view !== 'month'; $('weekv').hidden = view !== 'week'; $('todov').hidden = view !== 'todo';
+  $('cal').hidden = view !== 'month'; $('weekv').hidden = view !== 'week'; $('todov').hidden = view !== 'todo'; $('yearv').hidden = view !== 'year';
   for (const id of ['prev', 'next', 'today']) $(id).hidden = view === 'todo';
   $('paintBtn').hidden = view !== 'month';
   $('paintBtn').setAttribute('aria-pressed', String(paint));
   document.querySelectorAll('.tabs [data-view]').forEach(b => b.setAttribute('aria-selected', b.dataset.view === view));
-  $('prev').setAttribute('aria-label', view === 'week' ? '前の週' : '前の月'); $('next').setAttribute('aria-label', view === 'week' ? '次の週' : '次の月');
-  if (view === 'week') renderWeek(dir); else if (view === 'todo') renderTodo(); else renderGrid(dir);
+  $('prev').setAttribute('aria-label', view === 'week' ? '前の週' : view === 'year' ? '前の年' : '前の月'); $('next').setAttribute('aria-label', view === 'week' ? '次の週' : view === 'year' ? '次の年' : '次の月');
+  if (view === 'week') renderWeek(dir); else if (view === 'todo') renderTodo(); else if (view === 'year') renderYear(dir); else renderGrid(dir);
   renderDock(); renderAgenda(); renderSum(); renderTypes(); $('weekStart').value = String(S.prefs.weekStart); applyLook(); }
 // ---- きせかえ（背景の写真・紙の色・文字の色・書き込みの文字・明るさ） ----
 const INKS = [['ai', '藍', '#1d2b5c'], ['sumi', '墨', '#2b2b2b'], ['cha', '茶', '#5c3d24'], ['midori', '深緑', '#24544a'], ['wine', 'ワイン', '#7a2444'], ['murasaki', '紫', '#4a3a8c'], ['momo', '桃', '#a8395f']];
@@ -797,6 +857,28 @@ function pickBg(file){
   img.onerror = () => { URL.revokeObjectURL(url); msg.textContent = 'この写真は読み込めませんでした。'; };
   img.src = url;
 }
+// ---- 年間カレンダー（1年を1画面で。勤務の色・予定の点・祝日） ----
+function renderYear(dir){
+  const y = cur.getFullYear(), ws = S.prefs.weekStart;
+  $('year').textContent = ''; $('month').textContent = y + '年';
+  setCoach();
+  const box = $('yearv'), out = [];
+  for (let m = 0; m < 12; m++){
+    const lead = (new Date(y, m, 1).getDay() - ws + 7) % 7, days = new Date(y, m + 1, 0).getDate(), cells = [];
+    for (let i = 0; i < 7; i++){ const w = (i + ws) % 7; cells.push(`<b class="${w === 0 ? 'su' : w === 6 ? 'sa' : ''}">${WK[w]}</b>`); }
+    for (let i = 0; i < lead; i++) cells.push('<span></span>');
+    let n = 0;
+    for (let d = 1; d <= days; d++){
+      const k = `${y}-${pad(m + 1)}-${pad(d)}`, w = new Date(y, m, d).getDay(), t = typeOf(S.shifts[k]), ev = evsOn(k).length || todosOn(k).some(x => !x.done);
+      if (t || ev) n++;
+      const cls = ['yd', w === 0 && 'su', w === 6 && 'sa', holi(k) && 'ho', k === today && 'today', t && 'sh', ev && 'ev'].filter(Boolean).join(' ');
+      cells.push(`<button class="${cls}" data-k="${k}"${t ? ` style="--c:${esc(t.color)}"` : ''} aria-label="${m + 1}月${d}日${t ? ' ' + esc(t.name) : ''}${ev ? ' 予定あり' : ''}">${d}</button>`);
+    }
+    out.push(`<section class="ym${y === +today.slice(0, 4) && m === +today.slice(5, 7) - 1 ? ' now' : ''}"><button class="ymh" data-ym="${m}">${m + 1}月</button><div class="ymg">${cells.join('')}</div></section>`);
+  }
+  box.innerHTML = out.join('');
+  if (dir){ box.style.setProperty('--dx', dir > 0 ? '40px' : '-40px'); box.classList.remove('slide'); void box.offsetWidth; box.classList.add('slide'); }
+}
 function renderGrid(dir){
   const y = cur.getFullYear(), m = cur.getMonth(), ws = S.prefs.weekStart;
   $('year').textContent = y + '年'; $('month').textContent = (m + 1) + '月';
@@ -825,7 +907,7 @@ function renderTodo(){
   $('year').textContent = 'やること'; $('month').textContent = 'ToDo';
   setCoach();
   const box = $('tdList');
-  if (box.contains(document.activeElement) && document.activeElement.matches('input')) return;
+  if (!tdFocus && box.contains(document.activeElement) && document.activeElement.matches('input')) return;
   const all = Object.values(S.todos), open = all.filter(t => !t.done), done = all.filter(t => t.done).sort((a, b) => b.doneAt - a.doneAt);
   const byDue = (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || a.created - b.created;
   const groups = [
@@ -835,14 +917,17 @@ function renderTodo(){
     ['', 'いつでも', open.filter(t => !t.due)],
   ];
   const row = t => tdEdit === t.id
-    ? `<li class="td edit" data-td="${esc(t.id)}"><input type="text" class="te-t" value="${esc(t.title)}" maxlength="60" aria-label="やること"><div class="row"><label class="due">期限 <input type="date" class="te-d" value="${esc(t.due)}"></label><span style="flex:1"></span><button type="button" class="btn warn" data-tdel="${esc(t.id)}">削除</button><button type="button" class="btn" data-tcancel>やめる</button><button type="button" class="btn solid" data-tsave="${esc(t.id)}">保存</button></div></li>`
-    : `<li class="td${t.done ? ' done' : ''}" data-td="${esc(t.id)}"><button class="ck" data-tck="${esc(t.id)}" aria-label="${esc(t.title)}を${t.done ? '未完了に戻す' : '完了にする'}"><i>${t.done ? '✓' : ''}</i></button><button class="tt" data-ted="${esc(t.id)}">${esc(t.title)}</button>${t.due ? `<span class="dl${!t.done && t.due < today ? ' late' : ''}">${esc(dueText(t.due))}</span>` : '<span></span>'}</li>`;
+    ? `<li class="td edit" data-td="${esc(t.id)}"><input type="text" class="te-t" value="${esc(t.title)}" maxlength="60" aria-label="やること"><div class="row"><label class="due">期限 <input type="date" class="te-d" value="${esc(t.due)}"></label><select class="te-r" aria-label="くり返し">${TREP.map(r => `<option value="${r[0]}"${(t.repeat || '') === r[0] ? ' selected' : ''}>${r[1]}</option>`).join('')}</select><button type="button" class="btn" data-tcl="${esc(t.id)}">☑ チェックリスト</button><span style="flex:1"></span><button type="button" class="btn warn" data-tdel="${esc(t.id)}">削除</button><button type="button" class="btn" data-tcancel>やめる</button><button type="button" class="btn solid" data-tsave="${esc(t.id)}">保存</button></div></li>`
+    : (() => { const it = t.items || [], nd = it.filter(i => i.d).length, op = tdOpen.has(t.id);
+      const meta = (t.repeat ? `<span class="rpt">↻ ${trepText(t.repeat)}</span>` : '') + (it.length ? `<button data-tcl="${esc(t.id)}" aria-expanded="${op}">☑ ${nd}/${it.length} ${op ? '▴' : '▾'}</button>` : '');
+      return `<li class="td${t.done ? ' done' : ''}" data-td="${esc(t.id)}"><button class="ck" data-tck="${esc(t.id)}" aria-label="${esc(t.title)}を${t.done ? '未完了に戻す' : '完了にする'}"><i>${t.done ? '✓' : ''}</i></button><div class="tb"><button class="tt" data-ted="${esc(t.id)}">${esc(t.title)}</button>${meta ? `<div class="tm">${meta}</div>` : ''}</div>${t.due ? `<span class="dl${!t.done && t.due < today ? ' late' : ''}">${esc(dueText(t.due))}</span>` : '<span></span>'}${op ? `<ul class="cl">${it.map(i => `<li class="${i.d ? 'd' : ''}"><button class="cki" data-ci="${esc(t.id)}|${esc(i.id)}" aria-label="${esc(i.t)}"><i>${i.d ? '✓' : ''}</i></button><span>${esc(i.t)}</span><button class="cx" data-cx="${esc(t.id)}|${esc(i.id)}" aria-label="${esc(i.t)}を消す">×</button></li>`).join('')}<form data-cadd="${esc(t.id)}" autocomplete="off"><input type="text" placeholder="＋ 項目を追加" maxlength="40" enterkeyhint="done" aria-label="チェックリストに追加"></form></ul>` : ''}</li>`; })();
   let html = groups.filter(g => g[2].length).map(([c, h, list]) => `<div class="tdg ${c}"><h4>${h}<span class="n">${list.length}</span></h4><ul class="tdl">${list.sort(byDue).map(row).join('')}</ul></div>`).join('');
   if (!open.length) html = `<p class="empty" style="margin:0">${all.length ? 'ぜんぶ終わりました 🎉' : 'まだありません。上の欄に書いて追加してください。'}</p>`;
   if (done.length) html += `<div class="tdg"><button class="tdmore" id="tdToggleDone">${showDone ? '▾' : '▸'} 完了したもの（${done.length}）</button>${showDone ? `<ul class="tdl">${done.map(row).join('')}</ul><button class="btn warn" id="tdClearDone" style="margin-top:6px">完了したものを消す</button>` : ''}</div>`;
   box.innerHTML = html;
   $('tdDueS').value = tdDueSel;
   $('tdDueW').hidden = tdDueSel !== 'pick';
+  if (tdFocus){ const f = box.querySelector(`[data-cadd="${tdFocus}"] input`); tdFocus = null; f && f.focus(); }
 }
 function renderWeek(dir){
   const ws = weekStartOf(anchor), we = addDays(ws, 6), a = parse(ws), b = parse(we);
@@ -880,10 +965,10 @@ function renderDock(){
     document.querySelectorAll('#sheet [data-sp]').forEach(x => { x.hidden = x.dataset.sp !== sTab; });
     const nTd = todosOn(sel).filter(t => !t.done).length;
     $('nEv').textContent = es.length || ''; $('nTd').textContent = nTd || ''; $('nMemo').textContent = S.memos[sel] ? '✎' : '';
-    $('dTodos').innerHTML = todosOn(sel).map(t => `<li class="td${t.done ? ' done' : ''}"><button class="ck" data-tck="${esc(t.id)}" aria-label="${esc(t.title)}を${t.done ? '未完了に戻す' : '完了にする'}"><i>${t.done ? '✓' : ''}</i></button><span class="tt">${esc(t.title)}</span><span></span></li>`).join('');
+    $('dTodos').innerHTML = todosOn(sel).map(t => `<li class="td${t.done ? ' done' : ''}"><button class="ck" data-tck="${esc(t.id)}" aria-label="${esc(t.title)}を${t.done ? '未完了に戻す' : '完了にする'}"><i>${t.done ? '✓' : ''}</i></button><span class="tt">${esc(t.title)}${t.repeat ? ' ↻' : ''}</span><span></span></li>`).join('');
     if (document.activeElement !== $('dMemo')) $('dMemo').value = S.memos[sel] || '';
     if (!$('f-colors').contains(document.activeElement)) $('f-colors').innerHTML = COLORS.map(c => `<label><input type="radio" name="fc" value="${c}" ${c === pickColor ? 'checked' : ''} aria-label="色"><span style="--c:${c}"></span></label>`).join('');
-    $('f-submit').textContent = editing ? '保存' : '追加'; $('f-del').hidden = !editing;
+    $('f-submit').textContent = editing ? '保存' : '追加'; $('f-del').hidden = !editing; $('mvRow').hidden = !editing; if (editing && $('mvDate').dataset.for !== editing + sel){ $('mvDate').dataset.for = editing + sel; $('mvDate').value = addDays(sel, 1); }
   } else {
     $('shelfMsg').textContent = brush ? '' : '勤務を選んでなぞる';
     $('stamps').innerHTML = S.types.map(t => `<button class="st" data-br="${esc(t.id)}" aria-pressed="${brush === t.id}" style="--c:${esc(t.color)}"><span>${esc(t.short)}</span>${esc(t.name)}</button>`).join('')
@@ -953,6 +1038,11 @@ $('grid').addEventListener('pointerdown', e => {
 });
 function paintDay(k){ if (gesture.painted.has(k)) return; gesture.painted.add(k); setShift([k], gesture.val); if (gesture.val) popKeys.add(k); renderGrid(); }
 $('weekv').addEventListener('pointerdown', e => { if (e.target.closest('input')) return; gesture = { x:e.clientX, y:e.clientY, painted:new Set(), moved:false }; });
+$('yearv').addEventListener('click', e => {
+  const d = e.target.closest('[data-k]'), m = e.target.closest('[data-ym]');
+  if (d){ view = 'month'; try { localStorage.setItem('schedule.view', 'month'); } catch {} openDay(d.dataset.k); }
+  else if (m){ cur = new Date(cur.getFullYear(), +m.dataset.ym, 1); setView('month'); }
+});
 $('weekv').addEventListener('click', e => { const ck = e.target.closest('[data-wck]'); if (ck){ toggleTodo(ck.dataset.wck); render(); return; } if (swiped || e.target.closest('input')) return; const r = e.target.closest('[data-k]'); if (r) openDay(r.dataset.k); });
 $('weekv').addEventListener('change', e => { const k = e.target.dataset.wadd, title = e.target.value.trim(); if (!k || !title) return; snapshot(); putEvent({ id:rid('ev_'), date:k, time:'', end:'', title, color:pickColor, remind:'', repeat:'', until:'', skip:[] }); popKeys.add(k); render(); });
 $('weekv').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('memo')) e.target.blur(); });
@@ -1061,6 +1151,18 @@ $('evForm').onsubmit = e => {
   toast(was ? `「${title}」を保存しました` : `「${title}」を追加しました`);
 };
 $('f-cancel').onclick = closeForm;
+// 予定を別の日へコピー・移動（繰り返しの予定は、この日の1回分だけ）
+function mvEvent(copy){
+  const ev = S.events[editing], to = $('mvDate').value, from = sel; if (!ev || !to) return;
+  if (to === from){ toast('別の日を選んでください'); return; }
+  const d = parse(to), lbl = `${d.getMonth() + 1}/${d.getDate()}`, one = { ...ev, id:rid('ev_'), date:to, repeat:'', until:'', skip:[] };
+  snapshot();
+  if (copy){ putEvent(ev.repeat ? one : { ...ev, id:rid('ev_'), date:to }); toast(`${lbl}にコピーしました`); closeForm(); render(); return; }
+  if (ev.repeat){ putEvent({ ...ev, skip:[...(ev.skip || []), from] }); putEvent(one); } else putEvent({ ...ev, date:to });
+  toast(`${lbl}に移動しました`); openDay(to);
+}
+$('mvCopy').onclick = () => mvEvent(true);
+$('mvMove').onclick = () => mvEvent(false);
 // 下に引っぱって閉じる
 let drag = null;
 for (const el of [$('grab'), $('shHead')]){
@@ -1188,11 +1290,13 @@ $('icsBtn').onclick = async () => {
 };
 
 /* ---------- ToDo ---------- */
+$('tdRepS').innerHTML = TREP.map(r => `<option value="${r[0]}">${r[1]}</option>`).join('');
 $('tdDueS').onchange = () => { tdDueSel = $('tdDueS').value; if (tdDueSel === 'pick' && !$('tdDue').value) $('tdDue').value = today; renderTodo(); if (tdDueSel === 'pick') $('tdDue').focus(); else $('tdTitle').focus(); };
 $('tdForm').onsubmit = e => {
   e.preventDefault();
   const due = tdDueSel === 'pick' ? $('tdDue').value : tdDueSel === '' ? '' : addDays(today, Number(tdDueSel));
-  if (!addTodo($('tdTitle').value, due)){ $('tdTitle').focus(); return; }
+  if (!addTodo($('tdTitle').value, due, $('tdRepS').value)){ $('tdTitle').focus(); return; }
+  $('tdRepS').value = '';
   $('tdTitle').value = ''; render(); $('tdTitle').focus();
 };
 $('tdList').onclick = e => {
@@ -1200,11 +1304,19 @@ $('tdList').onclick = e => {
   if (ck){ toggleTodo(ck.dataset.tck); render(); }
   else if (ed){ tdEdit = ed.dataset.ted; renderTodo(); const i = $('tdList').querySelector('.te-t'); i && i.focus(); }
   else if (del){ const t = S.todos[del.dataset.tdel]; snapshot(); dropTodo(t.id); tdEdit = null; toast(`「${t.title}」を削除しました`); render(); }
-  else if (sv){ const li = sv.closest('[data-td]'), t = S.todos[sv.dataset.tsave], title = li.querySelector('.te-t').value.trim(); if (title){ snapshot(); putTodo({ ...t, title, due:li.querySelector('.te-d').value }); } tdEdit = null; document.activeElement.blur(); render(); }
+  else if (sv){ const li = sv.closest('[data-td]'), t = S.todos[sv.dataset.tsave], title = li.querySelector('.te-t').value.trim(); if (title){ snapshot(); const rp = li.querySelector('.te-r').value; putTodo({ ...t, title, due:li.querySelector('.te-d').value || (rp ? today : ''), repeat:rp }); } tdEdit = null; document.activeElement.blur(); render(); }
   else if (e.target.closest('[data-tcancel]')){ tdEdit = null; document.activeElement.blur(); renderTodo(); }
+  else if (e.target.closest('[data-tcl]')){ const id = e.target.closest('[data-tcl]').dataset.tcl; tdEdit = null; if (tdOpen.has(id) && (S.todos[id].items || []).length) tdOpen.delete(id); else { tdOpen.add(id); tdFocus = id; } renderTodo(); }
+  else if (e.target.closest('[data-ci]')){ const [id, iid] = e.target.closest('[data-ci]').dataset.ci.split('|'); setItems(id, a => a.map(i => i.id === iid ? { ...i, d:!i.d } : i)); renderTodo(); }
+  else if (e.target.closest('[data-cx]')){ const [id, iid] = e.target.closest('[data-cx]').dataset.cx.split('|'); setItems(id, a => a.filter(i => i.id !== iid)); renderTodo(); }
   else if (e.target.closest('#tdToggleDone')){ showDone = !showDone; renderTodo(); }
   else if (e.target.closest('#tdClearDone')){ twoStep(e.target.closest('#tdClearDone'), 'もう一度押すと消します', () => { snapshot(); for (const t of Object.values(S.todos)) if (t.done) dropTodo(t.id); toast('完了したものを消しました'); render(); }); }
 };
+$('tdList').addEventListener('submit', e => {
+  const f = e.target.closest('[data-cadd]'); if (!f) return; e.preventDefault();
+  const v = f.querySelector('input').value.trim(), id = f.dataset.cadd; if (!v) return;
+  setItems(id, a => [...a, { id:rid('ci_'), t:v, d:false }]); tdFocus = id; renderTodo();
+});
 $('tdList').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.te-t')){ e.preventDefault(); e.target.closest('[data-td]').querySelector('[data-tsave]').click(); } });
 $('dTodos').onclick = e => { const ck = e.target.closest('[data-tck]'); if (ck){ toggleTodo(ck.dataset.tck); render(); } };
 $('dTdForm').onsubmit = e => { e.preventDefault(); if (addTodo($('dTdTitle').value, sel)){ $('dTdTitle').value = ''; render(); } };
