@@ -49,7 +49,7 @@ async function forUser(uid, now){
     const x = d.data();
     if (x.kind === 'push' && x.endpoint) subs.push({ id:d.id, sub:{ endpoint:x.endpoint, keys:x.keys } });
     else if (x.kind === 'event') events.push(x);
-    else if (x.kind === 'todo') todos.push(x);
+    else if (x.kind === 'todo') todos.push({ ...x, id:d.id });
     else if (x.kind === 'shifts') for (const [dd, v] of Object.entries(x.days || {})) shifts[`${x.month}-${dd}`] = v;
     else if (x.kind === 'types') types = x.list || [];
     else if (x.kind === 'prefs') prefs = x;
@@ -73,6 +73,10 @@ async function forUser(uid, now){
   }
 
   // 手動実行で「テスト通知」にチェックしたとき
+  for (const x of todos){
+    if (x.done || !x.due || !/^\d\d:\d\d$/.test(x.time || '')) continue;
+    if (inWin(at(x.due, x.time))) out.push({ title:'🔔 ☐ ' + x.title, body:`ToDo ${x.due === keyOf(now) ? '今日' : label(x.due)} ${x.time}`, tag:`td:${x.id}@${x.due}` });
+  }
   if (process.env.TEST === 'true') out.push({ title:'🔔 テスト通知', body:'アプリを閉じていても、通知が届いています', tag:'test@' + now });
 
   // 毎朝のまとめ
@@ -85,7 +89,7 @@ async function forUser(uid, now){
       const es = events.filter(e => occurs(e, k)).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
       if (es.length) lines.push('予定：' + es.map(e => `${e.time || ''}${e.time ? ' ' : ''}${e.title}`).join('、'));
       const due = todos.filter(x => !x.done && x.due === k), late = todos.filter(x => !x.done && x.due && x.due < k);
-      if (due.length) lines.push('ToDo（今日まで）：' + due.map(x => x.title).join('、'));
+      if (due.length) lines.push('ToDo（今日まで）：' + due.sort((a, b) => (a.time || '99').localeCompare(b.time || '99')).map(x => (x.time ? x.time + ' ' : '') + x.title).join('、'));
       if (late.length) lines.push(`期限切れのToDo：${late.length}件`);
       if (lines.length) out.push({ title:`📅 今日 ${label(k)}`, body:lines.join('\n'), tag:'morning@' + k });
     }

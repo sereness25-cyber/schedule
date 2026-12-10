@@ -261,6 +261,9 @@ form.add #f-title{flex:1 1 100%}
 .td.done .tt{color:var(--sub);text-decoration:line-through;text-decoration-thickness:1.5px}
 .td .dl{font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap;padding-right:6px;font-family:Outfit,"Zen Kaku Gothic New",sans-serif}
 .td .dl.late{color:var(--shu)}
+.td .dl .tm{display:block;text-align:right;font-size:13px;color:inherit}
+.ttm{font-family:Outfit,sans-serif;font-weight:700;font-size:12px;color:var(--sub);margin-right:5px}
+.td.edit .te-tm{width:auto;min-height:36px}
 .td.edit{grid-template-columns:1fr;gap:8px;padding:8px;background:var(--paper);border-radius:12px;margin:4px 0}
 .td.edit .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .td.edit input[type=text]{flex:1 1 100%;font-family:var(--hand);font-weight:600}
@@ -481,7 +484,9 @@ html,body{overflow-x:hidden}
 .cl .cx{border:0;background:none;color:var(--sub);font-size:16px;width:32px;height:32px}
 .cl form{grid-column:1/-1;display:block;padding-left:32px}
 .cl form input{width:100%;min-height:36px;padding:4px 8px;border-radius:8px;font-family:var(--hand);font-weight:600}
-#tdForm .tdrep{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub)}
+#tdForm .tdopt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px}
+#tdForm .tdrep input[type=time]{min-height:36px;padding:4px 8px;width:auto;flex:0 0 auto}
+#tdForm .tdrep{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub)}
 #tdForm .tdrep select{min-height:36px;padding:4px 28px 4px 10px;width:auto;min-width:9em;flex:0 0 auto}
 .td.edit select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;min-height:44px;color:var(--ink)}
 /* ---- 予定のコピー・移動 ---- */
@@ -569,7 +574,7 @@ body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);
       <input type="text" id="tdTitle" placeholder="やることを書く" maxlength="60" enterkeyhint="done">
       <select id="tdDueS" aria-label="期限"><option value="">期限なし</option><option value="0">今日まで</option><option value="1">明日まで</option><option value="7">1週間後</option><option value="pick">日付を選ぶ</option></select>
       <button class="btn solid" type="submit">追加</button>
-      <label class="tdrep">↻ くり返し<select id="tdRepS" aria-label="くり返し"></select></label>
+      <div class="tdopt"><label class="tdrep">↻ くり返し<select id="tdRepS" aria-label="くり返し"></select></label><label class="tdrep">⏰ 時刻<input type="time" id="tdTime" aria-label="時刻"></label></div>
       <label class="due" id="tdDueW" hidden>期限 <input type="date" id="tdDue"></label>
     </form>
     <div id="tdList"></div>
@@ -883,7 +888,7 @@ async function connect(){
       for (const d of snap.docs){ const x = d.data() || {};
         if (x.kind === 'event') ev[d.id] = { id:d.id, date:String(x.date), time:String(x.time || ''), end:String(x.end || ''), remind:x.remind === undefined || x.remind === null ? '' : String(x.remind), repeat:String(x.repeat || ''), until:String(x.until || ''), skip:Array.isArray(x.skip) ? x.skip.map(String) : [], title:String(x.title || ''), color:String(x.color || COLORS[5]) };
         else if (x.kind === 'shifts' && !dirty.has(x.month)){ for (const [dd, v] of Object.entries(x.days || {})) sh[`${x.month}-${dd}`] = String(v); for (const [dd, v] of Object.entries(x.memos || {})) mm[`${x.month}-${dd}`] = String(v); }
-        else if (x.kind === 'todo') td[d.id] = { spawned:!!x.spawned, id:d.id, title:String(x.title || ''), done:!!x.done, due:String(x.due || ''), created:Number(x.created) || 0, doneAt:Number(x.doneAt) || 0, repeat:String(x.repeat || ''), items:Array.isArray(x.items) ? x.items.map(i => ({ id:String(i.id), t:String(i.t || ''), d:!!i.d })) : [] };
+        else if (x.kind === 'todo') td[d.id] = { spawned:!!x.spawned, id:d.id, title:String(x.title || ''), done:!!x.done, due:String(x.due || ''), created:Number(x.created) || 0, doneAt:Number(x.doneAt) || 0, repeat:String(x.repeat || ''), time:/^\d\d:\d\d$/.test(x.time || '') ? x.time : '', items:Array.isArray(x.items) ? x.items.map(i => ({ id:String(i.id), t:String(i.t || ''), d:!!i.d })) : [] };
         else if (x.kind === 'note') nt[d.id] = { id:d.id, body:String(x.body || ''), pin:!!x.pin, color:String(x.color || ''), created:Number(x.created) || 0, updated:Number(x.updated) || 0, imgs:Array.isArray(x.imgs) ? x.imgs.map(String) : [] };
         else if (x.kind === 'pw') pw[d.id] = { id:d.id, iv:String(x.iv || ''), ct:String(x.ct || ''), updated:Number(x.updated) || 0 };
         else if (x.kind === 'vault') vlt = { salt:String(x.salt || ''), iter:Number(x.iter) || 310000, iv:String(x.iv || ''), ct:String(x.ct || '') };
@@ -941,7 +946,7 @@ $('undo').onclick = () => {
 function setShift(keys, typeId){ for (const k of keys){ if (typeId) S.shifts[k] = typeId; else delete S.shifts[k]; queue(k.slice(0, 7)); } }
 function putTodo(t){ S.todos[t.id] = t; write(t.id, { kind:'todo', ...t }); }
 function dropTodo(id){ delete S.todos[id]; write(id, null); }
-function addTodo(title, due, repeat){ title = title.trim(); if (!title) return false; repeat = repeat || ''; if (repeat && !due) due = today; snapshot(); putTodo({ id:rid('td_'), title, done:false, due:due || '', created:Date.now(), doneAt:0, repeat, items:[] }); return true; }
+function addTodo(title, due, repeat, time){ title = title.trim(); if (!title) return false; repeat = repeat || ''; time = time || ''; if ((repeat || time) && !due) due = today; snapshot(); putTodo({ id:rid('td_'), title, done:false, due:due || '', created:Date.now(), doneAt:0, repeat, time, items:[] }); return true; }
 const TREP = [['', 'くり返さない'], ['daily', '毎日'], ['weekdays', '平日（月〜金）'], ['weekly', '毎週'], ['biweekly', '2週間ごと'], ['monthly', '毎月']];
 const trepText = r => ({ daily:'毎日', weekdays:'平日', weekly:'毎週', biweekly:'2週ごと', monthly:'毎月' })[r] || '';
 function stepDue(k, r){
@@ -956,12 +961,16 @@ function toggleTodo(id){
   if (t.repeat && !t.spawned){
     const n = nextDue(t), d = parse(n);
     S.todos[id].spawned = true; write(id, { kind:'todo', ...S.todos[id] });
-    putTodo({ id:rid('td_'), title:t.title, done:false, due:n, created:Date.now(), doneAt:0, repeat:t.repeat, items:(t.items || []).map(i => ({ ...i, d:false })) });
+    putTodo({ id:rid('td_'), title:t.title, done:false, due:n, created:Date.now(), doneAt:0, repeat:t.repeat, time:t.time || '', items:(t.items || []).map(i => ({ ...i, d:false })) });
     toast(`「${t.title}」完了！ 次は ${d.getMonth() + 1}/${d.getDate()}`);
   } else toast(`「${t.title}」完了！`);
 }
 function setItems(id, fn){ const t = S.todos[id]; if (!t) return; putTodo({ ...t, items:fn([...(t.items || [])]) }); }
-const todosOn = k => Object.values(S.todos).filter(t => t.due === k).sort((a, b) => a.done - b.done || a.created - b.created);
+const tdCmp = (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || (a.time || '99').localeCompare(b.time || '99') || a.created - b.created;
+const hmNow = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const tdLate = t => !t.done && !!t.due && (t.due < today || (t.due === today && !!t.time && t.time <= hmNow()));
+const ttm = t => t.time ? `<span class="ttm">${esc(t.time)}</span>` : '';
+const todosOn = k => Object.values(S.todos).filter(t => t.due === k).sort((a, b) => a.done - b.done || tdCmp(a, b));
 const dueText = k => { if (!k) return ''; const n = Math.round((parse(k) - parse(today)) / 864e5); if (n === 0) return '今日'; if (n === 1) return '明日'; if (n === -1) return '昨日'; const d = parse(k); return `${d.getMonth() + 1}/${d.getDate()}（${WK[d.getDay()]}）`; };
 function putEvent(e){ S.events[e.id] = e; write(e.id, { kind:'event', ...e }); }
 function dropEvent(id){ delete S.events[id]; write(id, null); }
@@ -1440,8 +1449,8 @@ function renderToday(){
   const sec = (title, body) => body ? `<section class="tdy"><h4>${title}</h4>${body}</section>` : '';
   const shiftLine = (x) => x ? `<div class="tdyr"><span class="badge" style="--c:${esc(x.color)}">${esc(x.short)}</span><span>${esc(x.name)}${x.start ? ` <span class="num">${esc(x.start)}〜${esc(x.end)}</span>` : ''}</span></div>` : '';
   const evLines = list => list.map(e => `<button class="tdyr" data-tgo="${k}"><span class="num tdyt">${e.time ? esc(tstr(e)) : '終日'}</span><span><i class="dot" style="--c:${esc(e.color)}"></i>${esc(e.title)}</span></button>`).join('');
-  const late = Object.values(S.todos).filter(x => !x.done && x.due && x.due < k), now = Object.values(S.todos).filter(x => !x.done && x.due === k);
-  const tdLines = [...late, ...now].map(x => `<div class="tdyr"><button class="ck" data-tdyck="${esc(x.id)}" aria-label="${esc(x.title)}を完了にする"><i></i></button><span>${esc(x.title)}${x.repeat ? ' ↻' : ''}${x.due < k ? ' <small class="late">期限切れ</small>' : ''}</span></div>`).join('');
+  const late = Object.values(S.todos).filter(x => !x.done && x.due && x.due < k), now = Object.values(S.todos).filter(x => !x.done && x.due === k).sort(tdCmp);
+  const tdLines = [...late, ...now].map(x => `<div class="tdyr"><button class="ck" data-tdyck="${esc(x.id)}" aria-label="${esc(x.title)}を完了にする"><i></i></button><span>${x.due === k ? ttm(x) : ''}${esc(x.title)}${x.repeat ? ' ↻' : ''}${x.due < k ? ' <small class="late">期限切れ</small>' : ''}</span></div>`).join('');
   let shopL = '';
   if (shopPref() !== 'off' && typeof shopDay === 'function'){ loadShop(); const bd = ymd(new Date(Date.now() - 5 * 3600000)), sd = shopDay(bd);
     if (sd) shopL = `<button class="tdyr" data-tview="shop"><span class="shm s-${sd.cls}">${sd.cls === 'off' || sd.cls === 'rin' ? esc(sd.text) : '営業'}</span><span>${sd.cls === 'off' || sd.cls === 'rin' ? '' : esc(sd.text)}${sd.note ? ' ・' + esc(sd.note) : ''}${sd.evs.map(e => ' ★' + esc(e)).join('')}</span></button>`; }
@@ -1472,7 +1481,7 @@ function findRun(){
   const ev = Object.values(S.events).filter(e => e.title.toLowerCase().includes(q)).map(e => ({ e, k:nextOcc(e) })).sort((a, b) => (a.k < today) - (b.k < today) || (a.k < today ? b.k.localeCompare(a.k) : a.k.localeCompare(b.k))).slice(0, 40);
   if (ev.length) out.push(`<h4>予定 <span class="num">${ev.length}</span></h4>` + ev.map(({ e, k }) => `<button class="fr" data-fgo="${k}"><span class="fd">${dlab(k)}</span><span><i class="dot" style="--c:${esc(e.color)}"></i>${hl(e.title, q)}${e.repeat ? ` <small>${esc(repText(e))}</small>` : ''}${e.time ? ` <small class="num">${esc(tstr(e))}</small>` : ''}</span></button>`).join(''));
   const td = Object.values(S.todos).filter(t => (t.title + ' ' + (t.items || []).map(i => i.t).join(' ')).toLowerCase().includes(q)).sort((a, b) => a.done - b.done || b.created - a.created).slice(0, 40);
-  if (td.length) out.push(`<h4>ToDo <span class="num">${td.length}</span></h4>` + td.map(t => `<button class="fr" data-fview="todo"><span class="fd">${t.done ? '✓ 完了' : t.due ? dlab(t.due) : '期限なし'}</span><span>${hl(t.title.toLowerCase().includes(q) ? t.title : (t.items || []).map(i => i.t).find(x => x.toLowerCase().includes(q)) || t.title, q)}</span></button>`).join(''));
+  if (td.length) out.push(`<h4>ToDo <span class="num">${td.length}</span></h4>` + td.map(t => `<button class="fr" data-fview="todo"><span class="fd">${t.done ? '✓ 完了' : t.due ? dlab(t.due) + (t.time ? ' ' + esc(t.time) : '') : '期限なし'}</span><span>${hl(t.title.toLowerCase().includes(q) ? t.title : (t.items || []).map(i => i.t).find(x => x.toLowerCase().includes(q)) || t.title, q)}</span></button>`).join(''));
   const nt = Object.values(S.notes || {}).filter(n => hasNote(n) && n.body.toLowerCase().includes(q)).sort((a, b) => b.updated - a.updated).slice(0, 40);
   if (nt.length) out.push(`<h4>メモ <span class="num">${nt.length}</span></h4>` + nt.map(n => `<button class="fr" data-fnote="${esc(n.id)}"><span class="fd">${esc(noteTitle(n))}</span><span>${hl(n.body.replace(/\n/g, ' '), q)}</span></button>`).join(''));
   const dm = Object.entries(S.memos).filter(([, v]) => v.toLowerCase().includes(q)).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 40);
@@ -1517,7 +1526,7 @@ function renderTodo(){
   const box = $('tdList');
   if (!tdFocus && box.contains(document.activeElement) && document.activeElement.matches('input')) return;
   const all = Object.values(S.todos), open = all.filter(t => !t.done), done = all.filter(t => t.done).sort((a, b) => b.doneAt - a.doneAt);
-  const byDue = (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || a.created - b.created;
+  const byDue = tdCmp;
   const groups = [
     ['late', '期限切れ', open.filter(t => t.due && t.due < today)],
     ['', '今日', open.filter(t => t.due === today)],
@@ -1525,10 +1534,10 @@ function renderTodo(){
     ['', 'いつでも', open.filter(t => !t.due)],
   ];
   const row = t => tdEdit === t.id
-    ? `<li class="td edit" data-td="${esc(t.id)}"><input type="text" class="te-t" value="${esc(t.title)}" maxlength="60" aria-label="やること"><div class="row"><label class="due">期限 <input type="date" class="te-d" value="${esc(t.due)}"></label><select class="te-r" aria-label="くり返し">${TREP.map(r => `<option value="${r[0]}"${(t.repeat || '') === r[0] ? ' selected' : ''}>${r[1]}</option>`).join('')}</select><button type="button" class="btn" data-tcl="${esc(t.id)}">☑ チェックリスト</button><span style="flex:1"></span><button type="button" class="btn warn" data-tdel="${esc(t.id)}">削除</button><button type="button" class="btn" data-tcancel>やめる</button><button type="button" class="btn solid" data-tsave="${esc(t.id)}">保存</button></div></li>`
+    ? `<li class="td edit" data-td="${esc(t.id)}"><input type="text" class="te-t" value="${esc(t.title)}" maxlength="60" aria-label="やること"><div class="row"><label class="due">期限 <input type="date" class="te-d" value="${esc(t.due)}"></label><label class="due">⏰ <input type="time" class="te-tm" value="${esc(t.time || '')}" aria-label="時刻"></label><select class="te-r" aria-label="くり返し">${TREP.map(r => `<option value="${r[0]}"${(t.repeat || '') === r[0] ? ' selected' : ''}>${r[1]}</option>`).join('')}</select><button type="button" class="btn" data-tcl="${esc(t.id)}">☑ チェックリスト</button><span style="flex:1"></span><button type="button" class="btn warn" data-tdel="${esc(t.id)}">削除</button><button type="button" class="btn" data-tcancel>やめる</button><button type="button" class="btn solid" data-tsave="${esc(t.id)}">保存</button></div></li>`
     : (() => { const it = t.items || [], nd = it.filter(i => i.d).length, op = tdOpen.has(t.id);
       const meta = (t.repeat ? `<span class="rpt">↻ ${trepText(t.repeat)}</span>` : '') + (it.length ? `<button data-tcl="${esc(t.id)}" aria-expanded="${op}">☑ ${nd}/${it.length} ${op ? '▴' : '▾'}</button>` : '');
-      return `<li class="td${t.done ? ' done' : ''}" data-td="${esc(t.id)}"><button class="ck" data-tck="${esc(t.id)}" aria-label="${esc(t.title)}を${t.done ? '未完了に戻す' : '完了にする'}"><i>${t.done ? '✓' : ''}</i></button><div class="tb"><button class="tt" data-ted="${esc(t.id)}">${esc(t.title)}</button>${meta ? `<div class="tm">${meta}</div>` : ''}</div>${t.due ? `<span class="dl${!t.done && t.due < today ? ' late' : ''}">${esc(dueText(t.due))}</span>` : '<span></span>'}${op ? `<ul class="cl">${it.map(i => `<li class="${i.d ? 'd' : ''}"><button class="cki" data-ci="${esc(t.id)}|${esc(i.id)}" aria-label="${esc(i.t)}"><i>${i.d ? '✓' : ''}</i></button><span>${esc(i.t)}</span><button class="cx" data-cx="${esc(t.id)}|${esc(i.id)}" aria-label="${esc(i.t)}を消す">×</button></li>`).join('')}<form data-cadd="${esc(t.id)}" autocomplete="off"><input type="text" placeholder="＋ 項目を追加" maxlength="40" enterkeyhint="done" aria-label="チェックリストに追加"></form></ul>` : ''}</li>`; })();
+      return `<li class="td${t.done ? ' done' : ''}" data-td="${esc(t.id)}"><button class="ck" data-tck="${esc(t.id)}" aria-label="${esc(t.title)}を${t.done ? '未完了に戻す' : '完了にする'}"><i>${t.done ? '✓' : ''}</i></button><div class="tb"><button class="tt" data-ted="${esc(t.id)}">${esc(t.title)}</button>${meta ? `<div class="tm">${meta}</div>` : ''}</div>${t.due ? `<span class="dl${tdLate(t) ? ' late' : ''}">${esc(dueText(t.due))}${t.time ? `<span class="tm">${esc(t.time)}</span>` : ''}</span>` : '<span></span>'}${op ? `<ul class="cl">${it.map(i => `<li class="${i.d ? 'd' : ''}"><button class="cki" data-ci="${esc(t.id)}|${esc(i.id)}" aria-label="${esc(i.t)}"><i>${i.d ? '✓' : ''}</i></button><span>${esc(i.t)}</span><button class="cx" data-cx="${esc(t.id)}|${esc(i.id)}" aria-label="${esc(i.t)}を消す">×</button></li>`).join('')}<form data-cadd="${esc(t.id)}" autocomplete="off"><input type="text" placeholder="＋ 項目を追加" maxlength="40" enterkeyhint="done" aria-label="チェックリストに追加"></form></ul>` : ''}</li>`; })();
   let html = groups.filter(g => g[2].length).map(([c, h, list]) => `<div class="tdg ${c}"><h4>${h}<span class="n">${list.length}</span></h4><ul class="tdl">${list.sort(byDue).map(row).join('')}</ul></div>`).join('');
   if (!open.length) html = `<p class="empty" style="margin:0">${all.length ? 'ぜんぶ終わりました 🎉' : 'まだありません。上の欄に書いて追加してください。'}</p>`;
   if (done.length) html += `<div class="tdg"><button class="tdmore" id="tdToggleDone">${showDone ? '▾' : '▸'} 完了したもの（${done.length}）</button>${showDone ? `<ul class="tdl">${done.map(row).join('')}</ul><button class="btn warn" id="tdClearDone" style="margin-top:6px">完了したものを消す</button>` : ''}</div>`;
@@ -1548,7 +1557,7 @@ function renderWeek(dir){
   for (let i = 0; i < 7; i++){
     const k = addDays(ws, i), d = parse(k), w = d.getDay(), h = holi(k), t = typeOf(S.shifts[k]), es = evsOn(k);
     const cls = ['wrow', w === 0 && 'su', w === 6 && 'sa', h && 'ho', k === today && 'today', k === sel && 'sel'].filter(Boolean).join(' ');
-    rows.push(`<div class="${cls}" data-k="${k}"><div class="wd"><span class="n">${d.getDate()}</span><span class="w">${WK[w]}</span>${h ? `<span class="h">${esc(h)}</span>` : ''}${t ? `<span class="badge${popKeys.has(k) ? ' pop' : ''}" style="--c:${esc(t.color)}" title="${esc(t.name)}">${esc(t.short)}</span>` : ''}${shopMark(k)}</div><div class="wb">${t && t.start ? `<div class="st2">${esc(t.name)} ${esc(t.start)}〜${esc(t.end)}</div>` : ''}${es.map(e => `<div class="wev"><i style="--c:${esc(e.color)}"></i>${e.time ? `<span class="num">${esc(tstr(e))}</span>` : ''}${esc(e.title)}${e.repeat ? '<span class="rp">↻</span>' : ''}${remText(e) ? '<span class="rp">🔔</span>' : ''}</div>`).join('')}${todosOn(k).map(t => `<div class="wtd${t.done ? ' done' : ''}"><button data-wck="${esc(t.id)}" aria-label="${esc(t.title)}を${t.done ? '未完了に戻す' : '完了にする'}"><i>${t.done ? '✓' : ''}</i></button>${esc(t.title)}</div>`).join('')}${S.memos[k] ? `<div class="wmemo">✎ ${esc(S.memos[k])}</div>` : ''}<input class="memo" data-wadd="${k}" placeholder="＋ 予定を書く" maxlength="60" enterkeyhint="done" aria-label="${d.getMonth() + 1}月${d.getDate()}日に予定を追加" autocomplete="off"></div></div>`);
+    rows.push(`<div class="${cls}" data-k="${k}"><div class="wd"><span class="n">${d.getDate()}</span><span class="w">${WK[w]}</span>${h ? `<span class="h">${esc(h)}</span>` : ''}${t ? `<span class="badge${popKeys.has(k) ? ' pop' : ''}" style="--c:${esc(t.color)}" title="${esc(t.name)}">${esc(t.short)}</span>` : ''}${shopMark(k)}</div><div class="wb">${t && t.start ? `<div class="st2">${esc(t.name)} ${esc(t.start)}〜${esc(t.end)}</div>` : ''}${es.map(e => `<div class="wev"><i style="--c:${esc(e.color)}"></i>${e.time ? `<span class="num">${esc(tstr(e))}</span>` : ''}${esc(e.title)}${e.repeat ? '<span class="rp">↻</span>' : ''}${remText(e) ? '<span class="rp">🔔</span>' : ''}</div>`).join('')}${todosOn(k).map(t => `<div class="wtd${t.done ? ' done' : ''}"><button data-wck="${esc(t.id)}" aria-label="${esc(t.title)}を${t.done ? '未完了に戻す' : '完了にする'}"><i>${t.done ? '✓' : ''}</i></button>${ttm(t)}${esc(t.title)}</div>`).join('')}${S.memos[k] ? `<div class="wmemo">✎ ${esc(S.memos[k])}</div>` : ''}<input class="memo" data-wadd="${k}" placeholder="＋ 予定を書く" maxlength="60" enterkeyhint="done" aria-label="${d.getMonth() + 1}月${d.getDate()}日に予定を追加" autocomplete="off"></div></div>`);
   }
   box.innerHTML = rows.join(''); popKeys = new Set();
   if (dir){ box.style.setProperty('--dx', dir > 0 ? '40px' : '-40px'); box.classList.remove('slide'); void box.offsetWidth; box.classList.add('slide'); }
@@ -1573,7 +1582,7 @@ function renderDock(){
     document.querySelectorAll('#sheet [data-sp]').forEach(x => { x.hidden = x.dataset.sp !== sTab; });
     const nTd = todosOn(sel).filter(t => !t.done).length;
     $('nEv').textContent = es.length || ''; $('nTd').textContent = nTd || ''; $('nMemo').textContent = S.memos[sel] ? '✎' : '';
-    $('dTodos').innerHTML = todosOn(sel).map(t => `<li class="td${t.done ? ' done' : ''}"><button class="ck" data-tck="${esc(t.id)}" aria-label="${esc(t.title)}を${t.done ? '未完了に戻す' : '完了にする'}"><i>${t.done ? '✓' : ''}</i></button><span class="tt">${esc(t.title)}${t.repeat ? ' ↻' : ''}</span><span></span></li>`).join('');
+    $('dTodos').innerHTML = todosOn(sel).map(t => `<li class="td${t.done ? ' done' : ''}"><button class="ck" data-tck="${esc(t.id)}" aria-label="${esc(t.title)}を${t.done ? '未完了に戻す' : '完了にする'}"><i>${t.done ? '✓' : ''}</i></button><span class="tt">${ttm(t)}${esc(t.title)}${t.repeat ? ' ↻' : ''}</span><span></span></li>`).join('');
     if (document.activeElement !== $('dMemo')) $('dMemo').value = S.memos[sel] || '';
     if (!$('f-colors').contains(document.activeElement)) $('f-colors').innerHTML = COLORS.map(c => `<label><input type="radio" name="fc" value="${c}" ${c === pickColor ? 'checked' : ''} aria-label="色"><span style="--c:${c}"></span></label>`).join('');
     $('f-submit').textContent = editing ? '保存' : '追加'; $('f-del').hidden = !editing; $('mvRow').hidden = !editing; if (editing && $('mvDate').dataset.for !== editing + sel){ $('mvDate').dataset.for = editing + sel; $('mvDate').value = addDays(sel, 1); }
@@ -1834,6 +1843,13 @@ function tick(){
     const key = e.id + '@' + k;
     if (f.getTime() <= now && now - f.getTime() < 10 * 60000 && !fired[key]){ fired[key] = now; alarmQ.push({ e, k }); notify(e, k); }
   }
+  for (const t of Object.values(S.todos)){
+    if (t.done || !t.due || !t.time) continue;
+    const [h, m] = t.time.split(':').map(Number), f = parse(t.due); f.setHours(h, m, 0, 0);
+    const key = 'td:' + t.id + '@' + t.due, e = { id:'td:' + t.id, title:'☐ ' + t.title, time:t.time, end:'' };
+    if (f.getTime() <= now && now - f.getTime() < 10 * 60000 && !fired[key]){ fired[key] = now; alarmQ.push({ e, k:t.due, td:t.id }); notify(e, t.due); }
+  }
+  const lk = Object.values(S.todos).filter(tdLate).length; if (lk !== tick.lk){ const was = tick.lk; tick.lk = lk; if (was !== undefined && view === 'todo' && !tdEdit) renderTodo(); }
   for (const key of Object.keys(fired)) if (now - fired[key] > 3 * 864e5) delete fired[key];
   try { localStorage.setItem('schedule.fired', JSON.stringify(fired)); } catch {}
   showAlarm();
@@ -1915,8 +1931,8 @@ $('tdDueS').onchange = () => { tdDueSel = $('tdDueS').value; if (tdDueSel === 'p
 $('tdForm').onsubmit = e => {
   e.preventDefault();
   const due = tdDueSel === 'pick' ? $('tdDue').value : tdDueSel === '' ? '' : addDays(today, Number(tdDueSel));
-  if (!addTodo($('tdTitle').value, due, $('tdRepS').value)){ $('tdTitle').focus(); return; }
-  $('tdRepS').value = '';
+  if (!addTodo($('tdTitle').value, due, $('tdRepS').value, $('tdTime').value)){ $('tdTitle').focus(); return; }
+  $('tdRepS').value = ''; $('tdTime').value = '';
   $('tdTitle').value = ''; render(); $('tdTitle').focus();
 };
 $('tdList').onclick = e => {
@@ -1924,7 +1940,7 @@ $('tdList').onclick = e => {
   if (ck){ toggleTodo(ck.dataset.tck); render(); }
   else if (ed){ tdEdit = ed.dataset.ted; renderTodo(); const i = $('tdList').querySelector('.te-t'); i && i.focus(); }
   else if (del){ const t = S.todos[del.dataset.tdel]; snapshot(); dropTodo(t.id); tdEdit = null; toast(`「${t.title}」を削除しました`); render(); }
-  else if (sv){ const li = sv.closest('[data-td]'), t = S.todos[sv.dataset.tsave], title = li.querySelector('.te-t').value.trim(); if (title){ snapshot(); const rp = li.querySelector('.te-r').value; putTodo({ ...t, title, due:li.querySelector('.te-d').value || (rp ? today : ''), repeat:rp }); } tdEdit = null; document.activeElement.blur(); render(); }
+  else if (sv){ const li = sv.closest('[data-td]'), t = S.todos[sv.dataset.tsave], title = li.querySelector('.te-t').value.trim(); if (title){ snapshot(); const rp = li.querySelector('.te-r').value; const tm = li.querySelector('.te-tm').value || ''; putTodo({ ...t, title, due:li.querySelector('.te-d').value || (rp || tm ? today : ''), repeat:rp, time:tm }); } tdEdit = null; document.activeElement.blur(); render(); }
   else if (e.target.closest('[data-tcancel]')){ tdEdit = null; document.activeElement.blur(); renderTodo(); }
   else if (e.target.closest('[data-tcl]')){ const id = e.target.closest('[data-tcl]').dataset.tcl; tdEdit = null; if (tdOpen.has(id) && (S.todos[id].items || []).length) tdOpen.delete(id); else { tdOpen.add(id); tdFocus = id; } renderTodo(); }
   else if (e.target.closest('[data-ci]')){ const [id, iid] = e.target.closest('[data-ci]').dataset.ci.split('|'); setItems(id, a => a.map(i => i.id === iid ? { ...i, d:!i.d } : i)); renderTodo(); }
