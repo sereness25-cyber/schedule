@@ -287,7 +287,7 @@ form.add #f-title{flex:1 1 100%}
 .cols span{display:block;width:30px;height:30px;border-radius:50%;background:var(--c);border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--line)}
 .cols input:checked+span{box-shadow:0 0 0 2.5px var(--ink)}
 .cols input:focus-visible+span{outline:2px solid var(--sat);outline-offset:2px}
-.toast{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--dock) + 12px);z-index:11;background:var(--fill);color:var(--onfill);border-radius:999px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;font-size:14px;max-width:calc(100% - 24px);overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.toast{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--dock) + 12px);z-index:13;background:var(--fill);color:var(--onfill);border-radius:999px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;font-size:14px;max-width:calc(100% - 24px);overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 .toast button{border:0;border-radius:999px;background:var(--onfill);color:var(--fill);font-weight:900;padding:6px 12px;white-space:nowrap}
 /* ---- アプリ画面：画面いっぱいに使う ---- */
 html,body{height:100%}
@@ -308,7 +308,7 @@ body{padding-bottom:0;overflow:hidden;overscroll-behavior:none}
   .rings{display:none}
   .viewseg{order:9;margin:6px -6px 0;border-radius:0;background:var(--sheetc);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));gap:0}
   .viewseg button{display:grid;justify-items:center;align-content:center;gap:2px;font-size:11px;min-height:52px;padding:2px 0;background:none!important;box-shadow:none!important;color:var(--sub)}
-  .viewseg .ic{display:grid;place-items:center;width:56px;height:30px;border-radius:15px;transition:background .2s}
+  .viewseg .ic{display:grid;place-items:center;width:min(56px,90%);height:30px;border-radius:15px;transition:background .2s}
   .viewseg svg{width:23px;height:23px}
   .viewseg button[aria-selected=true]{color:var(--ink)}
   .viewseg button[aria-selected=true] .ic{background:var(--sel);box-shadow:inset 0 0 0 1px var(--line)}
@@ -342,6 +342,29 @@ html,body{overflow-x:hidden}
 .yd.ev::after{content:"";position:absolute;bottom:1px;left:50%;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:var(--ink)}
 .yd.today{box-shadow:inset 0 0 0 1.5px var(--shu);font-weight:800}
 .book>.yearv{flex:1;min-height:0}
+/* ---- メモ帳 ---- */
+.notev{border-top:1.5px solid var(--ink);display:flex;flex-direction:column;min-height:0;padding-top:10px}
+.book>.notev{flex:1}
+.nlist{display:flex;flex-direction:column;min-height:0;flex:1;gap:10px}
+.nlist>#nItems{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
+.nbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nbar input{flex:1 1 160px;min-width:0;border:1px solid var(--line);background:var(--sheetc);border-radius:12px;padding:8px 12px;min-height:44px;color:var(--ink)}
+.nbar .btn{min-height:44px}
+.nbar #nWhen{font-size:12px;color:var(--sub)}
+#nPin[aria-pressed=true]{background:var(--sel);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.nl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+@media(min-width:700px){.nl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nl button{width:100%;text-align:left;border:1px solid var(--line);background:color-mix(in srgb,var(--nc) 70%,var(--sheetc));border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;color:var(--ink)}
+.nl b{font-family:var(--hand);font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nl .np{grid-column:1;font-size:13px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.nl .np i{font-style:normal;opacity:.7}
+.nl .nw{grid-column:2;grid-row:1;font:600 12px Outfit,sans-serif;color:var(--sub);align-self:center}
+.nempty{text-align:center;color:var(--sub);font-size:14px;line-height:1.8;margin:30px 0}
+.ned{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+.ned textarea{flex:1;min-height:240px;resize:none;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-family:var(--hand);font-weight:600;font-size:17px;line-height:1.9;color:var(--ink);background:color-mix(in srgb,var(--nc) 70%,var(--sheetc));background-image:repeating-linear-gradient(to bottom,transparent 0 calc(1.9em - 1px),var(--rule) calc(1.9em - 1px) 1.9em);background-attachment:local;background-position:0 12px}
+.ncols{display:flex;gap:8px;flex-wrap:wrap}
+.ncols button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--c)}
+.ncols button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
 /* ---- お店の営業 ---- */
 .shopv{border-top:1.5px solid var(--ink);overflow-y:auto;overscroll-behavior:contain;padding:10px 2px 12px;display:grid;gap:10px;align-content:start}
 .book>.shopv{flex:1;min-height:0}
@@ -450,6 +473,7 @@ body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);
     <button role="tab" data-view="year"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M9.2 9v11M14.8 9v11M3.5 14.5h17"/></svg></span><span>年間</span></button>
     <button role="tab" data-view="shop"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6c0 1.5-1.3 2.5-2.7 2.5S16 11.5 16 10c0 1.5-1.3 2.5-2.7 2.5h-2.6C9.3 12.5 8 11.5 8 10c0 1.5-1.3 2.5-2.7 2.5S3 11.5 3 10z"/><path d="M10 20v-4.5h4V20"/></svg></span><span>お店</span></button>
     <button role="tab" data-view="todo"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg></span><span>ToDo</span></button>
+    <button role="tab" data-view="note"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l4 4V20a.5.5 0 0 1-.5.5h-12.5A.5.5 0 0 1 5.5 20V4a.5.5 0 0 1 .5-.5z"/><path d="M15 3.5V8h4M8.5 12h7M8.5 15.5h7M8.5 9h3"/></svg></span><span>メモ</span></button>
   </div>
   <p class="coach" id="coach" hidden><span id="coachTx"></span></p>
   <div class="cal" id="cal">
@@ -459,6 +483,17 @@ body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);
   <div class="weekv" id="weekv" hidden></div>
   <div class="yearv" id="yearv" hidden></div>
   <div class="shopv" id="shopv" hidden></div>
+  <div class="notev" id="notev" hidden>
+    <div class="nlist" id="nList">
+      <div class="nbar"><input type="search" id="nSearch" placeholder="🔍 メモをさがす" aria-label="メモをさがす" autocomplete="off"><button type="button" class="btn pri" id="nNew">＋ 新しいメモ</button></div>
+      <div id="nItems"></div>
+    </div>
+    <div class="ned" id="nEd" hidden>
+      <div class="nbar"><button type="button" class="btn" id="nBack">‹ 一覧</button><span id="nWhen"></span><span style="flex:1"></span><button type="button" class="btn" id="nPin" aria-pressed="false">📌</button><button type="button" class="btn" id="nCol" aria-label="色">🎨</button><button type="button" class="btn" id="nDel" aria-label="このメモを消す">🗑</button></div>
+      <div class="ncols" id="nCols" hidden></div>
+      <textarea id="nBody" placeholder="ここにメモを書く&#10;（1行目がタイトルになります）" aria-label="メモ"></textarea>
+    </div>
+  </div>
   <div class="todov" id="todov" hidden>
     <form class="tdadd" id="tdForm" autocomplete="off">
       <input type="text" id="tdTitle" placeholder="やることを書く" maxlength="60" enterkeyhint="done">
@@ -688,13 +723,13 @@ function holidays(y){
 const holi = k => holidays(+k.slice(0, 4))[k];
 
 /* ---------- 状態 ---------- */
-const S = { events:{}, shifts:{}, memos:{}, todos:{}, types:DEFAULT_TYPES.map(t => ({...t})), prefs:{ weekStart:0 } };
+const S = { events:{}, shifts:{}, memos:{}, todos:{}, notes:{}, types:DEFAULT_TYPES.map(t => ({...t})), prefs:{ weekStart:0 } };
 const today = ymd(new Date());
 let cur = new Date(); cur = new Date(cur.getFullYear(), cur.getMonth(), 1);
 let sel = null;          // 日付パネルで開いている日
 let brush = null;        // なぞって入力で選んでいる勤務（'erase' は消しゴム）
 let formOpen = false, editing = null, pickColor = COLORS[5], popKeys = new Set();
-let view = 'month'; try { const v = localStorage.getItem('schedule.view'); if (['week', 'todo', 'year', 'shop'].includes(v)) view = v; } catch {}
+let view = 'month'; try { const v = localStorage.getItem('schedule.view'); if (['week', 'todo', 'year', 'shop', 'note'].includes(v)) view = v; } catch {}
 const tdOpen = new Set(); let tdFocus = null; let tdEdit = null, tdDueSel = '', showDone = false, paint = false, sTab = 'ev';
 let anchor = today;   // 週間ページで見ている週の1日
 const weekStartOf = k => { const d = parse(k); return addDays(k, -((d.getDay() - S.prefs.weekStart + 7) % 7)); };
@@ -732,7 +767,7 @@ const dirty = new Set(); let flushT = null;
 const LKEY = 'schedule.v1';
 const setSave = t => { $('save').textContent = t; };
 function saveLocal(){ try { localStorage.setItem(LKEY, JSON.stringify(S)); } catch {} }
-function loadLocal(){ try { const j = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (j) Object.assign(S, j); } catch {} S.memos = S.memos || {}; S.todos = S.todos || {}; }
+function loadLocal(){ try { const j = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (j) Object.assign(S, j); } catch {} S.memos = S.memos || {}; S.todos = S.todos || {}; S.notes = S.notes || {}; }
 function write(path, data){
   if (mode !== 'db'){ saveLocal(); return; }
   setSave('保存中…');
@@ -759,17 +794,19 @@ async function connect(){
     coll.onSnapshot(snap => {
       clearTimeout(timer);
       const wasLocal = mode !== 'db'; mode = 'db';
-      if (snap.empty && wasLocal && (Object.keys(S.events).length || Object.keys(S.todos).length || Object.keys(S.shifts).length || Object.keys(S.memos).length)){ migrate(); return; }
-      const ev = {}, sh = {}, mm = {}, td = {}; let types = null, prefs = null;
+      if (snap.empty && wasLocal && (Object.keys(S.events).length || Object.keys(S.todos).length || Object.keys(S.notes || {}).length || Object.keys(S.shifts).length || Object.keys(S.memos).length)){ migrate(); return; }
+      const ev = {}, sh = {}, mm = {}, td = {}, nt = {}; let types = null, prefs = null;
       for (const d of snap.docs){ const x = d.data() || {};
         if (x.kind === 'event') ev[d.id] = { id:d.id, date:String(x.date), time:String(x.time || ''), end:String(x.end || ''), remind:x.remind === undefined || x.remind === null ? '' : String(x.remind), repeat:String(x.repeat || ''), until:String(x.until || ''), skip:Array.isArray(x.skip) ? x.skip.map(String) : [], title:String(x.title || ''), color:String(x.color || COLORS[5]) };
         else if (x.kind === 'shifts' && !dirty.has(x.month)){ for (const [dd, v] of Object.entries(x.days || {})) sh[`${x.month}-${dd}`] = String(v); for (const [dd, v] of Object.entries(x.memos || {})) mm[`${x.month}-${dd}`] = String(v); }
         else if (x.kind === 'todo') td[d.id] = { spawned:!!x.spawned, id:d.id, title:String(x.title || ''), done:!!x.done, due:String(x.due || ''), created:Number(x.created) || 0, doneAt:Number(x.doneAt) || 0, repeat:String(x.repeat || ''), items:Array.isArray(x.items) ? x.items.map(i => ({ id:String(i.id), t:String(i.t || ''), d:!!i.d })) : [] };
+        else if (x.kind === 'note') nt[d.id] = { id:d.id, body:String(x.body || ''), pin:!!x.pin, color:String(x.color || ''), created:Number(x.created) || 0, updated:Number(x.updated) || 0 };
         else if (x.kind === 'types' && Array.isArray(x.list)) types = x.list;
         else if (x.kind === 'prefs') prefs = x; }
       for (const m of dirty){ for (const [k, v] of Object.entries(S.shifts)) if (k.startsWith(m)) sh[k] = v; for (const [k, v] of Object.entries(S.memos)) if (k.startsWith(m)) mm[k] = v; }
       if (wasLocal && !snap.empty){ try { const j = localStorage.getItem(LKEY); if (j) localStorage.setItem('schedule.v1.beforeLogin', j); } catch {} }
       S.events = ev; S.shifts = sh; S.memos = mm; S.todos = td;
+      if (noteEdit && S.notes[noteEdit]) nt[noteEdit] = S.notes[noteEdit]; S.notes = nt;
       if (types && !dirty.has('types')) S.types = types.map(t => ({ id:String(t.id), name:String(t.name), short:String(t.short), color:String(t.color), start:String(t.start || ''), end:String(t.end || '') }));
       if (prefs && !dirty.has('prefs')){ S.prefs.weekStart = prefs.weekStart === 1 ? 1 : 0; if (typeof prefs.morning === 'string') S.prefs.morning = prefs.morning; if (prefs.look && typeof prefs.look === 'object') S.prefs.look = prefs.look; }
       if (!snap.metadata.hasPendingWrites) setSave('アカウントに保存しています。ほかの端末でも同じ内容が見られます');
@@ -780,13 +817,14 @@ async function connect(){
 function migrate(){
   for (const e of Object.values(S.events)) write(e.id, { kind:'event', ...e });
   for (const t of Object.values(S.todos)) write(t.id, { kind:'todo', ...t });
+  for (const n of Object.values(S.notes || {})) write(n.id, { kind:'note', ...n });
   for (const k of [...Object.keys(S.shifts), ...Object.keys(S.memos)]) dirty.add(k.slice(0, 7));
   dirty.add('types'); dirty.add('prefs'); flush();
 }
 
 /* ---------- 元に戻す ---------- */
 const hist = []; let toastT = null;
-function snapshot(){ hist.push(JSON.stringify({ shifts:S.shifts, events:S.events, todos:S.todos })); if (hist.length > 30) hist.shift(); }
+function snapshot(){ hist.push(JSON.stringify({ shifts:S.shifts, events:S.events, todos:S.todos, notes:S.notes })); if (hist.length > 30) hist.shift(); }
 function toast(msg){ $('toastMsg').textContent = msg; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, 5000); }
 $('undo').onclick = () => {
   const prev = hist.pop(); if (!prev) return; const p = JSON.parse(prev);
@@ -799,6 +837,11 @@ $('undo').onclick = () => {
     const a = S.todos[id], b = (p.todos || {})[id];
     if (JSON.stringify(a) !== JSON.stringify(b)) write(id, b ? { kind:'todo', ...b } : null);
   }
+  if (p.notes) for (const id of new Set([...Object.keys(S.notes), ...Object.keys(p.notes)])){
+    const a = S.notes[id], b = p.notes[id];
+    if (JSON.stringify(a) !== JSON.stringify(b)) write(id, b ? { kind:'note', ...b } : null);
+  }
+  if (p.notes) S.notes = p.notes;
   S.shifts = p.shifts; S.events = p.events; S.todos = p.todos || {}; months.forEach(queue); if (mode !== 'db') saveLocal();
   $('toast').hidden = true; render();
 };
@@ -835,7 +878,7 @@ function goMonth(n){ cur = new Date(cur.getFullYear(), cur.getMonth() + n, 1); r
 function goWeek(n){ anchor = addDays(weekStartOf(anchor), n * 7); const d = parse(anchor); cur = new Date(d.getFullYear(), d.getMonth(), 1); render(n); }
 const go = n => view === 'week' ? goWeek(n) : goMonth(view === 'year' ? n * 12 : n);
 function setMemo(k, v){ v = v.trim(); if (v) S.memos[k] = v; else delete S.memos[k]; queue(k.slice(0, 7)); }
-function setView(v){ view = v; brush = null; paint = false; if (v === 'todo') sel = null; anchor = sel || (ymOf(parse(anchor)) === ymOf(cur) ? anchor : (ymOf(cur) === today.slice(0, 7) ? today : ymd(cur))); try { localStorage.setItem('schedule.view', v); } catch {} render(); }
+function setView(v){ if (view === 'note' && v !== 'note') closeNote(); view = v; brush = null; paint = false; if (v === 'todo') sel = null; anchor = sel || (ymOf(parse(anchor)) === ymOf(cur) ? anchor : (ymOf(cur) === today.slice(0, 7) ? today : ymd(cur))); try { localStorage.setItem('schedule.view', v); } catch {} render(); }
 function openDay(k){
   sel = k; anchor = k; if (!paint) brush = null; editing = null; formOpen = false; $('evForm').reset(); syncAllday();
   const d = parse(k); if (ymOf(d) !== ymOf(cur)){ cur = new Date(d.getFullYear(), d.getMonth(), 1); }
@@ -845,13 +888,13 @@ function openDay(k){
 
 /* ---------- 描画 ---------- */
 function render(dir){ queueMicrotask(renderRem);
-  $('cal').hidden = view !== 'month'; $('weekv').hidden = view !== 'week'; $('todov').hidden = view !== 'todo'; $('yearv').hidden = view !== 'year'; $('shopv').hidden = view !== 'shop';
-  for (const id of ['prev', 'next', 'today']) $(id).hidden = view === 'todo';
+  $('cal').hidden = view !== 'month'; $('weekv').hidden = view !== 'week'; $('todov').hidden = view !== 'todo'; $('yearv').hidden = view !== 'year'; $('shopv').hidden = view !== 'shop'; $('notev').hidden = view !== 'note';
+  for (const id of ['prev', 'next', 'today']) $(id).hidden = view === 'todo' || view === 'note';
   $('paintBtn').hidden = view !== 'month'; document.body.dataset.view = view;
   $('paintBtn').setAttribute('aria-pressed', String(paint));
   document.querySelectorAll('.tabs [data-view]').forEach(b => b.setAttribute('aria-selected', b.dataset.view === view));
   $('prev').setAttribute('aria-label', view === 'week' ? '前の週' : view === 'year' ? '前の年' : '前の月'); $('next').setAttribute('aria-label', view === 'week' ? '次の週' : view === 'year' ? '次の年' : '次の月');
-  if (view === 'week') renderWeek(dir); else if (view === 'todo') renderTodo(); else if (view === 'year') renderYear(dir); else if (view === 'shop') renderShop(dir); else renderGrid(dir);
+  if (view === 'week') renderWeek(dir); else if (view === 'todo') renderTodo(); else if (view === 'year') renderYear(dir); else if (view === 'shop') renderShop(dir); else if (view === 'note') renderNotes(); else renderGrid(dir);
   renderDock(); renderAgenda(); renderSum(); renderTypes(); $('weekStart').value = String(S.prefs.weekStart); applyLook(); }
 // ---- きせかえ（背景の写真・紙の色・文字の色・書き込みの文字・明るさ） ----
 const INKS = [['ai', '藍', '#1d2b5c'], ['sumi', '墨', '#2b2b2b'], ['cha', '茶', '#5c3d24'], ['midori', '深緑', '#24544a'], ['wine', 'ワイン', '#7a2444'], ['murasaki', '紫', '#4a3a8c'], ['momo', '桃', '#a8395f']];
@@ -970,6 +1013,54 @@ function renderShop(dir){
     <p class="ft">Café &amp; Bar Sereness の営業カレンダーより${shop ? `（${new Date(shop.at).getHours()}:${pad(new Date(shop.at).getMinutes())} 更新）` : ''}　<button class="lk" id="shopReload">↻ 更新</button>　<a href="${SHOP_SITE}" target="_blank" rel="noopener">サイトで見る</a></p>`;
   if (dir){ const g = box.querySelector('.sg'); g.style.setProperty('--dx', dir > 0 ? '40px' : '-40px'); g.classList.add('slide'); }
 }
+// ---- メモ帳（1行目がタイトル。書いたそばから自動で保存） ----
+const NCOL = [['', '白'], ['#f7d9d9', '桃'], ['#fbe6c4', '橙'], ['#f8f0b8', '黄'], ['#d6ecd2', '緑'], ['#d4e6f6', '青'], ['#e3dcf2', '紫']];
+let noteEdit = null, noteT = null, noteQ = '';
+const noteTitle = n => (n.body.split('\n').find(l => l.trim()) || '新しいメモ').trim();
+const noteWhen = t => { if (!t) return ''; const d = new Date(t), k = ymd(d); return k === today ? `${d.getHours()}:${pad(d.getMinutes())}` : k.slice(0, 4) === today.slice(0, 4) ? `${d.getMonth() + 1}/${d.getDate()}` : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
+function putNote(n){ S.notes[n.id] = n; write(n.id, { kind:'note', ...n }); }
+function flushNote(){ if (!noteT) return; clearTimeout(noteT); noteT = null; const n = S.notes[noteEdit]; if (n) putNote(n); }
+function openNote(id){ noteEdit = id; renderNotes(); const t = $('nBody'); t.focus(); if (!S.notes[id].body) return; t.setSelectionRange(t.value.length, t.value.length); t.scrollTop = t.scrollHeight; }
+function closeNote(){
+  if (!noteEdit) return; flushNote(); const n = S.notes[noteEdit]; noteEdit = null; $('nCols').hidden = true;
+  if (n && !n.body.trim()){ delete S.notes[n.id]; write(n.id, null); }
+}
+function renderNotes(){
+  $('year').textContent = 'メモ帳'; $('month').textContent = 'メモ';
+  setCoach();
+  const n = noteEdit && S.notes[noteEdit];
+  if (noteEdit && !n) noteEdit = null;
+  $('nList').hidden = !!n; $('nEd').hidden = !n;
+  if (n){
+    if (document.activeElement !== $('nBody') || $('nBody').value === '') $('nBody').value = n.body;
+    $('nWhen').textContent = n.updated ? noteWhen(n.updated) + ' 更新' : '';
+    $('nPin').setAttribute('aria-pressed', String(n.pin)); $('nPin').title = n.pin ? 'ピンを外す' : '上に固定';
+    $('nEd').style.setProperty('--nc', n.color || 'var(--sheetc)');
+    $('nCols').innerHTML = NCOL.map(([c, t]) => `<button type="button" data-nc="${c}" aria-label="${t}" aria-pressed="${(n.color || '') === c}" style="--c:${c || 'var(--sheetc)'}"></button>`).join('');
+    return;
+  }
+  const q = noteQ.trim().toLowerCase();
+  const list = Object.values(S.notes).filter(x => x.body.trim() && (!q || x.body.toLowerCase().includes(q))).sort((a, b) => b.pin - a.pin || b.updated - a.updated);
+  $('nItems').innerHTML = list.length ? `<ul class="nl">${list.map(x => { const lines = x.body.split('\n').filter(l => l.trim()), t = noteTitle(x), rest = lines.slice(1).join(' ').trim();
+    return `<li><button data-nid="${esc(x.id)}" style="--nc:${esc(x.color || 'var(--sheetc)')}"><b>${x.pin ? '📌 ' : ''}${esc(t)}</b><span class="np">${esc(rest.slice(0, 80)) || '<i>本文なし</i>'}</span><span class="nw">${noteWhen(x.updated)}</span></button></li>`; }).join('')}</ul>`
+    : `<p class="nempty">${q ? 'みつかりませんでした' : 'まだメモがありません。<br>「＋ 新しいメモ」から書けます'}</p>`;
+}
+$('nNew').onclick = () => { const id = rid('nt_'), now = Date.now(); S.notes[id] = { id, body:'', pin:false, color:'', created:now, updated:now }; openNote(id); };
+$('nItems').onclick = e => { const b = e.target.closest('[data-nid]'); if (b) openNote(b.dataset.nid); };
+$('nSearch').oninput = e => { noteQ = e.target.value; renderNotes(); };
+$('nBack').onclick = () => { closeNote(); renderNotes(); };
+$('nBody').oninput = e => {
+  const n = S.notes[noteEdit]; if (!n) return; n.body = e.target.value; n.updated = Date.now();
+  $('nWhen').textContent = '保存中…'; clearTimeout(noteT);
+  noteT = setTimeout(() => { noteT = null; if (S.notes[n.id] && n.body.trim()) putNote(n); $('nWhen').textContent = noteWhen(n.updated) + ' 保存済み'; }, 600);
+};
+$('nBody').onblur = flushNote;
+$('nPin').onclick = () => { const n = S.notes[noteEdit]; if (!n) return; flushNote(); snapshot(); putNote({ ...n, pin:!n.pin }); toast(n.pin ? 'ピンを外しました' : '一覧のいちばん上に固定しました'); renderNotes(); };
+$('nCol').onclick = () => { $('nCols').hidden = !$('nCols').hidden; };
+$('nCols').onclick = e => { const b = e.target.closest('[data-nc]'), n = S.notes[noteEdit]; if (!b || !n) return; flushNote(); snapshot(); putNote({ ...n, color:b.dataset.nc }); $('nCols').hidden = true; renderNotes(); };
+$('nDel').onclick = () => { const n = S.notes[noteEdit]; if (!n) return; clearTimeout(noteT); noteT = null; noteEdit = null; if (n.body.trim()){ snapshot(); delete S.notes[n.id]; write(n.id, null); toast(`「${noteTitle(n)}」を消しました`); } else delete S.notes[n.id]; renderNotes(); };
+window.addEventListener('pagehide', flushNote);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushNote(); });
 function renderGrid(dir){
   const y = cur.getFullYear(), m = cur.getMonth(), ws = S.prefs.weekStart;
   $('year').textContent = y + '年'; $('month').textContent = (m + 1) + '月';
@@ -1449,7 +1540,7 @@ connect();
 // ---- バックアップ（1タップで保存・戻す） ----
 const BKEY = 'schedule.lastBackup', SKEY = 'schedule.bakSnooze', NKEY = 'schedule.restoreHint';
 const ls = { get:k => { try { return localStorage.getItem(k); } catch { return null; } }, set:(k, v) => { try { localStorage.setItem(k, v); } catch {} } };
-const hasData = () => [S.events, S.shifts, S.memos, S.todos].some(o => o && Object.keys(o).length);
+const hasData = () => [S.events, S.shifts, S.memos, S.todos, S.notes].some(o => o && Object.keys(o).length);
 let bakT = 0;
 function bakBar(text, label, fn, onX){
   $('bakTx').textContent = text; $('bakGo').hidden = !label; $('bakGo').textContent = label || ''; $('bakBar').hidden = false; clearTimeout(bakT);
@@ -1470,10 +1561,10 @@ $('bakIn').onchange = async e => {
     const j = JSON.parse(await f.text()), d = j && j.app === 'schedule-book' ? j.data : null;
     if (!d || typeof d.events !== 'object' || typeof d.shifts !== 'object') throw 0;
     if (hasData() && !confirm('今のデータを、このバックアップの内容に入れ替えます。よろしいですか？')) return;
-    const old = { ev:Object.keys(S.events), td:Object.keys(S.todos), mo:new Set([...Object.keys(S.shifts), ...Object.keys(S.memos)].map(k => k.slice(0, 7))) };
-    S.events = d.events || {}; S.shifts = d.shifts || {}; S.memos = d.memos || {}; S.todos = d.todos || {};
+    const old = { ev:Object.keys(S.events), td:Object.keys(S.todos), nt:Object.keys(S.notes || {}), mo:new Set([...Object.keys(S.shifts), ...Object.keys(S.memos)].map(k => k.slice(0, 7))) };
+    S.events = d.events || {}; S.shifts = d.shifts || {}; S.memos = d.memos || {}; S.todos = d.todos || {}; S.notes = d.notes || {};
     if (Array.isArray(d.types) && d.types.length) S.types = d.types; if (d.prefs) S.prefs = Object.assign(S.prefs || {}, d.prefs);
-    if (mode === 'db'){ old.ev.filter(id => !S.events[id]).forEach(id => write(id, null)); old.td.filter(id => !S.todos[id]).forEach(id => write(id, null)); old.mo.forEach(m => dirty.add(m)); migrate(); }
+    if (mode === 'db'){ old.ev.filter(id => !S.events[id]).forEach(id => write(id, null)); old.td.filter(id => !S.todos[id]).forEach(id => write(id, null)); old.nt.filter(id => !S.notes[id]).forEach(id => write(id, null)); old.mo.forEach(m => dirty.add(m)); migrate(); }
     saveLocal(); render(); ls.set(NKEY, '1');
     bakBar('バックアップから戻しました' + (j.savedAt ? `（${new Date(j.savedAt).toLocaleDateString('ja-JP')} の内容）` : ''));
   } catch { bakBar('このファイルは使えません。「schedule-backup.json」を選んでください'); }
