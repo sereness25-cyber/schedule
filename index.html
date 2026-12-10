@@ -595,8 +595,8 @@ function occurs(e, k){
 }
 const evsOn = k => Object.values(S.events).filter(e => occurs(e, k)).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
 const REP = k => { const d = parse(k); return [['', 'しない'], ['daily', '毎日'], ['weekdays', '平日（月〜金）'], ['weekly', `毎週 ${WK[d.getDay()]}曜`], ['biweekly', `隔週 ${WK[d.getDay()]}曜`], ['monthly', `毎月 ${d.getDate()}日`], ['yearly', `毎年 ${d.getMonth() + 1}/${d.getDate()}`]]; };
-const REM_T = [['', 'なし'], ['0', '時間ちょうど'], ['5', '5分前'], ['10', '10分前'], ['15', '15分前'], ['30', '30分前'], ['60', '1時間前'], ['120', '2時間前'], ['1440', '前日の同じ時間']];
-const REM_A = [['', 'なし'], ['-540', '当日の朝 9:00'], ['-420', '当日の朝 7:00'], ['240', '前日の夜 20:00']];
+const REM_T = [['', 'なし'], ['0', '時間ちょうど'], ['5', '5分前'], ['10', '10分前'], ['15', '15分前'], ['30', '30分前'], ['45', '45分前'], ['60', '1時間前'], ['90', '1時間半前'], ['120', '2時間前'], ['180', '3時間前'], ['360', '6時間前'], ['1440', '前日の同じ時間'], ['2880', '2日前の同じ時間']];
+const REM_A = [['', 'なし'], ['-360', '当日の朝 6:00'], ['-420', '当日の朝 7:00'], ['-480', '当日の朝 8:00'], ['-540', '当日の朝 9:00'], ['-600', '当日の 10:00'], ['-720', '当日の昼 12:00'], ['360', '前日の 18:00'], ['240', '前日の夜 20:00'], ['180', '前日の夜 21:00'], ['120', '前日の夜 22:00'], ['1080', '前日の朝 7:00'], ['2520', '2日前の夜 20:00']];
 const remText = e => { if (e.remind === '' || e.remind == null) return ''; const t = (e.time ? REM_T : REM_A).find(r => r[0] === String(e.remind)); return t ? t[1] : ''; };
 const startAt = (e, k) => { const d = parse(k); if (e.time){ const [h, m] = e.time.split(':').map(Number); d.setHours(h, m); } return d; };
 const fireAt = (e, k) => new Date(startAt(e, k).getTime() - Number(e.remind) * 60000);
