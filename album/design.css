@@ -199,3 +199,17 @@ dialog.maker label{margin:6px 0}
 .posRow .tabs button{padding:6px 12px;font-size:13px}
 .preview.backSide .coverArt{border-radius:14px 5px 5px 14px}
 .coverArt:has(.coverTitle.t-bottom) em{display:none}
+/* 表紙の文字をいくつも */
+.coverArt .coverTexts{position:absolute;left:5%;right:5%;z-index:3;display:flex;flex-direction:column;align-items:center;gap:.2em;pointer-events:none}
+.coverArt .coverTexts .coverTitle{position:static;left:auto;right:auto;transform:none;line-height:1.25}
+.coverArt .coverTexts.t-bottom{bottom:6%}
+.coverArt .coverTexts.t-top{top:6%}
+.coverArt .coverTexts.t-middle{top:50%;transform:translateY(-50%)}
+.coverArt:not(.personal) .coverTexts.t-bottom{bottom:15%}
+.coverArt:has(.coverTexts.t-bottom) em{display:none}
+.linesBox{margin:8px 0 4px}
+.lineRow{gap:6px;margin:6px 0}
+.lineRow input{flex:1;min-width:0;padding:9px 10px}
+.lineRow select{padding:8px 6px;font-size:13px}
+.lineRow .ghost{padding:6px 8px;color:#a0476a}
+.addLine{padding:6px 4px;font-size:14px}
