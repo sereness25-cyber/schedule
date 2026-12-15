@@ -41,14 +41,16 @@ function entryCard(p,e,label=''){
  let pic=e.pics[0]||e.stamps[0];if(pic){let im=el(b,'img','entryPic');im.src=images.get(pic).src;im.alt=''}
 }
 
+async function deleteDiary(e){if(!confirm(dateLabel(e.date)+'の日記を削除しますか？\n（元に戻せません）'))return;let prev=extra.diary;extra.diary=prev.filter(x=>x.id!==e.id);if(!await save()){extra.diary=prev;alert('削除できませんでした。');return}if(dlg.open)dlg.close();status('日記を削除しました');diaryHome(new Date(parseYmd(e.date).getFullYear(),parseYmd(e.date).getMonth(),1))}
 function diaryRead(e){
  leaveForDiary();let all=sortedDiary(),i=all.findIndex(x=>x.id===e.id)
- let top=row(app,'row bar');btn(top,'‹ 日記帳',()=>diaryHome(new Date(parseYmd(e.date).getFullYear(),parseYmd(e.date).getMonth(),1)));let g=row(top,'buttons');btn(g,'編集',()=>diaryEdit(e),'primary');btn(g,'⋯',()=>{menu('この日記');btn(dlg,'アルバムのページにする',()=>diaryToAlbum(e),'wide primary');btn(dlg,'画像にして送る（LINE・AirDropなど）',()=>prepare(()=>diaryImages(e)),'wide');btn(dlg,'削除',async()=>{if(!confirm(dateLabel(e.date)+'の日記を削除しますか？'))return;let prev=extra.diary;extra.diary=prev.filter(x=>x.id!==e.id);if(!await save()){extra.diary=prev;alert('削除できませんでした。');return}dlg.close();diaryHome()},'wide danger')})
+ let top=row(app,'row bar');btn(top,'‹ 日記帳',()=>diaryHome(new Date(parseYmd(e.date).getFullYear(),parseYmd(e.date).getMonth(),1)));let g=row(top,'buttons');btn(g,'編集',()=>diaryEdit(e),'primary');btn(g,'⋯',()=>{menu('この日記');btn(dlg,'アルバムのページにする',()=>diaryToAlbum(e),'wide primary');btn(dlg,'画像にして送る（LINE・AirDropなど）',()=>prepare(()=>diaryImages(e)),'wide');btn(dlg,'🗑 この日記を削除',()=>deleteDiary(e),'wide danger')})
  let note=row(app,'note');let h=row(note,'noteHead');el(h,'span','noteDate',dateLabel(e.date));el(h,'span','noteIcons',(e.weather||'')+(e.mood||''))
  if(e.title)el(note,'h2','noteTitle',e.title)
  if(e.pics.length){let ps=row(note,'notePics n'+Math.min(e.pics.length,4));e.pics.forEach((k,j)=>{let im=el(ps,'img');im.src=images.get(k).src;im.alt='写真'+(j+1);im.style.setProperty('--r',((j%2?1:-1)*(1.5+j%3))+'deg')})}
  if(e.text)el(note,'p','noteText',e.text)
  e.stamps.forEach((k,j)=>{let im=el(note,'img','noteStamp s'+(j%4));im.src=images.get(k).src;im.alt=''})
+ let acts=row(app,'diaryActs');btn(acts,'✏️ 編集',()=>diaryEdit(e));btn(acts,'📚 アルバムのページにする',()=>diaryToAlbum(e));btn(acts,'🗑 削除',()=>deleteDiary(e),'danger')
  let nav=row(app,'row pager');btn(nav,'‹ 前の日記',()=>diaryRead(all[i-1])).disabled=i<=0;el(nav,'small','',(i+1)+' / '+all.length);btn(nav,'次の日記 ›',()=>diaryRead(all[i+1])).disabled=i>=all.length-1
 }
 
@@ -82,6 +84,7 @@ function diaryEdit(e,date){
   if(ps.length){el(dlg,'p','tip','アルバムの写真から');let g=row(dlg,'gallery pickGrid');for(let p of ps){let b=btn(g,'',()=>{dlg.close();if(d.pics.length<6)d.pics.push(p.key);paintAttach()});let im=el(b,'img');im.src=images.get(p.key).src;im.alt=p.name||''}}}
  function addStamp(){sync();menu('シールを貼る');stickerSection(dlg,k=>{dlg.close();if(d.stamps.length<6)d.stamps.push(k);paintAttach()},addStamp)}
  paintAttach()
+ if(e)btn(app,'🗑 この日記を削除',()=>deleteDiary(e),'wide danger diaryDel')
  if(!e)setTimeout(()=>ta.focus({preventScroll:true}),50)
 }
 
