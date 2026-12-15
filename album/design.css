@@ -228,25 +228,25 @@ dialog.maker label{margin:6px 0}
 .bookActs .actPill{flex:none;padding:7px 11px;font-size:12px;border-radius:30px}
 .bookActs:has(.bookTabs:empty){justify-content:flex-end}
 /* ホーム：アルバムがあるときは、すっきり */
-.compactHome .intro{margin:14px 0 12px}
-.compactHome .intro h1{font-size:21px}
-.compactHome .intro .primary{padding:9px 13px;font-size:13px}
-.compactHome .row.wrap{flex-wrap:nowrap;gap:6px;margin:0 0 4px}
-.compactHome .row.wrap .tabs button{padding:7px 10px;font-size:12px}
-.compactHome #search{flex:1;min-width:0;width:auto;padding:8px 12px;font-size:16px}
-.compactHome #sort{flex:none;width:auto;padding:8px 6px;font-size:12px}
-.compactHome .recent{padding:11px 12px;margin-bottom:12px}
-.compactHome .diaryCard{margin:0 0 10px}
-.compactHome .shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;margin-top:14px}
-.compactHome .shelf .meta{margin-top:8px;gap:2px}
-.compactHome .shelf .meta strong{font-size:12px}
-.compactHome .shelf .meta small{font-size:10px}
-.compactHome .shelf .meta .buttons button{padding:2px 3px;font-size:15px}
-.compactHome .samplesBox{margin-top:22px}
-.compactHome .samples{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.compactHome .sampleLabel{font-size:11px}
-.compactHome .sample .coverArt em{font-size:8px}
-@media(min-width:721px){.compactHome .shelf{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#app:has(#shelf) .intro{margin:14px 0 12px}
+#app:has(#shelf) .intro h1{font-size:21px}
+#app:has(#shelf) .intro .primary{padding:9px 13px;font-size:13px}
+#app:has(#shelf) .row.wrap{flex-wrap:nowrap;gap:6px;margin:0 0 4px}
+#app:has(#shelf) .row.wrap .tabs button{padding:7px 10px;font-size:12px}
+#app:has(#shelf) #search{flex:1;min-width:0;width:auto;padding:8px 12px;font-size:16px}
+#app:has(#shelf) #sort{flex:none;width:auto;padding:8px 6px;font-size:12px}
+#app:has(#shelf) .recent{padding:11px 12px;margin-bottom:12px}
+#app:has(#shelf) .diaryCard{margin:0 0 10px}
+#app:has(#shelf) .shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;margin-top:14px}
+#app:has(#shelf) .shelf .meta{margin-top:8px;gap:2px}
+#app:has(#shelf) .shelf .meta strong{font-size:12px}
+#app:has(#shelf) .shelf .meta small{font-size:10px}
+#app:has(#shelf) .shelf .meta .buttons button{padding:2px 3px;font-size:15px}
+#app:has(#shelf) .samplesBox{margin-top:22px}
+#app:has(#shelf) .samples{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#app:has(#shelf) .sampleLabel{font-size:11px}
+#app:has(#shelf) .sample .coverArt em{font-size:8px}
+@media(min-width:721px){#app:has(#shelf) .shelf{grid-template-columns:repeat(5,minmax(0,1fr))}}
 /* 編集パネル：道具はアイコン付きで1列、ボタンは小さくそろえる */
 #panel .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #panel .tools button{padding:8px 4px;font-size:12.5px;margin:0}
@@ -275,11 +275,11 @@ dialog .colors button{width:28px;height:28px}
 .coverSide .fitTip{margin:8px 0 0!important}
 .coverSide .sideRow{margin:0!important}
 .coverSide .sideTip{display:block;font-size:11px}
-.compactHome #sort{max-width:78px}
-.compactHome #search{flex:1 1 80px;font-size:14px}
-.compactHome .row.wrap .tabs{flex:none;gap:3px}
+#app:has(#shelf) #sort{max-width:78px}
+#app:has(#shelf) #search{flex:1 1 80px;font-size:14px}
+#app:has(#shelf) .row.wrap .tabs{flex:none;gap:3px}
 #panel .toolbar button{white-space:nowrap}
-.compactHome .sampleLabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compactHome .sampleLabel b{display:none}
+#app:has(#shelf) .sampleLabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#app:has(#shelf) .sampleLabel b{display:none}
 /* ===== スクロールしないで使える（ページ編集・本の画面） ===== */
 body:has(#panel) header{display:none}
 body:has(#panel) #app>.bar{margin:8px 0 6px}
@@ -342,3 +342,40 @@ html.noScroll,html.noScroll body{overflow:hidden;overscroll-behavior:none;height
 html.noScroll body{position:fixed;inset:0;width:100%}
 html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-behavior:none}
 dialog{overscroll-behavior:contain}
+
+/* ===== ホームも1画面に：本棚は横にめくる ===== */
+body:has(#shelf) footer{display:none}
+#app:has(#shelf) .intro{margin:10px 0 8px}
+#app:has(#shelf) .diaryCard{padding:6px 8px;margin:0 0 8px}
+#app:has(#shelf) .diaryCard .diaryIcon{width:38px;height:38px;font-size:20px}
+#app:has(#shelf) .diaryCard>button:last-child{padding:8px 14px;font-size:13px}
+#app:has(#shelf) .recent{padding:8px 10px;margin:0 0 8px}
+#app:has(#shelf) .recent .row{margin-bottom:6px}
+#app:has(#shelf) .recent h2{font-size:13px}
+#app:has(#shelf) .film button{width:56px;height:56px}
+#app:has(#shelf) .film{gap:5px}
+#app:has(#shelf) .shelf{display:flex;grid-template-columns:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;gap:14px;margin:10px -16px 0;padding:4px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#app:has(#shelf) .shelf::-webkit-scrollbar{display:none}
+#app:has(#shelf) .shelf>div{flex:none;width:clamp(96px,calc((100dvh - 430px)*.757),200px);scroll-snap-align:start}
+#app:has(#shelf) .shelf>.empty{width:100%}
+#app:has(#shelf) .shelf{scroll-padding-inline:16px}
+#app:has(#shelf) .shelf>div{width:clamp(96px,min(calc((100dvh - 430px)*.757),calc((100vw - 60px)/2.6)),200px)}
+#app:has(#shelf) .shelf .meta .buttons button{padding:0 2px;font-size:14px}
+/* はじめての画面も1画面に */
+body:has(.hero) footer{display:none}
+#app:has(.hero) .hero{min-height:0;padding:10px 12px 14px;gap:4px}
+#app:has(.hero) .heroart{width:min(60%,230px);min-height:0;margin:2px auto 0}
+#app:has(.hero) .hero .lead h1{font-size:19px;margin:2px 0}
+#app:has(.hero) .hero .lead p{font-size:12px;margin:4px 0 8px}
+#app:has(.hero) .hero .lead .primary{padding:10px 20px;font-size:14px}
+#app:has(.hero) .hero .receiveLink{margin-top:4px;padding:4px;font-size:12px}
+#app:has(.hero) .samplesBox{margin-top:10px}
+#app:has(.hero) .diaryCard{padding:6px 8px;margin:0 0 8px}
+#app:has(.hero) .diaryCard .diaryIcon{width:36px;height:36px;font-size:20px}
+#app:has(.hero) .diaryCard>button:last-child{padding:8px 14px;font-size:13px}
+#app:has(.hero) .sectionTitle{margin:6px 0 8px}
+#app:has(.hero) .sectionTitle h2{font-size:15px}
+#app:has(.hero) .samples{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#app:has(.hero) .sampleLabel{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app:has(.hero) .sampleLabel b{display:none}
+#app:has(.hero) .sample .coverArt em{font-size:8px}
