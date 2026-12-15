@@ -280,3 +280,60 @@ dialog .colors button{width:28px;height:28px}
 .compactHome .row.wrap .tabs{flex:none;gap:3px}
 #panel .toolbar button{white-space:nowrap}
 .compactHome .sampleLabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compactHome .sampleLabel b{display:none}
+/* ===== スクロールしないで使える（ページ編集・本の画面） ===== */
+body:has(#panel) header{display:none}
+body:has(#panel) #app>.bar{margin:8px 0 6px}
+body:has(#panel) .desk{gap:8px}
+body:has(#panel) #paper{width:min(100%,calc((100dvh - 315px)*.8),560px)}
+body:has(#panel) .pager{margin:6px auto 0}
+body:has(#panel) .pager button{padding:6px 10px;font-size:12px}
+body:has(#panel) footer{display:none}
+#panel{padding:10px 10px 8px}
+#panel>.row:first-child{margin:0 0 6px}
+#panel>.row:first-child h2{font-size:14px}
+#panel>.row:first-child button{padding:5px 10px;font-size:12px}
+#panel .itemTools,#panel .pageTools{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;margin:6px 0 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#panel .itemTools::-webkit-scrollbar,#panel .pageTools::-webkit-scrollbar{display:none}
+#panel .itemTools button,#panel .pageTools button{flex:none;padding:7px 10px;font-size:12px}
+#panel .pageTools{border-top:1px solid var(--line);padding-top:6px}
+#panel .tip{margin:6px 0 0;font-size:11.5px;text-align:center}
+#panel label{margin:4px 0}
+#panel>.wide{margin:6px 0 0;padding:9px}
+/* 本の画面 */
+body:has(.inlineReader) footer{display:none}
+.inlineReader{padding:10px 10px 8px}
+.inlineReader .leafStage{width:min(100%,max(160px,calc((100dvh - 330px)*.8)))}
+.inlineReader input[type=range]{margin:6px auto}
+.inlineReader .readNav{margin:8px auto 0;min-height:0}
+.inlineReader .readNav button{padding:7px 6px}
+.inlineReader .readFoot{margin:0}
+.inlineReader .readFoot button{padding:4px 8px;font-size:12px}
+@media(max-width:720px){header{height:54px}}
+body:has(#panel label) #paper{width:min(100%,calc((100dvh - 380px)*.8),560px)}
+body:has(#panel>.wide) #paper{width:min(100%,calc((100dvh - 335px)*.8),560px)}
+/* シールづくりも画面に収める */
+.makerCanvas{width:min(100%,calc(100dvh - 400px),340px)!important;margin:2px auto!important}
+dialog:has(.makerCanvas) .tip{margin:4px 0;font-size:11.5px}
+dialog:has(.makerCanvas){padding:14px 14px 12px}
+dialog:has(.makerCanvas)>.row:first-child{margin:0 0 6px}
+.makerTabs{margin:6px 0!important}
+.makerTabs button{padding:6px 4px!important;font-size:13px}
+.shapeGrid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important}
+.shapeGrid button{padding:6px 2px!important;font-size:11px!important}
+.makerPanel .tools{margin:4px 0!important;gap:4px}
+.makerPanel .tools button{padding:6px 8px;font-size:12px}
+.makerFoot{margin:8px 0 0!important}
+/* 日記帳も1画面に */
+.calGrid{gap:3px}
+.calGrid .day{aspect-ratio:auto;height:clamp(34px,5.6dvh,48px);border-radius:9px}
+.calGrid .wd{padding:2px 0}
+.diaryCal{padding:8px 10px!important}
+.diaryCal+.empty,.diaryCal~.empty{padding:16px 12px!important;margin-top:10px!important}
+.diaryCal~.empty h2{font-size:15px}
+.diaryCal~.empty p{font-size:12px;margin:6px 0}
+body:has(.diaryCal) footer{display:none}
+.diaryCal{margin-bottom:8px!important}
+.diaryCal>.row{margin:0!important}
+.diaryCal .ghost{padding:2px 14px}
+body:has(.diaryCal) #app>.bar{margin:8px 0}
+body:has(.diaryCal) .empty{padding:12px!important;margin-top:4px!important}body:has(.diaryCal) .empty h2{font-size:15px}body:has(.diaryCal) .empty p{font-size:12px;margin:4px 0}body:has(.diaryCal) .empty button{margin-top:4px;padding:9px 18px}
