@@ -29,6 +29,7 @@ function cropMenu(i,aspect,title='写真の位置と大きさ'){
  const show=()=>applyFit(pic,im,W,H,st)
  const setAspect=v=>{aspect=v;box.style.aspectRatio=v;H=1000/v;show()}
  setAspect(aspect)
+ if(i.type==='pocket'&&i.style&&i.style!=='film'){let cover=el(box,'div','pocketCover');cover.style.background=(i.color||'#fffaf3')+'d9';cover.style.color=isDarkColor(i.color||'#fffaf3')?'#fff':'#4a3a32';cover.textContent='ここはポケットに隠れます'}
  framer(box,info,st,()=>show(),()=>{tip.textContent='写真が枠いっぱいなので、少し拡大しました。ドラッグで位置を動かせます。';tip.classList.add('flash')})
  // 四角い写真は、枠の形を変えて切り抜ける
  let shape=i.type==='photo'?(i.shape||(i.crop?'square':'rect')):''
@@ -108,7 +109,8 @@ function pocketPick(i){
 }
 function fillPockets(first,keys){change(()=>{for(let k of keys)if(!a.photos.some(p=>p.key===k))a.photos.unshift({key:k,name:'ポケットの写真',date:Date.now()})
  let targets=[first,...pg().items.filter(q=>q.type==='pocket'&&!q.src&&q!==first)]
- keys.forEach((k,j)=>{let t=targets[j];if(t){t.src=k;delete t.fit}})})}
+ keys.forEach((k,j)=>{let t=targets[j];if(t){t.src=k;delete t.fit}})})
+ if(keys.length===1&&first.src){cropMenu(first,pocketAspect(first),'ポケットの写真の位置と大きさ');let t=dlg.querySelector('.tip');if(t)t.textContent='ポケットに入れました。ドラッグで位置、2本指で拡大・縮小できます。あとから、ポケットをもう一度タップしても調整できます。'}}
 function pocketStyleMenu(i){menu('ポケットの種類');let r=row(dlg,'tools');for(let [k,n] of POCKET_STYLES)btn(r,n,()=>{change(()=>{i.style=k;if(k==='paper'&&!i.color)i.color=POCKET_COLORS[0];if(k==='lace')delete i.color});pocketStyleMenu(i)},(i.style||'film')===k?'active':'')
  let ar=row(dlg,'tools');for(let [n,v] of [['縦長',1.36],['正方形',1],['横長',.68]])btn(ar,n,()=>{change(()=>i.ar=v);pocketStyleMenu(i)},Math.abs((i.ar||1.4)-v)<.05?'active':'')
  if(i.style==='paper'){el(dlg,'p','tip','ポケットの色');palette(dlg,POCKET_COLORS,k=>{change(()=>i.color=k);pocketStyleMenu(i)})}
@@ -118,4 +120,4 @@ function dropIntoPocket(){let i=item();if(!i||i.type!=='photo')return false
  let items=pg().items,k=-1;for(let j=items.length-1;j>=0;j--){if(j===sel||items[j].type!=='pocket'||!boxes[j])continue;let b=boxes[j],dx=i.x-b.x,dy=i.y-b.y,cs=Math.cos(b.rad),sn=Math.sin(b.rad);if(Math.abs(dx*cs+dy*sn)<b.w/2&&Math.abs(dy*cs-dx*sn)<b.h/2){k=j;break}}
  if(k<0)return false
  let p=items[k];if(p.src&&!confirm('このポケットの写真と入れかえますか？'))return false
- p.src=i.src;delete p.fit;items.splice(sel,1);sel=k>sel?k-1:k;setTimeout(()=>status('ポケットに入れました'),700);return true}
+ p.src=i.src;delete p.fit;items.splice(sel,1);sel=k>sel?k-1:k;setTimeout(()=>status('ポケットに入れました。もう一度タップすると、写真の位置・大きさを調整できます'),700);return true}

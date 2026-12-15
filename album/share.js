@@ -11,7 +11,6 @@ async function rawImage(key,max=1600){
 
 function shareMenu(b){
  menu('「'+b.title+'」を共有');el(dlg,'p','tip','LINE・AirDrop・メールなどで送れます。')
- if(!ro(b)){btn(dlg,b.together?'👥　みんなで編集（招待する）':'👥　みんなで編集する',()=>b.together?inviteMenu(b):togetherMenu(b),'wide primary');el(dlg,'p','tip','招待した人と、同じアルバムを一緒に編集できます。');el(dlg,'hr')}
  btn(dlg,'🖼　ページを画像で送る',()=>prepare(()=>albumImages(b)),'wide')
  el(dlg,'p','tip','表紙と各ページが画像になります。アプリがない人も、そのまま見られます。')
  if(ro(b)){el(dlg,'p','tip','このアルバムは「見るだけ」で受け取ったので、アルバムごと送ることはできません。');return}
