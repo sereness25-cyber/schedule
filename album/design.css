@@ -337,3 +337,8 @@ body:has(.diaryCal) footer{display:none}
 .diaryCal .ghost{padding:2px 14px}
 body:has(.diaryCal) #app>.bar{margin:8px 0}
 body:has(.diaryCal) .empty{padding:12px!important;margin-top:4px!important}body:has(.diaryCal) .empty h2{font-size:15px}body:has(.diaryCal) .empty p{font-size:12px;margin:4px 0}body:has(.diaryCal) .empty button{margin-top:4px;padding:9px 18px}
+/* 収まる画面は上下に動かない（iPhoneのびよーんも止める） */
+html.noScroll,html.noScroll body{overflow:hidden;overscroll-behavior:none;height:100%}
+html.noScroll body{position:fixed;inset:0;width:100%}
+html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-behavior:none}
+dialog{overscroll-behavior:contain}
