@@ -74,7 +74,7 @@ function turnable(sheet,total,index,makeNext,show){
  }
  return move
 }
-function photoReader(b,photos,custom=false,first=0){
+function photoReader(b,photos,custom=false,first=0,host=null){
  let length=custom?b.pages.length:photos.length,serial=0
  if(!length)return
  let i=first,markKey='album.mark.'+b.id+(custom?':p':':f'),mark=0
@@ -98,18 +98,19 @@ function photoReader(b,photos,custom=false,first=0){
   return c
  }
  let shift
- menu(b.title);dlg.className='reader'
- let stage=row(dlg,'leafStage'),nav=row(dlg,'row readNav')
+ let box=host||dlg;if(host){host.replaceChildren();host.className='reader inlineReader'}else{menu(b.title);dlg.className='reader'}
+ const live=()=>host?host.isConnected:dlg.open
+ let stage=row(box,'leafStage'),nav=row(box,'row readNav')
  let prev=btn(nav,'‹ 前へ',()=>shift(-1)),counter=el(nav,'small'),next=btn(nav,'開く ›',()=>shift(1),'primary')
  counter.setAttribute('aria-live','polite')
- let range=el(dlg,'input');range.type='range';range.min=0;range.max=length;range.ariaLabel='ページ移動'
- let foot=row(dlg,'readFoot')
+ let range=el(box,'input');range.type='range';range.min=0;range.max=length;range.ariaLabel='ページ移動'
+ let foot=row(box,'readFoot')
  btn(foot,'表紙',()=>show(0),'ghost')
  if(mark&&!first)btn(foot,'🔖 しおりのページへ',()=>show(mark),'markBtn');else el(foot,'span','readTip','左右にスワイプでめくる')
  btn(foot,'最後へ',()=>show(length),'ghost')
  range.onchange=()=>show(+range.value)
  function show(k,ready){
-  if(!dlg.open||k<0||k>length)return
+  if(!live()||k<0||k>length)return
   shift?.cancel();i=k
   let sheet=ready||page(i);sheet.className='paperFront';stage.replaceChildren(sheet)
   if(i&&!custom&&photos[i-1].video)movieControl(stage,photos[i-1])
@@ -123,7 +124,8 @@ function photoReader(b,photos,custom=false,first=0){
   counter.textContent=i?i+' / '+length:'表紙　·　'+length+'ページ';range.value=i
   foot.firstChild.disabled=!i;foot.lastChild.disabled=i===length
  }
- dlg.onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();shift(e.key==='ArrowLeft'?-1:1)}}
- dlg.onclose=()=>{shift?.cancel();dlg.onkeydown=null;dlg.className='';dlg.onclose=null;dlg.replaceChildren()}
+ const key=e=>{if(e.target.tagName==='INPUT')return;if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();shift(e.key==='ArrowLeft'?-1:1)}}
+ if(host){const onKey=e=>{if(!host.isConnected){removeEventListener('keydown',onKey);return}if(!dlg.open)key(e)};addEventListener('keydown',onKey)}
+ else{dlg.onkeydown=key;dlg.onclose=()=>{shift?.cancel();dlg.onkeydown=null;dlg.className='';dlg.onclose=null;dlg.replaceChildren()}}
  show(i)
 }

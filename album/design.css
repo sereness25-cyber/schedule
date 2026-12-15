@@ -171,3 +171,15 @@ dialog.maker label{margin:6px 0}
 /* iPhoneでも写真を左右にめくれるように（画像のドラッグや長押しメニューを止める） */
 .viewer .leafStage img{-webkit-user-drag:none;-webkit-user-select:none;user-select:none;touch-action:none}
 .framer .pocketCover{position:absolute;left:0;right:0;bottom:0;height:45%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;pointer-events:none;border-top:2px dashed #fff9}
+/* アルバムを開いたら、そのまま本をめくる画面 */
+.bookTabs{display:flex;gap:6px;justify-content:center;margin:4px 0 14px;flex-wrap:wrap}
+.bookTabs button{border-radius:30px;padding:8px 14px;font-size:13px}
+.inlineReader{width:auto;max-width:560px;margin:0 auto;border-radius:20px;padding:14px 14px 12px}
+.inlineReader .leafStage{position:relative;width:min(100%,max(160px,calc((100dvh - 330px)*.8)));aspect-ratio:4/5}
+.inlineReader .leafStage canvas{display:block;width:100%;height:100%;margin:0;box-shadow:none}
+.albumHead.slim{padding:10px 14px;gap:10px;flex-wrap:nowrap;margin-bottom:10px}
+.albumHead.slim>img{display:none}
+.albumHead.slim h2{font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.albumHead.slim small{margin-top:2px}
+.albumHead.slim .primary,.albumHead.slim .shareBtn{padding:8px 12px;font-size:13px}
+.inlineReader .readNav{margin:12px auto 2px}

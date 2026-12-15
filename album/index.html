@@ -81,12 +81,17 @@ if(!await save(raw)){book.photos=old;book.photo=oldCover;if(create)books.shift()
 let note=countMedia(added)+'を保存しました'+(failed?'（未対応の形式などで読み込めなかった項目 '+failed+'件）':'');if(done){busy.close();done(added,note)}else{gallery(book,note);window.scrollTo(0,0)}
 }catch{alert('保存できませんでした。動画はMP4（H.264）もお試しください。ファイル形式・端末の空き容量・別タブでの変更を確認してください。')}finally{busy.close();busy.remove()}}
 input.click()}
-function gallery(b,notice=''){a=b;inGallery=true;historyList=[];future=[];app.replaceChildren();let top=row(app,'row bar');btn(top,'‹ アルバム',home);btn(top,b.photos.length?'本でめくる':'ページを見る',()=>b.photos.length?photoReader(b,sort.selectedIndex?[...b.photos].reverse():b.photos):openBook(b,true),'readEntry');btn(top,'設定',()=>options(b));let title=row(app,'albumHead');if(source(b))el(title,'img').src=source(b);let name=el(title,'h2','',b.title);el(name,'small','',countMedia(b.photos));if(ro(b))el(title,'span','roBadge','見るだけ');else btn(title,'＋ 写真・動画を追加',()=>pickPhotos(b),'primary');btn(title,'共有',()=>shareMenu(b),'shareBtn')
-let info=row(app,'row bar');el(info,'small','',notice||'写真・動画一覧');let sort=el(info,'select');['新しい順','古い順'].forEach(t=>el(sort,'option','',t))
+function gallery(b,notice='',view=''){a=b;inGallery=true;historyList=[];future=[];app.replaceChildren();let top=row(app,'row bar');btn(top,'‹ アルバム',home);if(!ro(b))btn(top,'✏️ ページを編集',()=>openBook(b,false),'readEntry');btn(top,'設定',()=>options(b));let slim=view!=='list'&&(b.pages.some(p=>p.items.length)||b.photos.length),title=row(app,'albumHead'+(slim?' slim':''));if(source(b))el(title,'img').src=source(b);let name=el(title,'h2','',b.title);el(name,'small','',countMedia(b.photos));if(ro(b))el(title,'span','roBadge','見るだけ');else btn(title,slim?'＋ 追加':'＋ 写真・動画を追加',()=>pickPhotos(b),'primary');btn(title,'共有',()=>shareMenu(b),'shareBtn')
+let made=b.pages.some(p=>p.items.length),views=[];if(made)views.push(['pages','📖 ページ']);if(b.photos.length)views.push(['photos','🖼 写真をめくる'],['list','▦ 一覧'])
+if(!views.some(v=>v[0]===view))view=views[0]?.[0]||''
+if(notice)status(notice)
+if(views.length>1){let tabs=row(app,'bookTabs');for(let [k,t] of views)btn(tabs,t,()=>gallery(b,'',k),k===view?'active':'')}
+if(!view){let box=row(app,'empty');el(box,'h2','','まだ何もありません');el(box,'p','','ページを作ったり、写真や動画を入れたりすると、ここで本のようにめくれます。');if(!ro(b)){btn(box,'✏️ ページを作る',()=>openBook(b,false),'primary');btn(box,'＋ 写真・動画を入れる',()=>pickPhotos(b))}return}
+if(view!=='list'){photoReader(b,b.photos,view==='pages',0,row(app,''));return}
+let info=row(app,'row bar');el(info,'small','','写真・動画一覧');let sort=el(info,'select');['新しい順','古い順'].forEach(t=>el(sort,'option','',t))
 let grid=row(app,'gallery')
 function paint(){grid.replaceChildren();let data=sort.selectedIndex?[...b.photos].reverse():b.photos
-for(let [j,p] of data.entries()){let t=btn(grid,'',()=>viewer(b,data,j));let pic=el(t,'img');pic.loading='lazy';pic.src=images.get(p.key).src;pic.alt=p.name||'写真'+(j+1);videoBadge(t,p)}
-if(!data.length){info.hidden=true;info.style.display='none';let box=row(app,'empty');el(box,'h2','','写真や動画を入れよう');el(box,'p','','写真や動画をまとめて選べます。あとから追加もできます。');if(!ro(b))btn(box,'写真・動画を選ぶ',()=>pickPhotos(b),'primary');sort.disabled=true}}
+for(let [j,p] of data.entries()){let t=btn(grid,'',()=>viewer(b,data,j));let pic=el(t,'img');pic.loading='lazy';pic.src=images.get(p.key).src;pic.alt=p.name||'写真'+(j+1);videoBadge(t,p)}}
 sort.onchange=paint;paint()}
 function viewer(b,data,j){let url,serial=0
 function clear(){if(url)URL.revokeObjectURL(url);url=null}
@@ -96,7 +101,7 @@ let step=turnable(im,data.length,j,k=>{let pic=new Image;pic.src=images.get(data
 im.style.touchAction='none'
 let r=row(dlg);btn(r,'‹ 前へ',()=>step(-1)).disabled=!j;el(r,'small','',p.date?new Date(p.date).toLocaleDateString('ja-JP')+' 追加':'以前の写真');btn(r,'次へ ›',()=>step(1)).disabled=j===data.length-1
 let actions=row(dlg,'tools');if(!ro(b))btn(actions,'表紙にする',async()=>{b.photo=p.key;delete b.styleId;await save();dlg.close();gallery(b)});if(!p.video)btn(actions,'シールにする',()=>stickerMaker(p.key,()=>{dlg.close();status('マイシールに追加しました。ページ編集の「シール」から貼れます')}));let out=btn(actions,'取り出す',()=>{});out.disabled=true
-if(!ro(b))btn(actions,'削除',async()=>{if(!confirm('このアルバムの写真・動画一覧から削除しますか？ 端末の元ファイルや編集済みページは残ります。'))return;let prev=b.photos,cover=b.photo;b.photos=prev.filter(v=>v!==p);if(cover===p.key)b.photo=b.photos[0]?.key||null;if(!await save()){b.photos=prev;b.photo=cover;alert('削除できませんでした。')}dlg.close();gallery(b)},'danger')
+if(!ro(b))btn(actions,'削除',async()=>{if(!confirm('このアルバムの写真・動画一覧から削除しますか？ 端末の元ファイルや編集済みページは残ります。'))return;let prev=b.photos,cover=b.photo;b.photos=prev.filter(v=>v!==p);if(cover===p.key)b.photo=b.photos[0]?.key||null;if(!await save()){b.photos=prev;b.photo=cover;alert('削除できませんでした。')}dlg.close();gallery(b,'','list')},'danger')
 let raw=await readKey('orig:'+p.key);if(turn!==serial)return
 if(p.video)movieControl(stage,p,raw);else if(raw){url=URL.createObjectURL(raw);im.src=url}out.disabled=false;out.onclick=()=>download(raw||blobData(images.get(p.key).src),raw?p.name:'photo.jpg')}
 paint()}
@@ -172,7 +177,7 @@ function change(fn){before();fn();save();render()}
 function add(i){pg().items.push(i);sel=pg().items.length-1}
 function go(i){if(i<0||i>=a.pages.length)return;n=i;sel=-1;pen=false;render(true)}
 function repaint(){draw($('paper'),pg(),reading?-1:sel)}
-function render(turn=false){drag=null;app.replaceChildren();let bar=row(app,'row bar');btn(bar,'‹ 写真・動画一覧',()=>gallery(a));el(bar,'h2','editTitle',a.title);let group=row(bar,'buttons');if(!ro(a))btn(group,reading?'編集する':'見る',()=>{reading=!reading;sel=-1;pen=false;render()},'primary');btn(group,'⋯',more)
+function render(turn=false){drag=null;app.replaceChildren();let bar=row(app,'row bar');btn(bar,'‹ 本にもどる',()=>gallery(a));el(bar,'h2','editTitle',a.title);let group=row(bar,'buttons');if(!ro(a))btn(group,reading?'編集する':'見る',()=>{reading=!reading;sel=-1;pen=false;render()},'primary');btn(group,'⋯',more)
 let grid=row(app,reading?'':'desk'),stage=el(grid,'div'),c=cv(1200,1500);c.id='paper';c.className=(turn?'turn ':'')+(reading?'read':'');stage.append(c);let nav=row(stage,'row pager')
 btn(nav,'‹ 前へ',()=>go(n-1)).disabled=n===0;btn(nav,(n+1)+' / '+a.pages.length+'　ページ一覧',pagesMenu,'ghost');btn(nav,'次へ ›',()=>go(n+1)).disabled=n===a.pages.length-1
 if(!reading){let panel=el(grid,'aside');panel.id='panel';controls()}else{let r=row(stage,'tools pager');btn(r,'本でめくる',()=>photoReader(a,[],true,n+1),'primary');if(!ro(a))btn(r,'表紙を編集',()=>settings(a));btn(r,'送る',()=>prepare(()=>pageImage(pg(),n+1)))}
