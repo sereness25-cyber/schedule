@@ -213,3 +213,70 @@ dialog.maker label{margin:6px 0}
 .lineRow select{padding:8px 6px;font-size:13px}
 .lineRow .ghost{padding:6px 8px;color:#a0476a}
 .addLine{padding:6px 4px;font-size:14px}
+/* ===== 整理・コンパクト（2026-12） ===== */
+/* 本の画面：上を2段に */
+.bookBar{gap:8px;margin:12px 0 8px}
+.bookBar .backBtn{flex:none;width:40px;height:40px;padding:0;font-size:22px;line-height:1;border-radius:50%}
+.bookBar .bookTitle{flex:1;min-width:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bookBar .bookTitle small{display:block;font:400 12px system-ui,sans-serif;color:#8a7a80;margin-top:1px}
+.bookBar .editBtn{flex:none;padding:9px 14px;font-size:13px}
+.bookBar .moreBtn{flex:none;width:40px;height:40px;padding:0;border-radius:50%;font-size:18px}
+.bookActs{gap:6px;margin:0 0 12px;justify-content:flex-start}
+.bookActs .bookTabs{flex:1;justify-content:flex-start;margin:0;gap:4px;flex-wrap:nowrap;min-width:0}
+.bookActs .bookTabs:empty{display:none}
+.bookActs .bookTabs button{padding:7px 10px;font-size:12px}
+.bookActs .actPill{flex:none;padding:7px 11px;font-size:12px;border-radius:30px}
+.bookActs:has(.bookTabs:empty){justify-content:flex-end}
+/* ホーム：アルバムがあるときは、すっきり */
+.compactHome .intro{margin:14px 0 12px}
+.compactHome .intro h1{font-size:21px}
+.compactHome .intro .primary{padding:9px 13px;font-size:13px}
+.compactHome .row.wrap{flex-wrap:nowrap;gap:6px;margin:0 0 4px}
+.compactHome .row.wrap .tabs button{padding:7px 10px;font-size:12px}
+.compactHome #search{flex:1;min-width:0;width:auto;padding:8px 12px;font-size:16px}
+.compactHome #sort{flex:none;width:auto;padding:8px 6px;font-size:12px}
+.compactHome .recent{padding:11px 12px;margin-bottom:12px}
+.compactHome .diaryCard{margin:0 0 10px}
+.compactHome .shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;margin-top:14px}
+.compactHome .shelf .meta{margin-top:8px;gap:2px}
+.compactHome .shelf .meta strong{font-size:12px}
+.compactHome .shelf .meta small{font-size:10px}
+.compactHome .shelf .meta .buttons button{padding:2px 3px;font-size:15px}
+.compactHome .samplesBox{margin-top:22px}
+.compactHome .samples{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.compactHome .sampleLabel{font-size:11px}
+.compactHome .sample .coverArt em{font-size:8px}
+@media(min-width:721px){.compactHome .shelf{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* 編集パネル：道具はアイコン付きで1列、ボタンは小さくそろえる */
+#panel .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#panel .tools button{padding:8px 4px;font-size:12.5px;margin:0}
+#panel .toolbar{grid-template-columns:repeat(5,minmax(0,1fr))}
+#panel .toolbar button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;font-size:11px;line-height:1.2;white-space:normal}
+#panel .toolbar button::first-letter{font-size:19px}
+#panel h2{font-size:16px}
+#panel label{margin:8px 0}
+/* 表紙の画面：プレビューの横に切りかえ */
+.coverTop{display:flex;gap:14px;align-items:center;margin:0 0 10px}
+.coverTop .preview{margin:0;width:auto;flex:none}
+.coverTop .preview .coverArt,.coverTop .preview canvas{width:112px}
+.coverSide{flex:1;min-width:0}
+.coverSide .sideRow{flex-direction:column;align-items:flex-start;gap:4px;margin:0}
+.coverSide .sideRow select{width:100%}
+.coverSide .fitTip{font-size:11px;line-height:1.5;margin:8px 0 0;text-align:left}
+dialog .posRow{margin:8px 0 0;gap:6px}
+dialog .posRow .tabs{gap:4px}
+dialog .posRow .tabs button{padding:5px 10px;font-size:12px}
+.linesBox{margin:4px 0}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:10px 0}
+.tiles button{aspect-ratio:1}
+.tiles button:not(:has(img)){font-size:10.5px;line-height:1.3;white-space:normal;padding:2px;border:1px dashed #d8c5c9;background:#fff8f7;color:#8a4a5e}
+dialog .colors{gap:7px;margin:6px 0 4px}
+dialog .colors button{width:28px;height:28px}
+.coverSide .fitTip{margin:8px 0 0!important}
+.coverSide .sideRow{margin:0!important}
+.coverSide .sideTip{display:block;font-size:11px}
+.compactHome #sort{max-width:78px}
+.compactHome #search{flex:1 1 80px;font-size:14px}
+.compactHome .row.wrap .tabs{flex:none;gap:3px}
+#panel .toolbar button{white-space:nowrap}
+.compactHome .sampleLabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compactHome .sampleLabel b{display:none}
