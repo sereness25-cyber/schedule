@@ -43,7 +43,7 @@ function entryCard(p,e,label=''){
 
 function diaryRead(e){
  leaveForDiary();let all=sortedDiary(),i=all.findIndex(x=>x.id===e.id)
- let top=row(app,'row bar');btn(top,'‹ 日記帳',()=>diaryHome(new Date(parseYmd(e.date).getFullYear(),parseYmd(e.date).getMonth(),1)));let g=row(top,'buttons');btn(g,'編集',()=>diaryEdit(e),'primary');btn(g,'⋯',()=>{menu('この日記');btn(dlg,'アルバムのページにする',()=>diaryToAlbum(e),'wide primary');btn(dlg,'削除',async()=>{if(!confirm(dateLabel(e.date)+'の日記を削除しますか？'))return;let prev=extra.diary;extra.diary=prev.filter(x=>x.id!==e.id);if(!await save()){extra.diary=prev;alert('削除できませんでした。');return}dlg.close();diaryHome()},'wide danger')})
+ let top=row(app,'row bar');btn(top,'‹ 日記帳',()=>diaryHome(new Date(parseYmd(e.date).getFullYear(),parseYmd(e.date).getMonth(),1)));let g=row(top,'buttons');btn(g,'編集',()=>diaryEdit(e),'primary');btn(g,'⋯',()=>{menu('この日記');btn(dlg,'アルバムのページにする',()=>diaryToAlbum(e),'wide primary');btn(dlg,'画像にして送る（LINE・AirDropなど）',()=>prepare(()=>diaryImages(e)),'wide');btn(dlg,'削除',async()=>{if(!confirm(dateLabel(e.date)+'の日記を削除しますか？'))return;let prev=extra.diary;extra.diary=prev.filter(x=>x.id!==e.id);if(!await save()){extra.diary=prev;alert('削除できませんでした。');return}dlg.close();diaryHome()},'wide danger')})
  let note=row(app,'note');let h=row(note,'noteHead');el(h,'span','noteDate',dateLabel(e.date));el(h,'span','noteIcons',(e.weather||'')+(e.mood||''))
  if(e.title)el(note,'h2','noteTitle',e.title)
  if(e.pics.length){let ps=row(note,'notePics n'+Math.min(e.pics.length,4));e.pics.forEach((k,j)=>{let im=el(ps,'img');im.src=images.get(k).src;im.alt='写真'+(j+1);im.style.setProperty('--r',((j%2?1:-1)*(1.5+j%3))+'deg')})}
