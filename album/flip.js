@@ -77,7 +77,9 @@ function turnable(sheet,total,index,makeNext,show){
 function photoReader(b,photos,custom=false,first=0){
  let length=custom?b.pages.length:photos.length,serial=0
  if(!length)return
- let i=first
+ let i=first,markKey='album.mark.'+b.id+(custom?':p':':f'),mark=0
+ try{mark=+localStorage.getItem(markKey)||0}catch{}
+ if(mark>length)mark=0
  function page(k){
   let c=cv(1120,1400),ctx=c.getContext('2d')
   if(!k){cover(c,b);if(!b.photo&&source(b)){
@@ -103,7 +105,7 @@ function photoReader(b,photos,custom=false,first=0){
  let range=el(dlg,'input');range.type='range';range.min=0;range.max=length;range.ariaLabel='ページ移動'
  let foot=row(dlg,'readFoot')
  btn(foot,'表紙',()=>show(0),'ghost')
- el(foot,'span','readTip','左右にスワイプでめくる')
+ if(mark&&!first)btn(foot,'🔖 しおりのページへ',()=>show(mark),'markBtn');else el(foot,'span','readTip','左右にスワイプでめくる')
  btn(foot,'最後へ',()=>show(length),'ghost')
  range.onchange=()=>show(+range.value)
  function show(k,ready){
@@ -115,6 +117,7 @@ function photoReader(b,photos,custom=false,first=0){
    let clips=b.pages[i-1].items.map(t=>b.photos.find(p=>p.video&&p.key===t.src)).filter(Boolean)
    if(clips.length){let links=row(stage,'clipLinks');clips.forEach((p,j)=>btn(links,'▶ 動画 '+(j+1),()=>{movieControl(stage,p);let play=stage.querySelector('.playMovie');play.click();play.remove()}))}
   }
+  if(i){mark=i;try{localStorage.setItem(markKey,i)}catch{}el(stage,'i','ribbon')}
   shift=turnable(sheet,length+1,i,page,show)
   prev.disabled=!i;next.disabled=i===length;next.textContent=i?'次へ ›':'開く ›'
   counter.textContent=i?i+' / '+length:'表紙　·　'+length+'ページ';range.value=i

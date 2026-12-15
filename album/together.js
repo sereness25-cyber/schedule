@@ -11,7 +11,7 @@ function fbLoad(){return fbp??=(async()=>{
 })().catch(e=>{fbp=null;throw e})}
 
 const hash=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length.toString(36)}
-const pageJson=p=>JSON.stringify({bg:p.bg,pattern:p.pattern,items:p.items})
+const pageJson=p=>JSON.stringify({bg:p.bg,pattern:p.pattern,paper:p.paper,tint:p.tint,items:p.items})
 const metaOf=b=>({title:b.title,color:b.color,theme:b.theme||0,styleId:b.styleId??null,photo:b.photo||null,photos:b.photos.filter(p=>!p.video).map(p=>({key:p.key,name:p.name||'',date:p.date||0}))})
 const bookOf=id=>books.find(b=>b.together?.id===id)
 const myName=()=>{try{return localStorage.getItem('album.name')||''}catch{return ''}}
