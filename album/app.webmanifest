@@ -1,0 +1,1 @@
+{"name":"わたしのアルバム","short_name":"アルバム","display":"standalone","start_url":"./","theme_color":"#fffcfa","background_color":"#fffcfa","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"},{"src":"small.png","sizes":"192x192","type":"image/png"}],"scope":"./","id":"./"}
