@@ -220,6 +220,6 @@ $('help').onclick=()=>{menu('使い方');el(dlg,'p','','「写真・動画を選
 init()
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{})
 // 1画面に収まる作業画面（ページ編集・本・日記帳）は、上下に動かないように固定する。収まらない小さい画面ではスクロールを残す
-{let queued=false;const lockCheck=()=>{queued=false;let h=document.documentElement,work=!!document.querySelector('#panel,.inlineReader,.diaryCal,#shelf,.hero');h.classList.remove('noScroll');if(work&&h.scrollHeight<=innerHeight+2){h.classList.add('noScroll');scrollTo(0,0)}}
+{let queued=false;const lockCheck=()=>{queued=false;let h=document.documentElement,work=!!document.querySelector('#panel,.inlineReader,.diaryCal,#shelf,.hero');h.classList.remove('noScroll');let fit=document.querySelector('.inlineReader .leafStage,#paper');if(work&&fit){fit.style.width='';let over=h.scrollHeight-innerHeight;if(over>0)fit.style.width=Math.max(150,fit.getBoundingClientRect().width-over*.8-4)+'px'}if(work&&h.scrollHeight<=innerHeight+2){h.classList.add('noScroll');scrollTo(0,0)}}
 const later=()=>{if(!queued){queued=true;requestAnimationFrame(lockCheck)}};new MutationObserver(later).observe(app,{childList:true,subtree:true});addEventListener('resize',later);later()}
 </script><style>#printing{display:none}@media print{body{padding:0;background:white}body>*{display:none!important}body>#printing{display:block!important}#printing canvas{display:block;width:100%;max-width:78vh;break-after:page;margin:auto}#printing canvas:last-child{break-after:auto}@page{margin:8mm}}</style></html>
