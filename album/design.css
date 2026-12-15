@@ -114,3 +114,4 @@ dialog.maker label{margin:6px 0}
 .checkRow input{width:20px;height:20px;accent-color:var(--g);flex:none}
 .receiveLink{display:block;margin:12px auto 0;font-size:13px}
 @media(min-width:721px){.receiveLink{margin:12px 0 0}}
+.togetherBadge{font-size:12px;padding:6px 12px;border-radius:20px;background:#e6f1ec;color:#2f6b55;border:0;font-weight:600}

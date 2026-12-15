@@ -11,7 +11,8 @@ async function rawImage(key,max=1600){
 
 function shareMenu(b){
  menu('「'+b.title+'」を共有');el(dlg,'p','tip','LINE・AirDrop・メールなどで送れます。')
- btn(dlg,'🖼　ページを画像で送る',()=>prepare(()=>albumImages(b)),'wide primary')
+ if(!ro(b)){btn(dlg,b.together?'👥　みんなで編集（招待する）':'👥　みんなで編集する',()=>b.together?inviteMenu(b):togetherMenu(b),'wide primary');el(dlg,'p','tip','招待した人と、同じアルバムを一緒に編集できます。');el(dlg,'hr')}
+ btn(dlg,'🖼　ページを画像で送る',()=>prepare(()=>albumImages(b)),'wide')
  el(dlg,'p','tip','表紙と各ページが画像になります。アプリがない人も、そのまま見られます。')
  if(ro(b)){el(dlg,'p','tip','このアルバムは「見るだけ」で受け取ったので、アルバムごと送ることはできません。');return}
  el(dlg,'hr');btn(dlg,'📚　アルバムごと送る',()=>packMenu(b),'wide')
@@ -57,7 +58,7 @@ async function albumImages(b){
 }
 
 async function albumFile(b,{readonly,videos}){
- let data=structuredClone(b);data.id=id();data.star=false;data.shared={readonly,at:Date.now()};delete data.locked
+ let data=structuredClone(b);data.id=id();data.star=false;data.shared={readonly,at:Date.now()};delete data.locked;delete data.together;data.pages.forEach(p=>delete p.pid)
  if(!videos)data.photos=data.photos.filter(p=>!p.video)
  let meta={format:'album2',books:[data],extra:null,files:[]},parts=[]
  for(let k of refs([data])){
