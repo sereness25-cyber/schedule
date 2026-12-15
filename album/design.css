@@ -379,3 +379,46 @@ body:has(.hero) footer{display:none}
 #app:has(.hero) .sampleLabel{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app:has(.hero) .sampleLabel b{display:none}
 #app:has(.hero) .sample .coverArt em{font-size:8px}
+/* ===== 日記：紙・書体・インク・大きさ ===== */
+.note{background:var(--paper,#fffdf6)}
+.note .noteText,.note .noteArea{font-family:var(--dfont,"Yu Mincho","Hiragino Mincho ProN",serif)!important;font-size:var(--dsize,16px)!important;line-height:var(--lh)!important;color:var(--ink,#3b3035)!important;background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px),var(--rule,#ecdcd3) calc(var(--lh) - 1px) var(--lh)) local!important}
+.note[data-paper=grid] .noteText,.note[data-paper=grid] .noteArea{background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px),var(--rule) calc(var(--lh) - 1px) var(--lh)) local,repeating-linear-gradient(90deg,transparent 0 calc(var(--lh) - 1px),var(--rule) calc(var(--lh) - 1px) var(--lh)) local!important}
+.note .noteTitle,.note .noteTitleIn{font-family:var(--dfont,serif)!important;color:var(--ink,#452e38)!important}
+.note[data-paper=kraft]{box-shadow:0 2px #d9c6a6,0 4px #f4ead8,0 6px #c2a87e,0 14px 24px #44290022}
+.note[data-paper=kraft]:before{border-color:#c98f7d}
+.note[data-paper=pink]:before{border-color:#eaa9b8}
+.note[data-paper=night]{box-shadow:0 2px #1f2232,0 4px #3a405a,0 6px #191c29,0 14px 24px #11142255}
+.note[data-paper=night]:before{border-color:#6a6f9a}
+.note[data-paper=night] .noteHead,.note[data-paper=night] .chipLabel,.note[data-paper=night] .charCount,.note[data-paper=night] .picTip{color:#b9b3c8}
+.note[data-paper=night] input,.note[data-paper=night] textarea{color:var(--ink)!important}
+.note[data-paper=night] ::placeholder{color:#8d8aa6}
+.note[data-paper=night] .dateInput{background:#3a405a;color:#eee;border-color:#555c7a}
+.note[data-paper=night] .noteTitleIn{border-bottom-color:#555c7a!important}
+.note[data-paper=night] .prompts button{background:#3a405a;color:#ddd;border-color:#555c7a}
+/* スタイルの切りかえ */
+.styleBar{max-width:640px;margin:0 auto 10px}
+.styleTabs{display:flex;gap:4px;background:#f6eeec;border-radius:14px;padding:4px}
+.styleTabs button{flex:1;border:0;background:none;padding:7px 2px;border-radius:10px;font-size:12.5px}
+.styleTabs button.active{background:#fff;box-shadow:0 1px 4px #5722351a;color:#b63359}
+.stylePanel{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 2px;scrollbar-width:none}
+.stylePanel::-webkit-scrollbar{display:none}
+.stylePanel[hidden]{display:none}
+.stylePanel button{flex:none;padding:8px 12px;font-size:14px;border-radius:12px}
+.stylePanel .paperSw{width:64px;height:52px;padding:0 0 4px;display:flex;align-items:flex-end;justify-content:center;font-size:11px;background:repeating-linear-gradient(transparent 0 9px,var(--rule) 9px 10px),var(--bg);color:#6b5a60}
+.stylePanel .paperSw[data-k=night]{color:#ddd}
+.stylePanel .paperSw[data-k=grid]{background:repeating-linear-gradient(transparent 0 9px,var(--rule) 9px 10px),repeating-linear-gradient(90deg,transparent 0 9px,var(--rule) 9px 10px),var(--bg)}
+.stylePanel .inkSw{width:34px;height:34px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.stylePanel .active{outline:2px solid var(--g);outline-offset:1px}
+.stylePanel .inkSw.active{box-shadow:0 0 0 2px var(--g)}
+/* 書き出しのヒント・文字数 */
+.prompts{display:flex;gap:5px;overflow-x:auto;margin:10px 0 0;padding-bottom:2px;scrollbar-width:none;align-items:center}
+.prompts::-webkit-scrollbar{display:none}
+.prompts button{flex:none;padding:5px 10px;font-size:12px;border-radius:20px;background:#fff8f6;border-color:#efd6dc;color:#8a4a5e;font-weight:500}
+.noteFoot{justify-content:flex-end;margin:4px 0 0}
+.charCount{color:#a8999e;font-size:11px}
+.dateWd{margin-right:auto;color:#86716a;font-size:13px}
+.attach .thumb.main img{outline:3px solid var(--g);outline-offset:1px}
+.attach .thumb.main:after{content:'★';position:absolute;left:4px;bottom:2px;color:#fff;font-size:13px;text-shadow:0 1px 2px #0008}
+.attach .thumb img{cursor:pointer}
+.picTip{display:block;margin-top:6px;font-size:11px;color:#9a8a90}
+.note[data-paper=night] .dateInput{color:#eee;-webkit-text-fill-color:#eee;color-scheme:dark}
