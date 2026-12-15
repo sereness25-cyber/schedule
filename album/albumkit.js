@@ -75,6 +75,7 @@ function drawPhoto(c,i,im,scale){
  else if(frame==='deckle'){pad=Math.max(14,w*.06);ow=w+pad*2.6;oh=h+pad*2.6;c.save();shade(c,scale);c.fillStyle='#fbf8f0';c.fill(deckle(w,h,pad*1.3));c.restore()}
  else if(frame==='none'||frame==='corners'||frame==='tape'){c.save();shade(c,scale,.6);c.fillStyle='#0000';let p=shapePath2(shape,w,h);c.fillStyle='#fff';c.fill(p);c.restore()}
  c.save();c.translate(0,dy);c.clip(shapePath2(shape,w,h));let fr=fitRect(im.width,im.height,w,h,i.fit);c.drawImage(im,-w/2+fr.x,-h/2+fr.y,fr.w,fr.h);c.restore()
+ if(i.video){let r=Math.max(22,Math.min(w,h)*.11);c.save();c.translate(0,dy);c.fillStyle='#1b1419a8';c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();c.strokeStyle='#fffc';c.lineWidth=Math.max(2,r*.08);c.stroke();c.fillStyle='#fff';c.beginPath();c.moveTo(-r*.32,-r*.45);c.lineTo(r*.52,0);c.lineTo(-r*.32,r*.45);c.closePath();c.fill();c.restore()}
  if(frame==='corners'){let s=Math.max(26,w*.11);c.save();c.fillStyle=i.cc||'#2e2724';c.shadowColor='#0004';c.shadowBlur=3*scale;for(let [kx,ky] of [[-1,-1],[1,-1],[1,1],[-1,1]]){let x=kx*(w/2+s*.18),y=ky*(h/2+s*.18);c.beginPath();c.moveTo(x,y);c.lineTo(x-kx*s,y);c.lineTo(x,y-ky*s);c.closePath();c.fill()}c.restore();ow=w+s*.4;oh=h+s*.4}
  if(frame==='tape'){let tw=Math.max(90,w*.36);for(let [kx,r] of [[-1,-40],[1,40]]){c.save();c.translate(kx*w/2*.86,-h/2+tw*.02);c.rotate(r*Math.PI/180);drawTape(c,{size:tw,color:i.tc||'#e8b4bf',pattern:i.tp||'stripe'});c.restore()}oh=h+tw*.3}
  return [ow,oh]
