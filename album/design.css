@@ -143,3 +143,11 @@ dialog.maker label{margin:6px 0}
 #brand:active{opacity:.6}
 .hero+.intro{margin-top:28px}
 .samplesBox{display:block;margin-top:10px}
+.coverArt.framing{cursor:grab;touch-action:none}
+.coverArt.framing img{border:0!important;user-select:none;-webkit-user-select:none}
+.fitTip{text-align:center;margin:-12px 0 10px!important;font-size:12px}
+.framer{position:relative;overflow:hidden;width:min(100%,300px);margin:8px auto 12px;border-radius:8px;background:#eee;touch-action:none;cursor:grab;box-shadow:0 0 0 3px #fff,0 0 0 4px var(--line)}
+.framer img{user-select:none;-webkit-user-select:none;pointer-events:none}
+.pocketGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:6px 0}
+.pocketGrid button{padding:6px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;white-space:normal;font-size:10px;font-weight:500;background:#fbf8f5;line-height:1.3}
+.pocketGrid canvas{width:46px!important;margin:0!important;box-shadow:0 1px 3px #3a201830!important;border-radius:2px!important}

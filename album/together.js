@@ -12,7 +12,7 @@ function fbLoad(){return fbp??=(async()=>{
 
 const hash=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length.toString(36)}
 const pageJson=p=>JSON.stringify({bg:p.bg,pattern:p.pattern,paper:p.paper,tint:p.tint,items:p.items})
-const metaOf=b=>({title:b.title,color:b.color,theme:b.theme||0,styleId:b.styleId??null,photo:b.photo||null,photos:b.photos.filter(p=>!p.video).map(p=>({key:p.key,name:p.name||'',date:p.date||0}))})
+const metaOf=b=>({title:b.title,color:b.color,theme:b.theme||0,styleId:b.styleId??null,photo:b.photo||null,cover:b.cover||null,photos:b.photos.filter(p=>!p.video).map(p=>({key:p.key,name:p.name||'',date:p.date||0}))})
 const bookOf=id=>books.find(b=>b.together?.id===id)
 const myName=()=>{try{return localStorage.getItem('album.name')||''}catch{return ''}}
 const syncs=new Map()
@@ -60,9 +60,9 @@ async function doApply(id){
  if(order.some(p=>!s.pages.has(p))){return}
  let pages=order.map(p=>({...JSON.parse(s.pages.get(p)),pid:p})),videos=b.photos.filter(p=>p.video)
  let photos=[...(A.photos||[]).filter(p=>!videos.some(v=>v.key===p.key)),...videos]
- let next={title:A.title||b.title,color:A.color||b.color,theme:A.theme||0,styleId:A.styleId??undefined,photo:A.photo||null,photos,pages}
+ let next={title:A.title||b.title,color:A.color||b.color,theme:A.theme||0,styleId:A.styleId??undefined,photo:A.photo||null,cover:A.cover||undefined,photos,pages}
  if(!pages.length)next.pages=[{...blank(),pid:id()}]
- let same=JSON.stringify([next.title,next.color,next.theme,next.styleId,next.photo,next.photos,next.pages])===JSON.stringify([b.title,b.color,b.theme,b.styleId,b.photo,b.photos,b.pages])
+ let same=JSON.stringify([next.title,next.color,next.theme,next.styleId,next.photo,next.cover,next.photos,next.pages])===JSON.stringify([b.title,b.color,b.theme,b.styleId,b.photo,b.cover,b.photos,b.pages])
  let raw=new Map
  if(!same){const {F,db}=await fbLoad()
   let keys=new Set(refs([{...b,...next}]));for(let k of keys){if(images.has(k))continue
@@ -75,7 +75,7 @@ async function doApply(id){
  b.together.up=[...new Set([...(b.together.up||[]),...refs([{...b,...next}])])]
  let wasFresh=b.together.fresh;delete b.together.fresh;s.ready=true
  if(same&&!wasFresh){save();return}
- Object.assign(b,next);if(next.styleId===undefined)delete b.styleId
+ Object.assign(b,next);if(next.styleId===undefined)delete b.styleId;if(next.cover===undefined)delete b.cover
  await save(raw)
  if(!wasFresh&&A.byId&&fbp){let {uid}=await fbLoad();if(A.byId!==uid)status((A.by||'だれか')+'さんが「'+b.title+'」を更新しました')}
  if(a===b){historyList=[];future=[];if(inGallery)gallery(b);else if($('paper')){n=Math.min(n,b.pages.length-1);sel=-1;render()}}
