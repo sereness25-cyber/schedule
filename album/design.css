@@ -167,3 +167,4 @@ dialog.maker label{margin:6px 0}
 .diaryActs button{padding:9px 14px;font-size:13px}
 .diaryDel{max-width:640px;display:block;margin:18px auto 0}
 @media(max-width:720px){dialog.maker{padding:12px 14px}.makerCanvas{width:min(100%,40dvh,320px)!important}}
+.tip.flash{color:#a0476a;font-weight:600}

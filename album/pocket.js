@@ -5,7 +5,7 @@ function applyFit(img,im,W,H,st){let r=fitRect(im.naturalWidth||im.width,im.natu
 const dist=P=>Math.hypot(P[0][0]-P[1][0],P[0][1]-P[1][1]),mid=P=>P.length>1?[(P[0][0]+P[1][0])/2,(P[0][1]+P[1][1])/2]:P[0]
 
 // 指1本で位置、2本でつまんで拡大縮小
-function framer(box,info,st,onChange){
+function framer(box,info,st,onChange,onNoRoom){
  let pts=new Map,g=null
  box.style.touchAction='none'
  const start=()=>{let P=[...pts.values()];return {r:box.getBoundingClientRect(),z:st.z||1,x:st.x??.5,y:st.y??.5,d0:P.length>1?dist(P):0,m0:mid(P)}}
@@ -13,6 +13,8 @@ function framer(box,info,st,onChange){
  box.onpointermove=e=>{if(!pts.has(e.pointerId)||!g)return;pts.set(e.pointerId,[e.clientX,e.clientY]);let P=[...pts.values()],{iw,ih,W,H}=info(),z=g.z
   if(P.length>1&&g.d0)z=clamp(g.z*dist(P)/g.d0,1,5)
   let m=mid(P),s=Math.max(W/iw,H/ih)*z,ow=iw*s-W,oh=ih*s-H
+  // 枠と写真の形が同じで動かす余白がないときは、少し拡大して動かせるようにする
+  if(P.length===1&&ow<=.5&&oh<=.5&&Math.hypot(m[0]-g.m0[0],m[1]-g.m0[1])>6){z=g.z=Math.max(g.z,1.25);s=Math.max(W/iw,H/ih)*z;ow=iw*s-W;oh=ih*s-H;onNoRoom?.()}
   st.z=z;st.x=ow>.5?clamp(g.x-(m[0]-g.m0[0])*(W/g.r.width)/ow,0,1):.5;st.y=oh>.5?clamp(g.y-(m[1]-g.m0[1])*(H/g.r.height)/oh,0,1):.5;onChange(false)}
  box.onpointerup=box.onpointercancel=e=>{if(!pts.delete(e.pointerId))return;if(pts.size)g=start();else{g=null;onChange(true)}}
  box.onwheel=e=>{e.preventDefault();st.z=clamp((st.z||1)*(e.deltaY<0?1.08:1/1.08),1,5);onChange(true)}
@@ -20,14 +22,23 @@ function framer(box,info,st,onChange){
 
 // 写真の中の位置・ズームを決める画面（ページの写真・ポケットの写真）
 function cropMenu(i,aspect,title='写真の位置と大きさ'){
- menu(title);el(dlg,'p','tip','指でつまんで拡大・縮小、ドラッグで位置を合わせられます。')
- let im=images.get(i.src),box=row(dlg,'framer'),pic=el(box,'img');pic.src=im.src;pic.alt='';pic.draggable=false;box.style.aspectRatio=aspect
- let st={...(i.fit||{})},W=1000,H=1000/aspect
- const show=()=>applyFit(pic,im,W,H,st);show()
- framer(box,()=>({iw:im.width,ih:im.height,W,H}),st,()=>show())
- let r=row(dlg,'tools');btn(r,'元に戻す',()=>{st={};framer(box,()=>({iw:im.width,ih:im.height,W,H}),st,()=>show());show()});btn(r,'決定',()=>{dlg.close();change(()=>{if((st.z||1)<=1.001&&Math.abs((st.x??.5)-.5)<.002&&Math.abs((st.y??.5)-.5)<.002)delete i.fit;else i.fit={z:+(st.z||1).toFixed(3),x:+(st.x??.5).toFixed(3),y:+(st.y??.5).toFixed(3)}})},'primary')
+ menu(title);let tip=el(dlg,'p','tip','指でつまんで拡大・縮小、ドラッグで写真の位置を動かせます。')
+ let im=images.get(i.src),box=row(dlg,'framer'),pic=el(box,'img');pic.src=im.src;pic.alt='';pic.draggable=false
+ let st={...(i.fit||{})},ar=i.ar,W=1000,H
+ const info=()=>({iw:im.width,ih:im.height,W,H})
+ const show=()=>applyFit(pic,im,W,H,st)
+ const setAspect=v=>{aspect=v;box.style.aspectRatio=v;H=1000/v;show()}
+ setAspect(aspect)
+ framer(box,info,st,()=>show(),()=>{tip.textContent='写真が枠いっぱいなので、少し拡大しました。ドラッグで位置を動かせます。';tip.classList.add('flash')})
+ // 四角い写真は、枠の形を変えて切り抜ける
+ let shape=i.type==='photo'?(i.shape||(i.crop?'square':'rect')):''
+ if(shape==='rect'&&i.frame!=='polaroid'){el(dlg,'p','tip','枠の形');let fr=row(dlg,'tools frameShapes'),own=im.width/im.height
+  const opts=[['写真のまま',0],['横長',4/3],['ワイド',16/9],['縦長',3/4],['正方形',1]]
+  const paint=()=>{[...fr.children].forEach((b,j)=>b.classList.toggle('active',(opts[j][1]||0)===(ar||0)))}
+  for(let [n,v] of opts)btn(fr,n,()=>{ar=v||undefined;setAspect(v||own);paint()});paint()}
+ let r=row(dlg,'tools');btn(r,'元に戻す',()=>{for(let k in st)delete st[k];show()});btn(r,'決定',()=>{dlg.close();change(()=>{if(shape==='rect'){if(ar)i.ar=+ar.toFixed(4);else delete i.ar}if((st.z||1)<=1.001&&Math.abs((st.x??.5)-.5)<.002&&Math.abs((st.y??.5)-.5)<.002)delete i.fit;else i.fit={z:+(st.z||1).toFixed(3),x:+(st.x??.5).toFixed(3),y:+(st.y??.5).toFixed(3)}})},'primary')
 }
-function photoAspect(i){let im=images.get(i.src),shape=i.shape||(i.crop?'square':'rect');if(i.frame==='polaroid'&&!['rect','square'].includes(shape))shape='square';return shape==='rect'?im.width/im.height:1}
+function photoAspect(i){let im=images.get(i.src),shape=i.shape||(i.crop?'square':'rect');if(i.frame==='polaroid'&&!['rect','square'].includes(shape))shape='square';return shape==='rect'?(i.ar||im.width/im.height):1}
 
 // ---- ページの上でのピンチ（2本指で、選んだ素材の大きさと向きを変える）----
 const touches=new Map;let pinch=null

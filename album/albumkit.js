@@ -66,7 +66,7 @@ function shade(c,scale,k=1){c.shadowColor='#25160044';c.shadowBlur=14*scale*k;c.
 function drawPhoto(c,i,im,scale){
  let shape=i.shape||(i.crop?'square':'rect'),frame=i.frame||(i.border?'white':'none')
  if(frame==='polaroid'&&!['rect','square'].includes(shape))shape='square'
- let w=i.size,h=shape==='rect'?w*im.height/im.width:w,sx=0,sy=0,sw=im.width,sh=im.height
+ let w=i.size,h=shape==='rect'?(i.ar?w/i.ar:w*im.height/im.width):w,sx=0,sy=0,sw=im.width,sh=im.height
  if(shape!=='rect'){let z=Math.min(sw,sh);sx=(sw-z)/2;sy=(sh-z)/2;sw=sh=z}
  let pad=Math.max(10,w*.04),ow=w,oh=h,dy=0
  if(frame==='polaroid'){pad=w*.055;let bottom=w*.24;ow=w+pad*2;oh=h+pad+bottom;dy=-(bottom-pad)/2;c.save();shade(c,scale);c.fillStyle='#fffefa';c.fillRect(-ow/2,-oh/2,ow,oh);c.restore()
