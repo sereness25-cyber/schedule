@@ -81,8 +81,10 @@ function photoReader(b,photos,custom=false,first=0,host=null){
  let i=first,markKey='album.mark.'+b.id+(custom?':p':':f'),mark=0
  try{mark=+localStorage.getItem(markKey)||0}catch{}
  if(mark>length)mark=0
+ const BACK=length+1
  function page(k){
   let c=cv(1120,1400),ctx=c.getContext('2d')
+  if(k===BACK){backCover(c,b);return c}
   if(!k){cover(c,b);if(!b.photo&&source(b)){
    let im=new Image;im.onload=()=>{let x=205,y=281,w=740,h=647;ctx.fillStyle=b.color;ctx.fillRect(182,267,790,690);ctx.fillStyle='#fff8ea';ctx.fillRect(x-12,y-12,w+24,h+24);ctx.drawImage(im,0,0,im.width,im.height, x,y,w,h)};im.src=source(b)
   }return c}
@@ -104,26 +106,26 @@ function photoReader(b,photos,custom=false,first=0,host=null){
  let stage=row(box,'leafStage'),nav=row(box,'row readNav')
  let prev=btn(nav,'‹ 前へ',()=>shift(-1)),counter=el(nav,'small'),next=btn(nav,'開く ›',()=>shift(1),'primary')
  counter.setAttribute('aria-live','polite')
- let range=el(box,'input');range.type='range';range.min=0;range.max=length;range.ariaLabel='ページ移動'
+ let range=el(box,'input');range.type='range';range.min=0;range.max=BACK;range.ariaLabel='ページ移動'
  let foot=row(box,'readFoot')
  btn(foot,'表紙',()=>show(0),'ghost')
  if(mark&&!first)btn(foot,'🔖 しおりのページへ',()=>show(mark),'markBtn');else el(foot,'span','readTip','左右にスワイプでめくる')
- btn(foot,'最後へ',()=>show(length),'ghost')
+ btn(foot,'裏表紙',()=>show(BACK),'ghost')
  range.onchange=()=>show(+range.value)
  function show(k,ready){
-  if(!live()||k<0||k>length)return
+  if(!live()||k<0||k>BACK)return
   shift?.cancel();i=k
   let sheet=ready||page(i);sheet.className='paperFront';stage.replaceChildren(sheet)
-  if(i&&!custom&&photos[i-1].video)movieControl(stage,photos[i-1])
-  if(i&&custom){
+  if(i&&i<=length&&!custom&&photos[i-1].video)movieControl(stage,photos[i-1])
+  if(i&&i<=length&&custom){
    let clips=b.pages[i-1].items.map(t=>b.photos.find(p=>p.video&&p.key===t.src)).filter(Boolean)
    if(clips.length){let links=row(stage,'clipLinks');clips.forEach((p,j)=>btn(links,'▶ 動画 '+(j+1),()=>{movieControl(stage,p);let play=stage.querySelector('.playMovie');play.click();play.remove()}))}
   }
-  if(i){mark=i;try{localStorage.setItem(markKey,i)}catch{}el(stage,'i','ribbon')}
-  shift=turnable(sheet,length+1,i,page,show)
-  prev.disabled=!i;next.disabled=i===length;next.textContent=i?'次へ ›':'開く ›'
-  counter.textContent=i?i+' / '+length:'表紙　·　'+length+'ページ';range.value=i
-  foot.firstChild.disabled=!i;foot.lastChild.disabled=i===length
+  if(i&&i<=length){mark=i;try{localStorage.setItem(markKey,i)}catch{}el(stage,'i','ribbon')}
+  shift=turnable(sheet,BACK+1,i,page,show)
+  prev.disabled=!i;next.disabled=i===BACK;next.textContent=i?'次へ ›':'開く ›'
+  counter.textContent=i===BACK?'裏表紙':i?i+' / '+length:'表紙　·　'+length+'ページ';range.value=i
+  foot.firstChild.disabled=!i;foot.lastChild.disabled=i===BACK
  }
  const key=e=>{if(e.target.tagName==='INPUT')return;if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();shift(e.key==='ArrowLeft'?-1:1)}}
  if(host){const onKey=e=>{if(!host.isConnected){removeEventListener('keydown',onKey);return}if(!dlg.open)key(e)};addEventListener('keydown',onKey)}

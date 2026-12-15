@@ -183,3 +183,19 @@ dialog.maker label{margin:6px 0}
 .albumHead.slim small{margin-top:2px}
 .albumHead.slim .primary,.albumHead.slim .shareBtn{padding:8px 12px;font-size:13px}
 .inlineReader .readNav{margin:12px auto 2px}
+/* 表紙の写真の上の文字・表表紙／裏表紙の切りかえ */
+.coverArt{container-type:inline-size}
+.coverArt .coverTitle{position:absolute;left:6%;right:6%;z-index:3;text-align:center;font:700 10.5cqw/1.25 "Kaisei Decol",serif;color:#fffdf6;text-shadow:0 1px 3px #000a,0 0 14px #0007;overflow-wrap:anywhere;pointer-events:none;letter-spacing:.04em}
+.coverArt .coverTitle.t-bottom{bottom:8%}
+.coverArt .coverTitle.t-top{top:7%}
+.coverArt .coverTitle.t-middle{top:50%;transform:translateY(-50%)}
+.coverArt:not(.personal) .coverTitle.t-bottom{bottom:16%}
+.coverArt:not(.personal) .coverTitle{font-size:8cqw}
+.sample .coverTitle{display:none}
+.sideRow{justify-content:flex-start;gap:12px;margin:0 0 10px}
+.sideRow select{font-size:15px;font-weight:600;padding:9px 14px}
+.sideTip{color:#8a7a80}
+.posRow{justify-content:flex-start;gap:10px;margin:10px 0 0}
+.posRow .tabs button{padding:6px 12px;font-size:13px}
+.preview.backSide .coverArt{border-radius:14px 5px 5px 14px}
+.coverArt:has(.coverTitle.t-bottom) em{display:none}

@@ -53,6 +53,7 @@ async function albumImages(b){
  await add(await coverCanvas(b),0)
  if(b.pages.some(p=>p.items.length)){let i=0;for(let p of b.pages.slice(0,40)){let c=cv(1200,1500);draw(c,p);await add(c,++i)}}
  else{let i=0;for(let p of b.photos.filter(p=>!p.video).slice(0,40))await add(await printPhoto(p.key,i+1),++i)}
+ if(b.back){let c=cv(1200,1500);await backCover(c,b);await add(c,out.length)}
  return out
 }
 
