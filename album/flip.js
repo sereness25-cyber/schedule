@@ -27,7 +27,7 @@ function turnable(sheet,total,index,makeNext,show){
  function move(d,commit=true,manual=false){
   if(dead||busy||start||!valid(d))return
   if(reduced){if(commit)show(index+d);return}
-  const from=d===dir?progress:0,to=commit?1:0,begin=performance.now(),duration=manual?110+200*Math.abs(to-from):390
+  const from=d===dir?progress:0,to=commit?1:0,begin=performance.now(),duration=manual?100+180*Math.abs(to-from):320
   busy=true
   function frame(now){
    if(dead||!sheet.isConnected){clean();return}
@@ -41,7 +41,8 @@ function turnable(sheet,total,index,makeNext,show){
   frameId=requestAnimationFrame(frame)
  }
  move.cancel=()=>{dead=true;start=null;cancelAnimationFrame(frameId);clean()}
- sheet.draggable=false;sheet.style.touchAction='pan-y pinch-zoom'
+ sheet.draggable=false;sheet.style.touchAction='pan-y pinch-zoom';sheet.style.webkitUserSelect='none';sheet.style.userSelect='none'
+ sheet.addEventListener('touchmove',e=>{if(start&&start.axis==='x'&&e.cancelable)e.preventDefault()},{passive:false})
  sheet.onpointerdown=e=>{
   if(dead||!e.isPrimary||busy||start||e.button!==0)return
   let r=sheet.getBoundingClientRect()
@@ -52,7 +53,7 @@ function turnable(sheet,total,index,makeNext,show){
   if(!start||start.id!==e.pointerId)return
   let dx=start.x-e.clientX,dy=start.y-e.clientY,ax=Math.abs(dx),ay=Math.abs(dy)
   start.max=Math.max(start.max,ax,ay)
-  if(!start.axis&&start.max>=8)start.axis=ax>ay?'x':'y'
+  if(!start.axis&&start.max>=6)start.axis=ax>ay*.7?'x':'y'
   if(start.axis!=='x')return
   const d=Math.sign(dx);start.last=dx
   if(!valid(d)||ax<3){clean();return}
@@ -64,12 +65,12 @@ function turnable(sheet,total,index,makeNext,show){
   if(e.type!=='pointerup'){if(dir)move(dir,false,true);return}
   let dx=s.x-e.clientX,dy=s.y-e.clientY,ax=Math.abs(dx),dt=performance.now()-s.t
   if(Math.max(s.max,ax,Math.abs(dy))<8){
-   if(dt<450){if(s.edge<.30)move(-1);else if(s.edge>.70)move(1)}
+   if(dt<500){if(s.edge<.35)move(-1);else if(s.edge>.65)move(1)}
    return
   }
   let d=Math.sign(dx)
-  if(s.axis==='y'||!valid(d)||ax<Math.abs(dy)||dir&&dir!==d){if(dir)move(dir,false,true);return}
-  const commit=ax>Math.min(s.width*.22,92)||(dt<280&&ax>=32&&ax>=s.max*.8)
+  if(s.axis==='y'||!valid(d)||ax<Math.abs(dy)*.7||dir&&dir!==d){if(dir)move(dir,false,true);return}
+  const commit=ax>Math.min(s.width*.14,56)||(dt<380&&ax>=18&&ax>=s.max*.6)
   if(commit||dir)move(d,commit,true)
  }
  return move
