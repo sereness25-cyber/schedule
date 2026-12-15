@@ -93,6 +93,7 @@ function clear(){if(url)URL.revokeObjectURL(url);url=null}
 dlg.className='viewer';dlg.onclose=()=>{clear();serial++;dlg.className='';dlg.onclose=null}
 async function paint(){let turn=++serial;clear();let p=data[j];menu((j+1)+' / '+data.length);let stage=row(dlg,'leafStage'),im=el(stage,'img');im.alt=p.name;im.src=images.get(p.key).src
 let step=turnable(im,data.length,j,k=>{let pic=new Image;pic.src=images.get(data[k].key).src;return pic},k=>{j=k;paint()})
+im.style.touchAction='none'
 let r=row(dlg);btn(r,'‹ 前へ',()=>step(-1)).disabled=!j;el(r,'small','',p.date?new Date(p.date).toLocaleDateString('ja-JP')+' 追加':'以前の写真');btn(r,'次へ ›',()=>step(1)).disabled=j===data.length-1
 let actions=row(dlg,'tools');if(!ro(b))btn(actions,'表紙にする',async()=>{b.photo=p.key;delete b.styleId;await save();dlg.close();gallery(b)});if(!p.video)btn(actions,'シールにする',()=>stickerMaker(p.key,()=>{dlg.close();status('マイシールに追加しました。ページ編集の「シール」から貼れます')}));let out=btn(actions,'取り出す',()=>{});out.disabled=true
 if(!ro(b))btn(actions,'削除',async()=>{if(!confirm('このアルバムの写真・動画一覧から削除しますか？ 端末の元ファイルや編集済みページは残ります。'))return;let prev=b.photos,cover=b.photo;b.photos=prev.filter(v=>v!==p);if(cover===p.key)b.photo=b.photos[0]?.key||null;if(!await save()){b.photos=prev;b.photo=cover;alert('削除できませんでした。')}dlg.close();gallery(b)},'danger')
