@@ -139,3 +139,7 @@ dialog.maker label{margin:6px 0}
 .leafStage.turning .ribbon{visibility:hidden}
 .markBtn{color:#b0304f!important;font-weight:700}
 .tapeGrid canvas,.stickerGrid canvas{width:100%!important;max-width:120px;height:auto;margin:0!important;box-shadow:none!important;border-radius:0!important}
+#brand{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:12px}
+#brand:active{opacity:.6}
+.hero+.intro{margin-top:28px}
+.samplesBox{display:block;margin-top:10px}
