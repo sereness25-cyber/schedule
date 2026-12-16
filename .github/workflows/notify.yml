@@ -9,6 +9,9 @@ on:
         description: 'テスト通知を送る'
         type: boolean
         default: false
+permissions:
+  contents: read
+  actions: write
 concurrency:
   group: notify
   cancel-in-progress: false
@@ -31,3 +34,8 @@ jobs:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
           TEST: ${{ inputs.test }}
+      - name: 購読カレンダーも更新する（中身が変わった時だけ公開されます）
+        if: always()
+        run: gh workflow run pages.yml --ref main -R "$GITHUB_REPOSITORY" || echo "カレンダーの更新を呼べませんでした"
+        env:
+          GH_TOKEN: ${{ github.token }}

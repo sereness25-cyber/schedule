@@ -1,6 +1,6 @@
 # スケジュール帳：サイトを公開する（購読カレンダーも一緒に作る）
 # ・main にプッシュした時 … いつも公開
-# ・30分ごと … 購読カレンダーの中身が変わった時（または公開中のものから消えた時）だけ公開し直す
+# ・30分ごと／通知（5分ごと）のあと … 購読カレンダーの中身が変わった時（または公開中のものから消えた時）だけ公開し直す
 # ※ Settings → Pages → Source を「GitHub Actions」にすると、この公開だけになります。
 #   カレンダーのファイルはリポジトリには入らず、公開サイトにだけ置かれます。
 name: pages
@@ -48,7 +48,7 @@ jobs:
         run: |
           mkdir -p _site/cal && echo "${{ steps.build.outputs.hash }}" > _site/cal/state.txt
           live="$(curl -fsSL --max-time 20 "https://sereness25-cyber.github.io/schedule/cal/state.txt?t=$(date +%s)" || true)"
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$live" = "${{ steps.build.outputs.hash }}" ]; then
+          if [ "${{ github.event_name }}" != "push" ] && [ "$live" = "${{ steps.build.outputs.hash }}" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"; echo "カレンダーは公開中のものと同じなので、公開し直しません"
           fi
       - if: steps.same.outputs.skip != 'true'
