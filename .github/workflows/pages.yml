@@ -1,7 +1,7 @@
 # スケジュール帳：サイトを公開する（購読カレンダーも一緒に作る）
 # ・main にプッシュした時 … いつも公開
-# ・30分ごと … 購読カレンダーの中身が変わった時だけ公開し直す
-# ※ 使うには、リポジトリの Settings → Pages → Source を「GitHub Actions」にします。
+# ・30分ごと … 購読カレンダーの中身が変わった時（または公開中のものから消えた時）だけ公開し直す
+# ※ Settings → Pages → Source を「GitHub Actions」にすると、この公開だけになります。
 #   カレンダーのファイルはリポジトリには入らず、公開サイトにだけ置かれます。
 name: pages
 on:
@@ -43,18 +43,13 @@ jobs:
           echo "hash=$( (find _site/cal -type f -name '*.ics' -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum) | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
-      - name: 前回公開したカレンダーの印を読む
-        if: github.event_name == 'schedule'
-        uses: actions/cache/restore@v4
-        with:
-          path: .calstate
-          key: cal-last-none
-          restore-keys: cal-last-
-      - name: 前回と同じか調べる
+      - name: 公開中のカレンダーと同じか調べる
         id: same
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(cat .calstate/hash 2>/dev/null)" = "${{ steps.build.outputs.hash }}" ]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"; echo "カレンダーは前回と同じなので、公開し直しません"
+          mkdir -p _site/cal && echo "${{ steps.build.outputs.hash }}" > _site/cal/state.txt
+          live="$(curl -fsSL --max-time 20 "https://sereness25-cyber.github.io/schedule/cal/state.txt?t=$(date +%s)" || true)"
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$live" = "${{ steps.build.outputs.hash }}" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"; echo "カレンダーは公開中のものと同じなので、公開し直しません"
           fi
       - if: steps.same.outputs.skip != 'true'
         uses: actions/upload-pages-artifact@v3
@@ -63,11 +58,3 @@ jobs:
       - if: steps.same.outputs.skip != 'true'
         id: deploy
         uses: actions/deploy-pages@v4
-      - if: steps.same.outputs.skip != 'true'
-        run: mkdir -p .calstate && echo "${{ steps.build.outputs.hash }}" > .calstate/hash
-      - if: steps.same.outputs.skip != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: .calstate
-          key: cal-last-${{ github.run_id }}-${{ github.run_attempt }}
-        continue-on-error: true
