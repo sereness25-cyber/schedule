@@ -1,0 +1,73 @@
+# スケジュール帳：サイトを公開する（購読カレンダーも一緒に作る）
+# ・main にプッシュした時 … いつも公開
+# ・30分ごと … 購読カレンダーの中身が変わった時だけ公開し直す
+# ※ 使うには、リポジトリの Settings → Pages → Source を「GitHub Actions」にします。
+#   カレンダーのファイルはリポジトリには入らず、公開サイトにだけ置かれます。
+name: pages
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: notify/package-lock.json
+      - run: npm ci --omit=dev
+        working-directory: notify
+      - name: サイトとカレンダーを用意
+        id: build
+        run: |
+          mkdir -p _site
+          rsync -a --exclude='.git' --exclude='.github' --exclude='notify' --exclude='_site' ./ _site/
+          touch _site/.nojekyll
+          node notify/cal.mjs _site
+          echo "hash=$( (find _site/cal -type f -name '*.ics' -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum) | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+      - name: 前回公開したカレンダーの印を読む
+        if: github.event_name == 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .calstate
+          key: cal-last-none
+          restore-keys: cal-last-
+      - name: 前回と同じか調べる
+        id: same
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(cat .calstate/hash 2>/dev/null)" = "${{ steps.build.outputs.hash }}" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"; echo "カレンダーは前回と同じなので、公開し直しません"
+          fi
+      - if: steps.same.outputs.skip != 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - if: steps.same.outputs.skip != 'true'
+        id: deploy
+        uses: actions/deploy-pages@v4
+      - if: steps.same.outputs.skip != 'true'
+        run: mkdir -p .calstate && echo "${{ steps.build.outputs.hash }}" > .calstate/hash
+      - if: steps.same.outputs.skip != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .calstate
+          key: cal-last-${{ github.run_id }}-${{ github.run_attempt }}
+        continue-on-error: true

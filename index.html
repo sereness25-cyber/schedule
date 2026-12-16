@@ -524,6 +524,7 @@ body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);
 @media(max-width:600px){body:not(.docked) .bakbar{bottom:calc(74px + env(safe-area-inset-bottom,0px))}}
 .pushbox{display:grid;gap:8px;background:var(--paper);border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px}
 .pushbox p{margin:0;color:var(--sub)}.pushbox small{color:var(--sub);font-size:12px}
+.feedCol{display:grid;gap:8px}.feedCol[hidden]{display:none}
 .pushbox .row{display:flex;gap:8px;flex-wrap:wrap}.pushbox label{display:flex;gap:8px;align-items:center}
 </style>
 
@@ -627,8 +628,25 @@ body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);
     <label>毎朝のまとめ <select id="morning"><option value="">送らない</option><option>05:00</option><option>05:30</option><option>06:00</option><option>06:30</option><option>07:00</option><option>07:30</option><option>08:00</option><option>08:30</option><option>09:00</option><option>10:00</option></select></label>
     <small>※ 時間は数分〜15分ほど遅れることがあります。予定ごとの通知は、予定を開いて「🔔 通知」で選べます。</small>
   </div>
+  <div class="pushbox" id="feedBox">
+    <b>🔄 iPhoneのカレンダーに自動で反映</b>
+    <p id="feedMsg">アプリで予定を足したり直したりすると、iPhoneのカレンダーにも自動で反映されます（購読カレンダー）。</p>
+    <div id="feedNew" class="feedCol">
+      <label><input type="checkbox" id="feedShift"> 勤務も入れる</label>
+      <label><input type="checkbox" id="feedTodo"> 期限のあるToDoも入れる</label>
+      <div class="row"><button class="btn solid" id="feedMake">購読用のURLを作る</button></div>
+    </div>
+    <div id="feedOn" class="feedCol" hidden>
+      <a class="btn solid" id="feedLink" href="#" style="text-align:center;text-decoration:none">📅 iPhoneのカレンダーに登録</a>
+      <input id="feedUrl" readonly aria-label="購読用のURL" style="font-size:12px;padding:8px;border-radius:8px;border:1px solid var(--line,#ddd);width:100%;box-sizing:border-box">
+      <div class="row"><button class="btn" id="feedCopy">URLをコピー</button><button class="btn" id="feedRenew">URLを作り直す</button><button class="btn" id="feedStop">やめる</button></div>
+      <label><input type="checkbox" id="feedShift2"> 勤務も入れる</label>
+      <label><input type="checkbox" id="feedTodo2"> 期限のあるToDoも入れる</label>
+    </div>
+    <small id="feedNote">※ 反映まで30分〜数時間かかります（iPhone側の更新のタイミングによります）。<br>※ このURLを知っている人は予定を見られます。人に送らないでください。見られたかもと思ったら「URLを作り直す」を押してください。<br>※ カレンダーから予定を直すことはできません。直す時はこのアプリで。</small>
+  </div>
   <div class="ics" id="icsBox">
-    <p style="margin:0"><b style="color:var(--ink)">iPhoneのカレンダーにも送れます</b>（通知つきで登録されます）。</p>
+    <p style="margin:0"><b style="color:var(--ink)">1回だけ送る</b>（通知つきで登録されます。あとで直しても反映されません）。</p>
     <label><input type="checkbox" id="icsAll"> 通知のない予定も一緒に送る</label>
     <label><input type="checkbox" id="icsShift"> 勤務も一緒に送る</label>
     <button class="btn solid" id="icsBtn">📅 カレンダーに送る（.ics）</button>
@@ -852,7 +870,7 @@ const hours = t => { if (!t.start || !t.end) return 0; const [a, b] = [t.start, 
 const ymOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
 
 /* ---------- 保存（アカウントに非公開で保存。使えない時はこの端末に保存） ---------- */
-let coll = null, mode = 'local';
+let coll = null, mode = 'local', feed = null;
 const dirty = new Set(); let flushT = null;
 const LKEY = 'schedule.v1';
 const setSave = t => { $('save').textContent = t; };
@@ -885,7 +903,7 @@ async function connect(){
       clearTimeout(timer);
       const wasLocal = mode !== 'db'; mode = 'db';
       if (snap.empty && wasLocal && (Object.keys(S.events).length || Object.keys(S.todos).length || Object.keys(S.notes || {}).length || Object.keys(S.shifts).length || Object.keys(S.memos).length)){ migrate(); return; }
-      const ev = {}, sh = {}, mm = {}, td = {}, nt = {}, im = {}, pw = {}; let vlt = null, types = null, prefs = null;
+      const ev = {}, sh = {}, mm = {}, td = {}, nt = {}, im = {}, pw = {}; let vlt = null, types = null, prefs = null; feed = null;
       for (const d of snap.docs){ const x = d.data() || {};
         if (x.kind === 'event') ev[d.id] = { id:d.id, date:String(x.date), time:String(x.time || ''), end:String(x.end || ''), remind:x.remind === undefined || x.remind === null ? '' : String(x.remind), repeat:String(x.repeat || ''), until:String(x.until || ''), skip:Array.isArray(x.skip) ? x.skip.map(String) : [], title:String(x.title || ''), color:String(x.color || COLORS[5]) };
         else if (x.kind === 'shifts' && !dirty.has(x.month)){ for (const [dd, v] of Object.entries(x.days || {})) sh[`${x.month}-${dd}`] = String(v); for (const [dd, v] of Object.entries(x.memos || {})) mm[`${x.month}-${dd}`] = String(v); }
@@ -895,7 +913,9 @@ async function connect(){
         else if (x.kind === 'vault') vlt = { salt:String(x.salt || ''), iter:Number(x.iter) || 310000, iv:String(x.iv || ''), ct:String(x.ct || '') };
         else if (x.kind === 'img') im[d.id] = { id:d.id, note:String(x.note || ''), data:String(x.data || ''), created:Number(x.created) || 0 };
         else if (x.kind === 'types' && Array.isArray(x.list)) types = x.list;
-        else if (x.kind === 'prefs') prefs = x; }
+        else if (x.kind === 'prefs') prefs = x;
+        else if (x.kind === 'calfeed' && /^[a-z0-9]{24,64}$/.test(x.token || '')) feed = { token:x.token, shift:!!x.shift, todo:!!x.todo }; }
+      if (!$('m-rem').hidden) feedState();
       for (const m of dirty){ for (const [k, v] of Object.entries(S.shifts)) if (k.startsWith(m)) sh[k] = v; for (const [k, v] of Object.entries(S.memos)) if (k.startsWith(m)) mm[k] = v; }
       if (wasLocal && !snap.empty){ try { const j = localStorage.getItem(LKEY); if (j) localStorage.setItem('schedule.v1.beforeLogin', j); } catch {} }
       S.events = ev; S.shifts = sh; S.memos = mm; S.todos = td;
@@ -2096,9 +2116,33 @@ async function pushOffFn(){
   try { const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (sub){ write(subId(sub.endpoint), null); await sub.unsubscribe(); } } catch {}
   pushState();
 }
+// ---- 購読カレンダー（iPhoneのカレンダーに自動で反映） ----
+const FEED_BASE = 'sereness25-cyber.github.io/schedule/cal/';
+function feedState(){
+  const on = !!(fbUserInfo && feed), url = on ? 'https://' + FEED_BASE + feed.token + '.ics' : '';
+  $('feedNew').hidden = on; $('feedOn').hidden = !on; $('feedNote').hidden = !fbUserInfo;
+  $('feedMake').textContent = fbUserInfo ? '購読用のURLを作る' : 'Googleでログインする';
+  $('feedMsg').textContent = !fbUserInfo ? '使うには、先に「Googleでログイン」してください（予定をアカウントに保存して、そこからカレンダーを作ります）。'
+    : on ? '✅ 購読用のURLができています。下のボタンでiPhoneのカレンダーに登録してください（1回だけでOK）。'
+    : 'アプリで予定を足したり直したりすると、iPhoneのカレンダーにも自動で反映されます（購読カレンダー）。';
+  if (on){ $('feedLink').href = 'webcal://' + FEED_BASE + feed.token + '.ics'; $('feedUrl').value = url; $('feedShift2').checked = feed.shift; $('feedTodo2').checked = feed.todo; }
+}
+function feedToken(){ const b = crypto.getRandomValues(new Uint8Array(16)); return Array.from(b, x => x.toString(36).padStart(2, '0')).join('').slice(0, 32); }
+function feedSave(f){ feed = f; write('calfeed', f ? { kind:'calfeed', ...f, updated:Date.now() } : null); feedState(); }
+$('feedMake').onclick = () => {
+  if (!fbUserInfo){ closeAll(); fbLogin(); return; }
+  if (mode !== 'db'){ $('feedMsg').textContent = 'アカウントにつながるまで、少し待ってからもう一度押してください。'; return; }
+  feedSave({ token:feedToken(), shift:$('feedShift').checked, todo:$('feedTodo').checked });
+  $('feedMsg').textContent = '✅ URLを作りました。準備に30分ほどかかるので、少したってから「📅 iPhoneのカレンダーに登録」を押してください。';
+};
+$('feedCopy').onclick = async () => { try { await navigator.clipboard.writeText($('feedUrl').value); toast('URLをコピーしました', true); } catch { $('feedUrl').select(); toast('URLを長押ししてコピーしてください', true); } };
+$('feedRenew').onclick = e => twoStep(e.target, 'もう一度押すと作り直します', () => { feedSave({ ...feed, token:feedToken() }); $('feedMsg').textContent = '✅ 新しいURLにしました。前のURLは30分ほどで見られなくなります。iPhoneのカレンダーは、前のものを消して登録し直してください。'; });
+$('feedStop').onclick = e => twoStep(e.target, 'もう一度押すとやめます', () => { feedSave(null); $('feedMsg').textContent = 'やめました。30分ほどでURLは見られなくなります。iPhoneでは「設定」→「カレンダー」→「アカウント」→「照会するカレンダー」から消してください。'; });
+$('feedShift2').onchange = e => feedSave({ ...feed, shift:e.target.checked });
+$('feedTodo2').onchange = e => feedSave({ ...feed, todo:e.target.checked });
 $('pushBtn').onclick = pushOn; $('pushOff').onclick = pushOffFn;
 $('morning').onchange = e => { S.prefs.morning = e.target.value; queue('prefs'); };
-document.querySelector('[data-m="m-rem"]').addEventListener('click', () => pushState());
+document.querySelector('[data-m="m-rem"]').addEventListener('click', () => { pushState(); feedState(); });
 // ログイン中で通知がまだなら、一度だけ案内
 fbReady.then(() => setTimeout(async () => {
   if (!fbUserInfo || !('PushManager' in window) || !standalone()) return;
