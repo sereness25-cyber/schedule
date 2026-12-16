@@ -230,10 +230,11 @@ form.add #f-title{flex:1 1 100%}
 .bell{flex:1 1 100%;display:flex;align-items:center;gap:8px;font-size:14px}
 .bell .lb{font-weight:700;color:var(--ink);white-space:nowrap}
 .bell select{flex:1;color:var(--ink)}
-.alarm{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:20;width:min(420px,calc(100% - 24px));background:var(--sheetc);border:2px solid var(--shu);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:12px 12px 12px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.alarm{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:40;width:min(420px,calc(100% - 24px));background:var(--sheetc);border:2px solid var(--shu);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:12px 12px 12px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
 @media(prefers-reduced-motion:no-preference){.alarm:not([hidden]){animation:ring .5s ease-out}}
 @keyframes ring{0%{transform:translate(-50%,-30px);opacity:0}60%{transform:translate(-50%,4px)}}
 .alarm .ic{font-size:28px}
+.alBtns{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.alBtns .btn{flex:1 1 auto;white-space:nowrap}
 .alarm b{display:block;font-size:17px;font-family:var(--hand);font-weight:600}
 .alarm small{color:var(--sub);font-size:13px;font-family:Outfit,"Zen Kaku Gothic New",sans-serif}
 .todov{border-top:1.5px solid var(--ink);padding-top:10px;display:grid;gap:12px}
@@ -722,6 +723,7 @@ body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);
         <div class="trange"><span class="lb">時間</span><input type="time" id="f-time" aria-label="開始時刻"><span>〜</span><input type="time" id="f-end" aria-label="終了時刻"><button type="button" id="f-allday" aria-pressed="true">終日</button></div>
         <div class="rep"><span class="lb">繰り返し</span><select id="f-rep" aria-label="繰り返し"></select><label id="f-untilW" hidden>いつまで<input type="date" id="f-until" aria-label="繰り返しの終わりの日（空ならずっと）"></label><span class="note" id="f-note" hidden>「いつまで」が空なら、ずっと続きます</span></div>
         <div class="bell"><span class="lb">🔔 通知</span><select id="f-rem" aria-label="通知"></select></div>
+        <div class="bell"><span class="lb">🔔 もう1回</span><select id="f-rem2" aria-label="2回目の通知"></select></div>
         <div class="scope" id="f-scope" role="radiogroup" aria-label="変更する範囲" hidden><span class="lb">どの回を？</span><label><input type="radio" name="sc" value="one" checked><span>この日だけ</span></label><label><input type="radio" name="sc" value="after"><span>この日以降</span></label><label><input type="radio" name="sc" value="all"><span>すべての回</span></label></div>
         <div class="mv" id="mvRow" hidden><span class="lb">別の日へ</span><input type="date" id="mvDate" aria-label="コピー・移動する日"><button type="button" class="btn" id="mvCopy">📋 コピー</button><button type="button" class="btn" id="mvMove">➡️ 移動</button></div>
         <div class="cols" id="f-colors" role="radiogroup" aria-label="色"></div>
@@ -737,7 +739,7 @@ body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);
     </div>
   </div>
 </div>
-<div class="alarm" id="alarm" role="alert" hidden><span class="ic" aria-hidden="true">🔔</span><span><b id="alTitle"></b><small id="alWhen"></small></span><button class="btn solid" id="alOk">OK</button></div>
+<div class="alarm" id="alarm" role="alert" hidden><span class="ic" aria-hidden="true">🔔</span><span><b id="alTitle"></b><small id="alWhen"></small></span><button class="btn solid" id="alOk">OK</button><div class="alBtns"><button class="btn sm" data-snz="10">⏰ 10分後</button><button class="btn sm" data-snz="60">⏰ 1時間後</button><button class="btn sm" data-snz="tm">⏰ 明日の朝</button><button class="btn sm solid" id="alDone" hidden>✓ 完了</button></div></div>
 <div class="bakbar" id="bakBar" role="status" hidden><span id="bakTx"></span><button class="go" id="bakGo"></button><button class="x" id="bakX" aria-label="閉じる">×</button></div>
 <input type="file" id="bakIn" accept=".json,application/json" hidden>
 <div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="undo">元に戻す</button></div>
@@ -831,7 +833,7 @@ function holidays(y){
 const holi = k => holidays(+k.slice(0, 4))[k];
 
 /* ---------- 状態 ---------- */
-const S = { events:{}, shifts:{}, memos:{}, todos:{}, notes:{}, imgs:{}, pws:{}, vault:null, types:DEFAULT_TYPES.map(t => ({...t})), prefs:{ weekStart:0 } };
+const S = { snz:{}, events:{}, shifts:{}, memos:{}, todos:{}, notes:{}, imgs:{}, pws:{}, vault:null, types:DEFAULT_TYPES.map(t => ({...t})), prefs:{ weekStart:0 } };
 const today = ymd(new Date());
 let cur = new Date(); cur = new Date(cur.getFullYear(), cur.getMonth(), 1);
 let sel = null;          // 日付パネルで開いている日
@@ -862,9 +864,10 @@ const evsOn = k => Object.values(S.events).filter(e => occurs(e, k)).sort((a, b)
 const REP = k => { const d = parse(k); return [['', 'しない'], ['daily', '毎日'], ['weekdays', '平日（月〜金）'], ['weekly', `毎週 ${WK[d.getDay()]}曜`], ['biweekly', `隔週 ${WK[d.getDay()]}曜`], ['monthly', `毎月 ${d.getDate()}日`], ['yearly', `毎年 ${d.getMonth() + 1}/${d.getDate()}`]]; };
 const REM_T = [['', 'なし'], ['0', '時間ちょうど'], ['5', '5分前'], ['10', '10分前'], ['15', '15分前'], ['30', '30分前'], ['45', '45分前'], ['60', '1時間前'], ['90', '1時間半前'], ['120', '2時間前'], ['180', '3時間前'], ['360', '6時間前'], ['1440', '前日の同じ時間'], ['2880', '2日前の同じ時間']];
 const REM_A = [['', 'なし'], ['-360', '当日の朝 6:00'], ['-420', '当日の朝 7:00'], ['-480', '当日の朝 8:00'], ['-540', '当日の朝 9:00'], ['-600', '当日の 10:00'], ['-720', '当日の昼 12:00'], ['360', '前日の 18:00'], ['240', '前日の夜 20:00'], ['180', '前日の夜 21:00'], ['120', '前日の夜 22:00'], ['1080', '前日の朝 7:00'], ['2520', '2日前の夜 20:00']];
-const remText = e => { if (e.remind === '' || e.remind == null) return ''; const t = (e.time ? REM_T : REM_A).find(r => r[0] === String(e.remind)); return t ? t[1] : ''; };
+const remsOf = e => [...new Set([e.remind, e.remind2].filter(r => r !== '' && r != null && (e.time ? REM_T : REM_A).some(x => x[0] === String(r))).map(String))];
+const remText = e => remsOf(e).map(r => (e.time ? REM_T : REM_A).find(x => x[0] === r)[1]).join('・');
 const startAt = (e, k) => { const d = parse(k); if (e.time){ const [h, m] = e.time.split(':').map(Number); d.setHours(h, m); } return d; };
-const fireAt = (e, k) => new Date(startAt(e, k).getTime() - Number(e.remind) * 60000);
+const fireAt = (e, k, r = e.remind) => new Date(startAt(e, k).getTime() - Number(r) * 60000);
 const repText = e => { if (!e.repeat) return ''; const t = REP(e.date).find(r => r[0] === e.repeat); if (!t) return ''; let s = t[1]; if (e.until){ const u = parse(e.until); s += `・${u.getMonth() + 1}/${u.getDate()}まで`; } return '↻ ' + s; };
 const hours = t => { if (!t.start || !t.end) return 0; const [a, b] = [t.start, t.end].map(x => { const [h, m] = x.split(':').map(Number); return h * 60 + m; }); let d = b - a; if (d <= 0) d += 1440; return d / 60; };
 const ymOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
@@ -875,7 +878,7 @@ const dirty = new Set(); let flushT = null;
 const LKEY = 'schedule.v1';
 const setSave = t => { $('save').textContent = t; };
 function saveLocal(){ try { localStorage.setItem(LKEY, JSON.stringify(S)); return true; } catch { return false; } }
-function loadLocal(){ try { const j = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (j) Object.assign(S, j); } catch {} S.memos = S.memos || {}; S.todos = S.todos || {}; S.notes = S.notes || {}; S.imgs = S.imgs || {}; S.pws = S.pws || {}; }
+function loadLocal(){ try { const j = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (j) Object.assign(S, j); } catch {} S.snz = S.snz || {}; S.memos = S.memos || {}; S.todos = S.todos || {}; S.notes = S.notes || {}; S.imgs = S.imgs || {}; S.pws = S.pws || {}; }
 function write(path, data){
   if (mode !== 'db'){ saveLocal(); return; }
   setSave('保存中…');
@@ -903,9 +906,9 @@ async function connect(){
       clearTimeout(timer);
       const wasLocal = mode !== 'db'; mode = 'db';
       if (snap.empty && wasLocal && (Object.keys(S.events).length || Object.keys(S.todos).length || Object.keys(S.notes || {}).length || Object.keys(S.shifts).length || Object.keys(S.memos).length)){ migrate(); return; }
-      const ev = {}, sh = {}, mm = {}, td = {}, nt = {}, im = {}, pw = {}; let vlt = null, types = null, prefs = null; feed = null;
+      const ev = {}, sh = {}, mm = {}, td = {}, nt = {}, im = {}, pw = {}; let vlt = null, types = null, prefs = null; feed = null; const snz = {};
       for (const d of snap.docs){ const x = d.data() || {};
-        if (x.kind === 'event') ev[d.id] = { id:d.id, date:String(x.date), time:String(x.time || ''), end:String(x.end || ''), remind:x.remind === undefined || x.remind === null ? '' : String(x.remind), repeat:String(x.repeat || ''), until:String(x.until || ''), skip:Array.isArray(x.skip) ? x.skip.map(String) : [], title:String(x.title || ''), color:String(x.color || COLORS[5]) };
+        if (x.kind === 'event') ev[d.id] = { id:d.id, date:String(x.date), time:String(x.time || ''), end:String(x.end || ''), remind:x.remind === undefined || x.remind === null ? '' : String(x.remind), remind2:x.remind2 === undefined || x.remind2 === null ? '' : String(x.remind2), repeat:String(x.repeat || ''), until:String(x.until || ''), skip:Array.isArray(x.skip) ? x.skip.map(String) : [], title:String(x.title || ''), color:String(x.color || COLORS[5]) };
         else if (x.kind === 'shifts' && !dirty.has(x.month)){ for (const [dd, v] of Object.entries(x.days || {})) sh[`${x.month}-${dd}`] = String(v); for (const [dd, v] of Object.entries(x.memos || {})) mm[`${x.month}-${dd}`] = String(v); }
         else if (x.kind === 'todo') td[d.id] = { spawned:!!x.spawned, id:d.id, title:String(x.title || ''), done:!!x.done, due:String(x.due || ''), created:Number(x.created) || 0, doneAt:Number(x.doneAt) || 0, repeat:String(x.repeat || ''), time:/^\d\d:\d\d$/.test(x.time || '') ? x.time : '', items:Array.isArray(x.items) ? x.items.map(i => ({ id:String(i.id), t:String(i.t || ''), d:!!i.d })) : [] };
         else if (x.kind === 'note') nt[d.id] = { id:d.id, body:String(x.body || ''), pin:!!x.pin, color:String(x.color || ''), created:Number(x.created) || 0, updated:Number(x.updated) || 0, imgs:Array.isArray(x.imgs) ? x.imgs.map(String) : [] };
@@ -914,11 +917,12 @@ async function connect(){
         else if (x.kind === 'img') im[d.id] = { id:d.id, note:String(x.note || ''), data:String(x.data || ''), created:Number(x.created) || 0 };
         else if (x.kind === 'types' && Array.isArray(x.list)) types = x.list;
         else if (x.kind === 'prefs') prefs = x;
+        else if (x.kind === 'snooze' && Number(x.at)) snz[d.id] = { id:d.id, at:Number(x.at), title:String(x.title || ''), when:String(x.when || ''), k:String(x.k || ''), td:String(x.td || '') };
         else if (x.kind === 'calfeed' && /^[a-z0-9]{24,64}$/.test(x.token || '')) feed = { token:x.token, shift:!!x.shift, todo:!!x.todo }; }
       if (!$('m-rem').hidden) feedState();
       for (const m of dirty){ for (const [k, v] of Object.entries(S.shifts)) if (k.startsWith(m)) sh[k] = v; for (const [k, v] of Object.entries(S.memos)) if (k.startsWith(m)) mm[k] = v; }
       if (wasLocal && !snap.empty){ try { const j = localStorage.getItem(LKEY); if (j) localStorage.setItem('schedule.v1.beforeLogin', j); } catch {} }
-      S.events = ev; S.shifts = sh; S.memos = mm; S.todos = td;
+      S.events = ev; S.snz = snz; S.shifts = sh; S.memos = mm; S.todos = td;
       if (noteEdit && S.notes[noteEdit]) nt[noteEdit] = S.notes[noteEdit]; S.notes = nt; for (const [k, v] of Object.entries(S.imgs || {})) if (!im[k] && imgPending.has(k)) im[k] = v; S.imgs = im; S.pws = pw; S.vault = vlt;
       if (types && !dirty.has('types')) S.types = types.map(t => ({ id:String(t.id), name:String(t.name), short:String(t.short), color:String(t.color), start:String(t.start || ''), end:String(t.end || '') }));
       if (prefs && !dirty.has('prefs')){ S.prefs.weekStart = prefs.weekStart === 1 ? 1 : 0; if (typeof prefs.shopCal === 'string') S.prefs.shopCal = prefs.shopCal; if (typeof prefs.morning === 'string') S.prefs.morning = prefs.morning; if (prefs.look && typeof prefs.look === 'object') S.prefs.look = prefs.look; }
@@ -1775,7 +1779,7 @@ function openForm(ev){
   formOpen = true; editing = ev ? ev.id : null; $('evForm').reset();
   $('f-rep').innerHTML = REP(ev && ev.repeat ? ev.date : sel).map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
   if (ev){ pickColor = ev.color; $('f-title').value = ev.title; $('f-time').value = ev.time; $('f-end').value = ev.end || ''; $('f-rep').value = ev.repeat || ''; $('f-until').value = ev.until || ''; }
-  remOpts(ev ? String(ev.remind ?? '') : lastRem);
+  remOpts(ev ? String(ev.remind ?? '') : lastRem, ev ? String(ev.remind2 ?? '') : '');
   $('f-scope').hidden = !(ev && ev.repeat);
   syncRep(); syncAllday(); renderDock();
   requestAnimationFrame(() => { $('evForm').scrollIntoView({ block:'nearest' }); if (!ev) $('f-title').focus(); });
@@ -1797,10 +1801,14 @@ $('f-del').onclick = () => {
 };
 $('f-colors').onchange = e => { pickColor = e.target.value; };
 let lastRem = ''; try { lastRem = localStorage.getItem('schedule.lastRem') || ''; } catch {}
-function remOpts(v){ const timed = !!$('f-time').value, list = timed ? REM_T : REM_A; const sel_ = $('f-rem');
-  if (v === undefined) v = sel_.value;
+function remOpts(v, v2){ const timed = !!$('f-time').value, list = timed ? REM_T : REM_A; const sel_ = $('f-rem'), sel2 = $('f-rem2');
+  if (v === undefined) v = sel_.value; if (v2 === undefined) v2 = sel2.value;
   sel_.innerHTML = list.map(([a, t]) => `<option value="${a}">${t}</option>`).join('');
-  sel_.value = list.some(r => r[0] === v) ? v : (v ? (timed ? '15' : '-540') : ''); }
+  sel2.innerHTML = list.map(([a, t]) => `<option value="${a}">${a ? t : 'なし'}</option>`).join('');
+  sel_.value = list.some(r => r[0] === v) ? v : (v ? (timed ? '15' : '-540') : '');
+  sel2.value = list.some(r => r[0] === v2) ? v2 : (v2 ? (timed ? '1440' : '240') : ''); remSync(); }
+function remSync(){ $('f-rem2').closest('.bell').hidden = !$('f-rem').value && !$('f-rem2').value; }
+$('f-rem').addEventListener('change', remSync);
 function syncAllday(){ $('f-allday').setAttribute('aria-pressed', !$('f-time').value); if ($('f-rem').options.length && $('f-rem').dataset.timed !== String(!!$('f-time').value)){ remOpts(); } $('f-rem').dataset.timed = String(!!$('f-time').value); }
 $('f-time').addEventListener('change', () => { // 開始を入れたら、終了は1時間後を入れておく
   const st = $('f-time').value, en = $('f-end').value;
@@ -1813,8 +1821,9 @@ $('evForm').onsubmit = e => {
   e.preventDefault(); const title = $('f-title').value.trim(); if (!title){ $('f-title').focus(); return; }
   const st = $('f-time').value, en = st ? $('f-end').value : '';
   const was = editing, rep = $('f-rep').value, until = rep && $('f-until').value >= sel ? $('f-until').value : '';
-  const remind = $('f-rem').value; lastRem = remind; try { localStorage.setItem('schedule.lastRem', remind); } catch {}
-  const fields = { time:st, end:en, title, color:pickColor, remind };
+  let remind = $('f-rem').value, remind2 = $('f-rem2').value; if (!remind){ remind = remind2; remind2 = ''; } if (remind2 === remind) remind2 = '';
+  lastRem = remind; try { localStorage.setItem('schedule.lastRem', remind); } catch {}
+  const fields = { time:st, end:en, title, color:pickColor, remind, remind2 };
   const fresh = (date, r) => ({ id:rid('ev_'), date, ...fields, repeat:r, until:r ? until : '', skip:[] });
   const ev = S.events[editing];
   snapshot();
@@ -1876,7 +1885,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!$('scr
 function upcoming(days){
   const out = [], now = Date.now();
   for (let i = -1; i <= days; i++){ const k = addDays(today, i);
-    for (const e of evsOn(k)) if (remText(e)){ const f = fireAt(e, k); if (f.getTime() > now - 10 * 60000) out.push({ e, k, f }); } }
+    for (const e of evsOn(k)) remsOf(e).forEach((r, i) => { const f = fireAt(e, k, r); if (f.getTime() > now - 10 * 60000) out.push({ e, k, f, n:i }); }); }
   return out.sort((a, b) => a.f - b.f);
 }
 const fmtWhen = (f) => { const k = ymd(f), d = f; const rel = k === today ? '今日' : k === addDays(today, 1) ? '明日' : `${d.getMonth() + 1}/${d.getDate()}`; return `${rel} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -1891,32 +1900,54 @@ let fired = {}; try { fired = JSON.parse(localStorage.getItem('schedule.fired') 
 const alarmQ = [];
 function tick(){
   const now = Date.now();
-  for (const { e, k, f } of upcoming(1)){
-    const key = e.id + '@' + k;
-    if (f.getTime() <= now && now - f.getTime() < 10 * 60000 && !fired[key]){ fired[key] = now; alarmQ.push({ e, k }); notify(e, k); }
+  for (const { e, k, f, n } of upcoming(1)){
+    const key = e.id + '@' + k + (n ? '#2' : '');
+    if (f.getTime() <= now && now - f.getTime() < 10 * 60000 && !fired[key]){ fired[key] = now; const a = { title:e.title, when:whenOf(k, tstr(e)), k, tag:key }; alarmQ.push(a); notify(a); }
+  }
+  for (const z of Object.values(S.snz || {})){
+    if (z.at > now) continue;
+    delete S.snz[z.id]; write(z.id, null); if (mode !== 'db') saveLocal();
+    const key = 'snz:' + z.id; if (now - z.at < 30 * 60000 && !fired[key]){ fired[key] = now; const a = { title:z.title, when:'⏰ ' + z.when, k:z.k, td:z.td, tag:key }; alarmQ.push(a); notify(a); }
   }
   for (const t of Object.values(S.todos)){
     if (t.done || !t.due || !t.time) continue;
     const [h, m] = t.time.split(':').map(Number), f = parse(t.due); f.setHours(h, m, 0, 0);
-    const key = 'td:' + t.id + '@' + t.due, e = { id:'td:' + t.id, title:'☐ ' + t.title, time:t.time, end:'' };
-    if (f.getTime() <= now && now - f.getTime() < 10 * 60000 && !fired[key]){ fired[key] = now; alarmQ.push({ e, k:t.due, td:t.id }); notify(e, t.due); }
+    const key = 'td:' + t.id + '@' + t.due;
+    if (f.getTime() <= now && now - f.getTime() < 10 * 60000 && !fired[key]){ fired[key] = now; const a = { title:'☐ ' + t.title, when:whenOf(t.due, 'ToDo ' + t.time), k:t.due, td:t.id, tag:key }; alarmQ.push(a); notify(a); }
   }
   const lk = Object.values(S.todos).filter(tdLate).length; if (lk !== tick.lk){ const was = tick.lk; tick.lk = lk; if (was !== undefined && view === 'todo' && !tdEdit) renderTodo(); }
   for (const key of Object.keys(fired)) if (now - fired[key] > 3 * 864e5) delete fired[key];
   try { localStorage.setItem('schedule.fired', JSON.stringify(fired)); } catch {}
   showAlarm();
 }
+function whenOf(k, t){ const d = parse(k); return `${k === today ? '今日' : k === addDays(today, 1) ? '明日' : (d.getMonth() + 1) + '/' + d.getDate()} ${t}`; }
+let alCur = null;
 function showAlarm(){
   if (!$('alarm').hidden || !alarmQ.length) return;
-  const { e, k } = alarmQ.shift(), d = parse(k);
-  $('alTitle').textContent = e.title;
-  $('alWhen').textContent = `${k === today ? '今日' : (d.getMonth() + 1) + '/' + d.getDate()} ${tstr(e)}`;
-  $('alarm').hidden = false; $('alarm').dataset.k = k;
+  const a = alarmQ.shift(); alCur = a;
+  $('alTitle').textContent = a.title;
+  $('alWhen').textContent = a.when || '';
+  $('alDone').hidden = !a.td || !!(S.todos[a.td] && S.todos[a.td].done);
+  $('alarm').hidden = false; $('alarm').dataset.k = a.k || '';
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch {}
 }
-$('alOk').onclick = () => { $('alarm').hidden = true; showAlarm(); };
-$('alTitle').onclick = () => { const k = $('alarm').dataset.k; $('alarm').hidden = true; openDay(k); showAlarm(); };
-function notify(e, k){ try { if (!('Notification' in window) || Notification.permission !== 'granted') return; const o = { body:tstr(e), tag:e.id + '@' + k }; if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification('🔔 ' + e.title, o)); else new Notification('🔔 ' + e.title, o); } catch {} }
+function alNext(){ $('alarm').hidden = true; alCur = null; showAlarm(); }
+$('alOk').onclick = alNext;
+$('alTitle').onclick = () => { const k = $('alarm').dataset.k; alNext(); if (k) openDay(k); };
+$('alDone').onclick = () => { const a = alCur; if (a && a.td && S.todos[a.td] && !S.todos[a.td].done){ toggleTodo(a.td); render(); } else if (a && a.td && !S.todos[a.td]) toast('このToDoは見つかりませんでした（消したか、まだ読み込み中です）', true); alNext(); };
+document.querySelectorAll('[data-snz]').forEach(b => b.onclick = () => {
+  const a = alCur; if (!a) return; const v = b.dataset.snz; let at, msg;
+  if (v === 'tm'){ const d = parse(addDays(today, 1)); d.setHours(8, 0, 0, 0); at = d.getTime(); msg = '明日の朝 8:00 にもう一度お知らせします'; }
+  else { at = Date.now() + Number(v) * 60000; msg = (v === '60' ? '1時間後' : v + '分後') + 'にもう一度お知らせします'; }
+  const z = { id:rid('snz_'), at, title:a.title.replace(/^🔔\s*/, ''), when:a.when || '', k:a.k || '', td:a.td || '' };
+  S.snz = S.snz || {}; S.snz[z.id] = z; write(z.id, { kind:'snooze', ...z }); if (mode !== 'db') saveLocal();
+  alNext(); toast('⏰ ' + msg, true);
+});
+// 通知をタップして開いた時：アプリの中にも「あとで／完了」を出す
+function alFromPush(d){ if (!d || !d.title) return; alarmQ.push({ title:String(d.title).replace(/^🔔\s*/, ''), when:String(d.body || '').split('\n')[0], k:String(d.k || ''), td:String(d.td || ''), tag:String(d.tag || '') }); showAlarm(); }
+try { const m = location.hash.match(/^#al=(.+)$/); if (m){ history.replaceState(null, '', location.pathname + location.search); setTimeout(() => alFromPush(JSON.parse(decodeURIComponent(m[1]))), 1200); } } catch {}
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.alarm) alFromPush(e.data.alarm); });
+function notify(a){ try { if (!('Notification' in window) || Notification.permission !== 'granted') return; const o = { body:a.when || '', tag:a.tag, data:{ al:{ title:a.title, body:a.when, k:a.k, td:a.td || '', tag:a.tag } } }; if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification('🔔 ' + a.title, o)); else new Notification('🔔 ' + a.title, o); } catch {} }
 setInterval(tick, 20000); setTimeout(tick, 1500);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 
@@ -1943,7 +1974,7 @@ function icsText(withAll, withShift){
     } else L.push('DTSTART;VALUE=DATE:' + dt(e.date), 'DTEND;VALUE=DATE:' + dt(addDays(e.date, 1)));
     if (e.repeat && BY[e.repeat]) L.push('RRULE:' + BY[e.repeat] + (e.until ? ';UNTIL=' + dt(e.until, e.time ? '23:59' : '') : ''));
     for (const x of e.skip || []) L.push(e.time ? 'EXDATE:' + dt(x, e.time) : 'EXDATE;VALUE=DATE:' + dt(x));
-    if (remText(e)){ const r = Number(e.remind); L.push('BEGIN:VALARM', 'ACTION:DISPLAY', fold('DESCRIPTION:' + icsEsc(e.title)), 'TRIGGER:' + (r >= 0 ? '-PT' + r + 'M' : 'PT' + (-r) + 'M'), 'END:VALARM'); }
+    for (const rr of remsOf(e)){ const r = Number(rr); L.push('BEGIN:VALARM', 'ACTION:DISPLAY', fold('DESCRIPTION:' + icsEsc(e.title)), 'TRIGGER:' + (r >= 0 ? '-PT' + r + 'M' : 'PT' + (-r) + 'M'), 'END:VALARM'); }
     L.push('END:VEVENT');
   }
   if (withShift) for (const [k, id] of Object.entries(S.shifts)){

@@ -44,12 +44,13 @@ const tstr = e => e.time ? e.time + (e.end ? '〜' + e.end : '') : '終日';
 
 async function forUser(uid, now){
   const items = await db.collection('users').doc(uid).collection('items').get();
-  const subs = [], events = [], todos = [], shifts = {}; let types = [], prefs = {};
+  const subs = [], events = [], todos = [], snoozes = [], shifts = {}; let types = [], prefs = {};
   for (const d of items.docs){
     const x = d.data();
     if (x.kind === 'push' && x.endpoint) subs.push({ id:d.id, sub:{ endpoint:x.endpoint, keys:x.keys } });
     else if (x.kind === 'event') events.push(x);
     else if (x.kind === 'todo') todos.push({ ...x, id:d.id });
+    else if (x.kind === 'snooze') snoozes.push({ ...x, id:d.id });
     else if (x.kind === 'shifts') for (const [dd, v] of Object.entries(x.days || {})) shifts[`${x.month}-${dd}`] = v;
     else if (x.kind === 'types') types = x.list || [];
     else if (x.kind === 'prefs') prefs = x;
@@ -66,18 +67,29 @@ async function forUser(uid, now){
   // 予定ごとの🔔
   for (let k = addDays(keyOf(from), -1); k <= addDays(keyOf(now + LEAD), 2); k = addDays(k, 1)){
     for (const e of events){
-      if (e.remind === '' || e.remind == null || !occurs(e, k)) continue;
-      const t = at(k, e.time || '00:00') - Number(e.remind) * MIN;
-      if (inWin(t)) out.push({ title:'🔔 ' + e.title, body:`${k === keyOf(now) ? '今日' : label(k)} ${tstr(e)}`, tag:`${e.id}@${k}` });
+      if (!occurs(e, k)) continue;
+      const rems = [...new Set([e.remind, e.remind2].filter(r => r !== '' && r != null && Number.isFinite(Number(r))).map(String))];
+      rems.forEach((r, i) => {
+        const t = at(k, e.time || '00:00') - Number(r) * MIN;
+        if (inWin(t)) out.push({ title:'🔔 ' + e.title, body:`${k === keyOf(now) ? '今日' : label(k)} ${tstr(e)}`, tag:`${e.id}@${k}${i ? '#2' : ''}`, k });
+      });
     }
   }
 
   // 手動実行で「テスト通知」にチェックしたとき
   for (const x of todos){
     if (x.done || !x.due || !/^\d\d:\d\d$/.test(x.time || '')) continue;
-    if (inWin(at(x.due, x.time))) out.push({ title:'🔔 ☐ ' + x.title, body:`ToDo ${x.due === keyOf(now) ? '今日' : label(x.due)} ${x.time}`, tag:`td:${x.id}@${x.due}` });
+    if (inWin(at(x.due, x.time))) out.push({ title:'🔔 ☐ ' + x.title, body:`${x.due === keyOf(now) ? '今日' : label(x.due)} ToDo ${x.time}`, tag:`td:${x.id}@${x.due}`, k:x.due, td:x.id });
   }
-  if (process.env.TEST === 'true') out.push({ title:'🔔 テスト通知', body:'アプリを閉じていても、通知が届いています', tag:'test@' + now });
+
+  // 「あとでもう一度」（通知から ⏰ を選んだもの）
+  const snzRef = id => db.collection('users').doc(uid).collection('items').doc(id);
+  for (const z of snoozes){
+    const t = Number(z.at) || 0;
+    if (inWin(t)) out.push({ title:'🔔 ' + (z.title || 'お知らせ'), body:'⏰ ' + (z.when || 'もう一度お知らせします'), tag:'snz:' + z.id, k:z.k || '', td:z.td || '' });
+    if (t <= now + LEAD) await snzRef(z.id).delete().catch(() => {});
+  }
+  if (process.env.TEST === 'true') out.push({ title:'🔔 テスト通知', body:'アプリを閉じていても、通知が届いています', tag:'test@' + now, plain:true });
 
   // 毎朝のまとめ
   const morning = typeof prefs.morning === 'string' ? prefs.morning : '07:00';
@@ -91,7 +103,7 @@ async function forUser(uid, now){
       const due = todos.filter(x => !x.done && x.due === k), late = todos.filter(x => !x.done && x.due && x.due < k);
       if (due.length) lines.push('ToDo（今日まで）：' + due.sort((a, b) => (a.time || '99').localeCompare(b.time || '99')).map(x => (x.time ? x.time + ' ' : '') + x.title).join('、'));
       if (late.length) lines.push(`期限切れのToDo：${late.length}件`);
-      if (lines.length) out.push({ title:`📅 今日 ${label(k)}`, body:lines.join('\n'), tag:'morning@' + k });
+      if (lines.length) out.push({ title:`📅 今日 ${label(k)}`, body:lines.join('\n'), tag:'morning@' + k, plain:true });
     }
   }
 

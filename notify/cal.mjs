@@ -51,8 +51,7 @@ export function feedText(items, feed, today){
     } else L.push('DTSTART;VALUE=DATE:' + dt(date), 'DTEND;VALUE=DATE:' + dt(addDays(date, 1)));
     if (rep) L.push('RRULE:' + BY[rep] + (e.until && DK.test(e.until) ? ';UNTIL=' + dt(e.until, time ? '23:59' : '') : ''));
     if (rep) for (const x of (Array.isArray(e.skip) ? e.skip : []).filter(x => DK.test(x)).sort()) L.push(time ? 'EXDATE:' + dt(x, time) : 'EXDATE;VALUE=DATE:' + dt(x));
-    const r = e.remind === '' || e.remind === null || e.remind === undefined ? NaN : Number(e.remind);
-    if (Number.isFinite(r)) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', fold('DESCRIPTION:' + esc(e.title || '予定')), 'TRIGGER:' + (r >= 0 ? '-PT' + r + 'M' : 'PT' + (-r) + 'M'), 'END:VALARM');
+    for (const r of [...new Set([e.remind, e.remind2].filter(x => x !== '' && x != null && Number.isFinite(Number(x))).map(Number))]) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', fold('DESCRIPTION:' + esc(e.title || '予定')), 'TRIGGER:' + (r >= 0 ? '-PT' + r + 'M' : 'PT' + (-r) + 'M'), 'END:VALARM');
     L.push('END:VEVENT');
   }
   if (feed.shift) for (const k of Object.keys(shifts).sort()){
