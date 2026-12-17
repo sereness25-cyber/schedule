@@ -771,15 +771,14 @@ body.photo[data-design=board] :is(.hm.dp,.weekv,.yearv){background:color-mix(in 
 .hmPh img{width:100%;height:100%;object-fit:cover;display:block}
 .hmPh.n2{grid-template-columns:1fr 1fr}
 .hmPh.n3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr}.hmPh.n3>button:first-child{grid-row:span 2}
-.hmPh .add{position:absolute;right:6px;bottom:6px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:700 20px/1 sans-serif;cursor:pointer}
-.hmPh .more{position:absolute;right:46px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:3px 9px;font:700 12px/1.3 sans-serif;cursor:pointer}
-.hmPh.none{display:grid;place-content:center;justify-items:center;gap:4px;border:1.5px dashed #ccc;background:none;color:#999;font:700 13px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
-.hmPh.none span{font-size:28px;opacity:.7}
 .hm .hmList{flex:0 1 auto;max-height:34%}
-.hm:not(.hasph) .hmList{min-height:3.4em}
-.hm.dp .hmPh.none{border-color:var(--line);color:var(--sub)}
+.hm:not(.hasph) .hmList{flex:1}
+.lkHmPh{display:flex;gap:6px;overflow-x:auto;padding:2px;scrollbar-width:none}
+.lkHmPh>span{flex:none;position:relative;width:52px;height:52px}
+.lkHmPh img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+.lkHmPh [data-hmdel]{position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;border:0;background:var(--ink);color:var(--sheetc);font:700 12px/1 sans-serif;padding:0}
+.lkHmPh .add{flex:none;height:52px;border:1.5px dashed var(--line);border-radius:8px;background:none;color:var(--sub);font:700 12px inherit;padding:0 10px}
 .hm.dp .hmPh{border-radius:var(--r,6px)}
-body[data-design=board] .hm.dp .hmPh.none{border-color:rgba(255,255,255,.35)}
 </style>
 
 <div class="band"><div class="book">
@@ -808,7 +807,6 @@ body[data-design=board] .hm.dp .hmPh.none{border-color:rgba(255,255,255,.35)}
     <div class="grid" id="grid"></div>
   </div>
   <div class="hmv" id="hmv" hidden></div>
-  <input type="file" id="hmFile" accept="image/*" multiple hidden>
   <div class="weekv" id="weekv" hidden></div>
   <div class="yearv" id="yearv" hidden></div>
   <div class="shopv" id="shopv" hidden></div>
@@ -924,7 +922,9 @@ body[data-design=board] .hm.dp .hmPh.none{border-color:rgba(255,255,255,.35)}
       <button role="tab" data-p="page" aria-selected="false"><i>📑</i>ページ</button>
     </div>
     <div class="lkPg" data-pg="set"><div class="lkRow" id="lkSets"></div><button class="lkLink" id="lkReset">はじめの見た目に戻す</button></div>
-    <div class="lkPg" data-pg="design" hidden><div class="lkRow" id="lkDesigns"></div><small id="lkDzMsg" hidden>このページは、色・文字・大きさが変わります。</small></div>
+    <div class="lkPg" data-pg="design" hidden><div class="lkRow" id="lkDesigns"></div><small id="lkDzMsg" hidden>このページは、色・文字・大きさが変わります。</small>
+      <div class="lkOp" id="lkHmRow"><span>日めくり<br>の写真</span><div class="lkHmPh" id="lkHmPh"></div></div>
+      <small id="lkHmMsg">日めくり・日タブの日付の下に出ます。何枚か入れると、日ごとに替わります。</small><input type="file" id="hmFile" accept="image/*" multiple hidden></div>
     <div class="lkPg" data-pg="color" hidden>
       <div class="lkOp"><span>紙</span><div class="lkSw" id="lkPaper"></div></div>
       <div class="lkOp"><span>文字</span><div class="lkSw" id="lkInk"></div></div>
@@ -1194,7 +1194,7 @@ async function connect(){
         else if (x.kind === 'note') nt[d.id] = { id:d.id, body:String(x.body || ''), pin:!!x.pin, color:String(x.color || ''), created:Number(x.created) || 0, updated:Number(x.updated) || 0, imgs:Array.isArray(x.imgs) ? x.imgs.map(String) : [] };
         else if (x.kind === 'pw') pw[d.id] = { id:d.id, iv:String(x.iv || ''), ct:String(x.ct || ''), updated:Number(x.updated) || 0 };
         else if (x.kind === 'vault') vlt = { salt:String(x.salt || ''), iter:Number(x.iter) || 310000, iv:String(x.iv || ''), ct:String(x.ct || '') };
-        else if (x.kind === 'img') im[d.id] = { id:d.id, note:String(x.note || ''), ...(x.day ? { day:String(x.day) } : {}), data:String(x.data || ''), created:Number(x.created) || 0 };
+        else if (x.kind === 'img') im[d.id] = { id:d.id, note:String(x.note || ''), ...(x.day ? { day:String(x.day) } : {}), ...(x.hm ? { hm:1 } : {}), data:String(x.data || ''), created:Number(x.created) || 0 };
         else if (x.kind === 'types' && Array.isArray(x.list)) types = x.list;
         else if (x.kind === 'prefs') prefs = x;
         else if (x.kind === 'snooze' && Number(x.at)) snz[d.id] = { id:d.id, at:Number(x.at), title:String(x.title || ''), when:String(x.when || ''), k:String(x.k || ''), td:String(x.td || '') };
@@ -1408,6 +1408,8 @@ function drawLook(){
   $('lkPhotoRow').hidden = !!lkTarget; $('bgMsg').textContent = lkTarget ? '背景の写真は、全部のタブ共通です。' : '写真はこの端末にだけ保存されます。';
   const tv = lkTarget || view, noDz = ['shop', 'todo', 'note'].includes(lkTarget);
   $('lkDesigns').hidden = noDz; $('lkDzMsg').hidden = !noDz;
+  $('lkHmRow').hidden = $('lkHmMsg').hidden = !!lkTarget && !['month', 'day'].includes(lkTarget);
+  $('lkHmPh').innerHTML = hmImgs().map(m => `<span><img src="${m.data}" alt=""><button data-hmdel="${m.id}" aria-label="この写真をはずす">×</button></span>`).join('') + '<button class="add" id="lkHmAdd">＋ 写真</button>';
   const L = lkTarget ? lookOf() : (({ tabs, ...b }) => b)(baseLook()), sw = (arr, k, def) => arr.map(x => `<button data-sw="${k}" data-v="${x[0]}" aria-pressed="${(L[k] || def) === x[0]}" style="--c:${x[3] || x[2]};--c2:${x[3] ? x[2] : 'transparent'}" aria-label="${x[1]}" title="${x[1]}"><i></i></button>`).join('');
   $('lkPaper').innerHTML = sw(PAPERS, 'paper', 'cream'); $('lkInk').innerHTML = sw(INKS, 'ink', 'ai'); $('lkAcc').innerHTML = sw(ACCS, 'acc', 'shu');
   const def = { theme:'', font:'hand', fs:'1', r:'6', gap:'1', shift:'badge', ev:'text', wkc:'on', rk:'auto' };
@@ -1935,24 +1937,25 @@ function renderHimekuri(dir){
   $('year').textContent = y + '年'; $('month').textContent = (m + 1) + '月'; cur = new Date(y, m, 1); setCoach();
   const items = [...evsOn(k).map(e => `<li><span class="t">${e.time ? esc(e.time) : '終日'}</span>${esc(e.title)}</li>`), ...todosOn(k).filter(x => !x.done).map(x => `<li><span class="t">${x.time ? esc(x.time) : ''}</span>☐ ${esc(x.title)}</li>`), ...(S.memos[k] ? [`<li>✎ ${esc(S.memos[k])}</li>`] : [])];
   const wc = w === 0 || h ? 'su' : w === 6 ? 'sa' : '';
-  $('hmv').innerHTML = `<div class="hm${dayImgs(k).length ? ' hasph' : ''}${design() === 'himekuri' ? '' : ' dp'}${dir < 0 ? ' back' : ''}" id="hmPage"><div class="hmBind"></div><div class="hmTop"><span>${y}年（${wareki(y)}）</span><b>${m + 1}月 ${MJ[m]}</b></div><div class="hmNum ${wc}">${d.getDate()}</div><div class="hmWd ${wc}">${WK[w]}曜日</div><div class="hmTags">${rkOn() ? `<span>${ky.rk}</span><span>旧${ky.leap ? '閏' : ''}${ky.m}月${ky.d}日</span>` : ''}${h ? `<span class="hmHo">${esc(h)}</span>` : ''}${t ? `<span class="hmSh" style="--c:${esc(t.color)}">${esc(t.name)}</span>` : ''}</div>${hmPhotos(k)}<ul class="hmList">${items.join('') || '<li class="none">予定はありません</li>'}</ul><div class="hmFoot"><button data-hm="-1">‹ 前の日</button><button class="ed" data-hmed>✏️ この日を書く</button><button data-hm="1">めくる ›</button></div></div>`;
+  const phHtml = hmPhotos(k);
+  $('hmv').innerHTML = `<div class="hm${phHtml ? ' hasph' : ''}${design() === 'himekuri' ? '' : ' dp'}${dir < 0 ? ' back' : ''}" id="hmPage"><div class="hmBind"></div><div class="hmTop"><span>${y}年（${wareki(y)}）</span><b>${m + 1}月 ${MJ[m]}</b></div><div class="hmNum ${wc}">${d.getDate()}</div><div class="hmWd ${wc}">${WK[w]}曜日</div><div class="hmTags">${rkOn() ? `<span>${ky.rk}</span><span>旧${ky.leap ? '閏' : ''}${ky.m}月${ky.d}日</span>` : ''}${h ? `<span class="hmHo">${esc(h)}</span>` : ''}${t ? `<span class="hmSh" style="--c:${esc(t.color)}">${esc(t.name)}</span>` : ''}</div>${phHtml}<ul class="hmList">${items.join('') || '<li class="none">予定はありません</li>'}</ul><div class="hmFoot"><button data-hm="-1">‹ 前の日</button><button class="ed" data-hmed>✏️ この日を書く</button><button data-hm="1">めくる ›</button></div></div>`;
 }
 let hmBusy = false;
 // その日の写真（日めくり・日タブの日付の下に出す）
 const dayImgs = k => Object.values(S.imgs || {}).filter(m => m.day === k && m.data).sort((a, b) => a.created - b.created);
+const hmImgs = () => Object.values(S.imgs || {}).filter(m => m.hm && m.data).sort((a, b) => a.created - b.created);
 function hmPhotos(k){
-  const ph = dayImgs(k);
-  if (!ph.length) return '<button class="hmPh none" data-hmadd><span>📷</span>この日の写真をのせる</button>';
-  const show = ph.slice(0, 3);
-  return `<div class="hmPh n${show.length}">${show.map(m => `<button data-hmim="${m.id}" aria-label="写真を見る"><img src="${m.data}" alt=""></button>`).join('')}${ph.length > 3 ? `<span class="more">+${ph.length - 3}</span>` : ''}<button class="add" data-hmadd aria-label="写真を足す">＋</button></div>`;
+  let ph = dayImgs(k).slice(0, 3);
+  if (!ph.length){ const all = hmImgs(); if (!all.length) return ''; const n = Math.round(parse(k).getTime() / 864e5); ph = [all[((n % all.length) + all.length) % all.length]]; }
+  return `<div class="hmPh n${ph.length}">${ph.map(m => `<button data-hmim="${m.id}" aria-label="写真を見る"><img src="${m.data}" alt=""></button>`).join('')}</div>`;
 }
 let viewDay = null;
 $('hmFile').onchange = async e => {
-  const files = [...e.target.files]; e.target.value = ''; const k = hmDay || today; if (!files.length) return;
+  const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
   let added = 0, bad = 0; toast('写真を読み込み中…', true);
   for (const f of files){
     let data; try { data = await shrinkImg(f); } catch { bad++; continue; }
-    const id = rid('im_'), m = { id, note:'', day:k, data, created:Date.now() };
+    const id = rid('im_'), m = { id, note:'', hm:1, data, created:Date.now() };
     S.imgs[id] = m; imgPending.add(id);
     if (mode !== 'db' && !saveLocal()){ delete S.imgs[id]; saveLocal(); toast('この端末の保存容量がいっぱいです。Googleでログインすると写真を保存できます'); break; }
     write(id, { kind:'img', ...m }); added++;
@@ -1965,7 +1968,7 @@ function hmGo(n){
   if (hmBusy) return; const pg = $('hmPage'), step = () => { hmDay = addDays(hmDay || today, n); hmBusy = false; render(n); };
   if (n > 0 && pg && !matchMedia('(prefers-reduced-motion: reduce)').matches){ hmBusy = true; pg.classList.add('tear'); setTimeout(step, 380); } else step();
 }
-$('hmv').addEventListener('click', e => { if (swiped) return; if (e.target.closest('[data-hmadd]')){ $('hmFile').click(); return; } const pi = e.target.closest('[data-hmim]'); if (pi && S.imgs[pi.dataset.hmim]){ viewImg = pi.dataset.hmim; viewDay = hmDay || today; $('nViewImg').src = S.imgs[viewImg].data; $('nView').hidden = false; return; } if (e.target.closest('.hmPh .more')){ const ph = dayImgs(hmDay || today); viewImg = ph[3].id; viewDay = hmDay || today; $('nViewImg').src = ph[3].data; $('nView').hidden = false; return; } const b = e.target.closest('[data-hm]'); if (b){ hmGo(+b.dataset.hm); return; } if (e.target.closest('[data-hmed]') || e.target.closest('.hmList')) openDay(hmDay || today); });
+$('hmv').addEventListener('click', e => { if (swiped) return; const pi = e.target.closest('[data-hmim]'); if (pi && S.imgs[pi.dataset.hmim]){ viewImg = pi.dataset.hmim; viewDay = hmDay || today; $('nViewImg').src = S.imgs[viewImg].data; $('nView').hidden = false; return; } const b = e.target.closest('[data-hm]'); if (b){ hmGo(+b.dataset.hm); return; } if (e.target.closest('[data-hmed]') || e.target.closest('.hmList')) openDay(hmDay || today); });
 function renderTodo(){
   $('year').textContent = 'やること'; $('month').textContent = 'ToDo';
   setCoach();
@@ -2286,6 +2289,8 @@ $('addType').onclick = () => { const t = { id:rid('w-'), name:'新しい勤務',
 document.querySelector('[data-m="m-look"]').addEventListener('click', () => { const o = tabLook(view); lkTarget = o && Object.keys(o).length ? view : ''; setTimeout(applyLook); });
 $('m-look').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return; const L = baseLook();
+  if (t.id === 'lkHmAdd'){ $('hmFile').click(); return; }
+  if (t.dataset.hmdel){ dropImg(t.dataset.hmdel); if (mode !== 'db') saveLocal(); render(); toast('写真をはずしました', true); return; }
   if (t.dataset.for !== undefined){ lkTarget = t.dataset.for; if (lkTarget && view !== lkTarget) setView(lkTarget); else render(); return; }
   if (t.closest('#lkTabs')){ document.querySelectorAll('#lkTabs button').forEach(b => b.setAttribute('aria-selected', b === t)); document.querySelectorAll('#m-look .lkPg').forEach(p => { p.hidden = p.dataset.pg !== t.dataset.p; }); return; }
   if (t.dataset.sw){ setLook(t.dataset.sw, t.dataset.v); return; }
