@@ -50,24 +50,40 @@ function entryCard(p,e,label=''){
 }
 
 async function deleteDiary(e){if(!confirm(dateLabel(e.date)+'の日記を削除しますか？\n（元に戻せません）'))return;let prev=extra.diary;extra.diary=prev.filter(x=>x.id!==e.id);if(!await save()){extra.diary=prev;alert('削除できませんでした。');return}if(dlg.open)dlg.close();status('日記を削除しました');diaryHome(new Date(parseYmd(e.date).getFullYear(),parseYmd(e.date).getMonth(),1))}
+// 写真・シールを日記の紙に貼る（位置は紙の幅・高さに対する割合）
+const PIC_SPOTS=(n,j)=>n===1?{x:.66,y:.68,w:.5,r:-3}:{x:.29+.42*(j%2),y:Math.min(.86,.6+.22*Math.floor(j/2)),w:.38,r:(j%2?1:-1)*(2+j%3)}
+const STAMP_SPOTS=[[.86,.1,14],[.14,.93,-10],[.86,.91,8],[.14,.1,-12],[.9,.5,10],[.1,.5,-8]]
+function placeOf(e,t,j){let p=(t==='p'?e.pp:e.sp)?.[j];if(p)return p;if(t==='p')return PIC_SPOTS(e.pics.length,j);let s=STAMP_SPOTS[j%6];return {x:s[0],y:s[1],w:.2,r:s[2]}}
+function ensurePos(d){d.pp=d.pics.map((k,j)=>({...placeOf(d,'p',j)}));d.sp=d.stamps.map((k,j)=>({...placeOf(d,'s',j)}))}
+function pinStyle(pin,p){pin.style.left=p.x*100+'%';pin.style.top=p.y*100+'%';pin.style.width=p.w*100+'%';pin.style.transform='translate(-50%,-50%) rotate('+(p.r||0)+'deg)';pin.style.zIndex=1+(p.z||0)}
+function drawPins(layer,e,onPin){layer.replaceChildren()
+ for(let [t,list] of [['p',e.pics],['s',e.stamps]])list.forEach((k,j)=>{let p=placeOf(e,t,j),pin=el(layer,'div','pin '+(t==='p'?'photo':'stamp')),im=el(pin,'img');im.src=images.get(k)?.src||'';im.alt=t==='p'?'写真':'シール';im.draggable=false;pinStyle(pin,p);pin.dataset.t=t;pin.dataset.j=j;onPin?.(pin,t,j)})}
+// 日記の紙を、画面の残りの高さにぴったり合わせる（スクロールなし）
+function fitNote(note,after){const f=()=>{if(!note.isConnected){removeEventListener('resize',f);return}let below=0;for(let s=note.nextElementSibling;s;s=s.nextElementSibling){let cs=getComputedStyle(s);below+=s.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom)}
+  note.style.maxHeight='';note.style.height=Math.max(260,Math.floor(innerHeight-note.getBoundingClientRect().top-scrollY-below-12))+'px';after?.()};addEventListener('resize',f);requestAnimationFrame(f);return f}
+
 function diaryRead(e){
  leaveForDiary();let all=sortedDiary(),i=all.findIndex(x=>x.id===e.id)
- let top=row(app,'row bar');btn(top,'‹ 日記帳',()=>diaryHome(new Date(parseYmd(e.date).getFullYear(),parseYmd(e.date).getMonth(),1)));let g=row(top,'buttons');btn(g,'編集',()=>diaryEdit(e),'primary');btn(g,'⋯',()=>{menu('この日記');btn(dlg,'アルバムのページにする',()=>diaryToAlbum(e),'wide primary');btn(dlg,'画像にして送る（LINE・AirDropなど）',()=>prepare(()=>diaryImages(e)),'wide');btn(dlg,'🗑 この日記を削除',()=>deleteDiary(e),'wide danger')})
- let note=row(app,'note');applyNote(note,e);let h=row(note,'noteHead');el(h,'span','noteDate',dateLabel(e.date));el(h,'span','noteIcons',(e.weather||'')+(e.mood||''))
+ let top=row(app,'row bar');btn(top,'‹ 日記帳',()=>diaryHome(new Date(parseYmd(e.date).getFullYear(),parseYmd(e.date).getMonth(),1)));let g=row(top,'buttons');btn(g,'✏️ 編集',()=>diaryEdit(e),'primary');btn(g,'⋯',()=>{menu('この日記');btn(dlg,'📚 アルバムのページにする',()=>diaryToAlbum(e),'wide primary');btn(dlg,'画像にして送る（LINE・AirDropなど）',()=>prepare(()=>diaryImages(e)),'wide');btn(dlg,'🗑 この日記を削除',()=>deleteDiary(e),'wide danger')}).ariaLabel='その他'
+ let note=row(app,'note page');applyNote(note,e);let h=row(note,'noteHead');el(h,'span','noteDate',dateLabel(e.date));el(h,'span','noteIcons',(e.weather||'')+(e.mood||''))
  if(e.title)el(note,'h2','noteTitle',e.title)
- if(e.pics.length){let ps=row(note,'notePics n'+Math.min(e.pics.length,4));e.pics.forEach((k,j)=>{let im=el(ps,'img');im.src=images.get(k).src;im.alt='写真'+(j+1);im.style.setProperty('--r',((j%2?1:-1)*(1.5+j%3))+'deg')})}
  if(e.text)el(note,'p','noteText',e.text)
- e.stamps.forEach((k,j)=>{let im=el(note,'img','noteStamp s'+(j%4));im.src=images.get(k).src;im.alt=''})
- let acts=row(app,'diaryActs');btn(acts,'✏️ 編集',()=>diaryEdit(e));btn(acts,'📚 アルバムのページにする',()=>diaryToAlbum(e));btn(acts,'🗑 削除',()=>deleteDiary(e),'danger')
+ let layer=row(note,'noteLayer');drawPins(layer,e)
  let nav=row(app,'row pager');btn(nav,'‹ 前の日記',()=>diaryRead(all[i-1])).disabled=i<=0;el(nav,'small','',(i+1)+' / '+all.length);btn(nav,'次の日記 ›',()=>diaryRead(all[i+1])).disabled=i>=all.length-1
+ // 文が長い日は、紙に入るまで文字を小さくする
+ // それでも入らない日は「つづき」でめくる（紙はスクロールしない）
+ let more=el(nav,'button','moreBtn','つづき ▼');more.hidden=true;nav.insertBefore(more,nav.children[1])
+ const shrink=()=>{let s=dStyle(e).size;note.scrollTop=0;const set=v=>{note.style.setProperty('--dsize',v+'px');note.style.setProperty('--lh',Math.round(v*1.9)+'px')};set(s);while(note.scrollHeight>note.clientHeight+1&&s>12)set(--s);more.hidden=note.scrollHeight<=note.clientHeight+1;more.textContent='つづき ▼'}
+ more.onclick=()=>{let lh=parseFloat(getComputedStyle(note).getPropertyValue('--lh'))||30,step=Math.max(lh,Math.floor((note.clientHeight-lh*2)/lh)*lh),end=note.scrollHeight-note.clientHeight;let to=note.scrollTop>=end-1?0:Math.min(end,note.scrollTop+step);note.scrollTo({top:to,behavior:'smooth'});more.textContent=to>=end-1?'▲ はじめから':'つづき ▼'}
+ fitNote(note,shrink)
 }
 
 function diaryEdit(e,date){
  leaveForDiary()
- let last=sortedDiary().at(-1),d=e?structuredClone(e):{id:id(),date:date||ymd(new Date()),weather:'',mood:'',title:'',text:'',pics:[],stamps:[],...(last?{paper:last.paper,font:last.font,ink:last.ink,size:last.size}:{})},start=JSON.stringify(d)
+ let last=sortedDiary().at(-1),d=e?structuredClone(e):{id:id(),date:date||ymd(new Date()),weather:'',mood:'',title:'',text:'',pics:[],stamps:[],...(last?{paper:last.paper,font:last.font,ink:last.ink,size:last.size}:{})};ensurePos(d);let start=JSON.stringify(d)
  // 下書き：保存しないで閉じても、次に開いたときに戻せる
  const draftKey='album.diaryDraft.'+(e?e.id:'new:'+d.date),base=JSON.stringify({...d,id:0});let restored=false
- try{let dr=JSON.parse(localStorage.getItem(draftKey)||'null');if(dr&&dr.base===base&&JSON.stringify({...dr.d,id:0})!==base){d=dr.d;restored=true}}catch{}
+ try{let dr=JSON.parse(localStorage.getItem(draftKey)||'null');if(dr&&dr.base===base&&JSON.stringify({...dr.d,id:0})!==base){d=dr.d;ensurePos(d);restored=true}}catch{}
  const dropDraft=()=>{try{localStorage.removeItem(draftKey)}catch{}}
  let draftTimer=0;const keepDraft=()=>{clearTimeout(draftTimer);draftTimer=setTimeout(()=>{sync();try{localStorage.setItem(draftKey,JSON.stringify({base,d}))}catch{}},400)}
  const back=()=>e?diaryRead(e):diaryHome()
@@ -78,40 +94,54 @@ function diaryEdit(e,date){
   let prev=extra.diary;extra.diary=e?prev.map(x=>x.id===e.id?d:x):[...prev,d]
   if(!await save()){extra.diary=prev;saveBtn.disabled=false;alert('保存できませんでした。端末の空き容量をご確認ください。');return}
   dropDraft();diaryRead(d)},'primary')
- // スタイル（紙・書体・色・大きさ）
- let sb=row(app,'styleBar'),tabsRow=row(sb,'styleTabs'),panel=row(sb,'stylePanel'),tab=''
- const styleTabs=[['paper','📄 紙'],['font','✒️ 書体'],['ink','🎨 色'],['size','🔠 大きさ']]
- function paintStyle(){applyNote(note,d);tabsRow.replaceChildren();for(let [k,n] of styleTabs)btn(tabsRow,n,()=>{tab=tab===k?'':k;paintStyle()},tab===k?'active':'');panel.replaceChildren();panel.hidden=!tab
+ // 道具（1行）：貼る・紙・書体・色・大きさ・書き出し
+ let sb=row(app,'styleBar'),tabsRow=row(sb,'styleTabs dTools'),panel=row(sb,'stylePanel'),tab=''
+ const tools=[['photo','📷 写真'],['stamp','🌟 シール'],['paper','📄 紙'],['font','✒️ 書体'],['ink','🎨 色'],['size','🔠 大きさ'],['hint','💡 書き出し']]
+ const insert=t=>{let ins=t.startsWith('🕒')?new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+'　':t.replace(/^\S+ /,'■ ');let pos=ta.selectionStart??ta.value.length,before=ta.value.slice(0,pos);if(!t.startsWith('🕒')&&before&&!before.endsWith('\n'))ins='\n'+ins;ta.focus();ta.setRangeText(ins,pos,ta.selectionEnd??pos,'end');count();keepDraft()}
+ function paintStyle(){applyNote(note,d);tabsRow.replaceChildren();for(let [k,n] of tools)btn(tabsRow,n,()=>{if(k==='photo')return addPhoto();if(k==='stamp')return addStamp();tab=tab===k?'':k;paintStyle()},tab===k?'active':'');panel.replaceChildren();panel.hidden=!tab
   if(tab==='paper')for(let [k,n,bg,rule] of D_PAPERS){let b=btn(panel,n,()=>{d.paper=k;if(k==='night')d.ink='#f1ece2';else if(d.ink==='#f1ece2')d.ink='';keepDraft();paintStyle()},'paperSw'+((d.paper||'line')===k?' active':''));b.style.setProperty('--bg',bg);b.style.setProperty('--rule',rule||'transparent');b.dataset.k=k}
   if(tab==='font')for(let [n,f] of D_FONTS){let b=btn(panel,n,()=>{d.font=n;keepDraft();paintStyle()},(d.font||D_FONTS[0][0])===n?'active':'');b.style.fontFamily=f;needFont?.(f,n)}
   if(tab==='ink')for(let c of D_INKS){let b=btn(panel,'',()=>{d.ink=c;keepDraft();paintStyle()},'inkSw'+(dStyle(d).ink===c?' active':''));b.style.background=c;b.ariaLabel='インクの色'}
-  if(tab==='size')for(let [k,n] of D_SIZES)btn(panel,n,()=>{d.size=k;keepDraft();paintStyle();grow()},(d.size||'m')===k?'active':'')}
- let note=row(app,'note edit'),h=row(note,'noteHead'),dt=el(h,'input','dateInput');dt.type='date';dt.value=d.date;dt.max=ymd(new Date(Date.now()+864e5*366))
+  if(tab==='size')for(let [k,n] of D_SIZES)btn(panel,n,()=>{d.size=k;keepDraft();paintStyle()},(d.size||'m')===k?'active':'')
+  if(tab==='weather'||tab==='mood'){let list=tab==='weather'?WEATHER:MOODS;el(panel,'span','chipLabel',tab==='weather'?'天気':'気分');for(let v of list)btn(panel,v,()=>{d[tab]=d[tab]===v?'':v;keepDraft();tab='';paintStyle();paintIcons()},d[tab]===v?'active':'').ariaLabel=v}
+  if(tab==='hint')for(let t of [...D_PROMPTS,'🕒 いまの時刻'])btn(panel,t.replace(/：$/,''),()=>{tab='';paintStyle();insert(t)})}
+ let note=row(app,'note edit page'),h=row(note,'noteHead'),dt=el(h,'input','dateInput');dt.type='date';dt.value=d.date;dt.max=ymd(new Date(Date.now()+864e5*366))
  let wd=el(h,'span','dateWd');const paintWd=()=>{wd.textContent=/^\d{4}-\d\d-\d\d$/.test(dt.value)?'（'+WD[parseYmd(dt.value).getDay()]+'）':''};paintWd();dt.onchange=()=>{paintWd();keepDraft()}
- let chips=(label,list,key)=>{let r=row(note,'chips');el(r,'span','chipLabel',label);for(let v of list){let b=btn(r,v,()=>{d[key]=d[key]===v?'':v;keepDraft();Array.from(r.querySelectorAll('button')).forEach(x=>x.classList.toggle('active',x.textContent===d[key]))},d[key]===v?'active':'');b.ariaLabel=label+' '+v}}
- chips('天気',WEATHER,'weather');chips('気分',MOODS,'mood')
+ let wb=btn(h,'',()=>{tab=tab==='weather'?'':'weather';paintStyle()},'iconPick'),mb=btn(h,'',()=>{tab=tab==='mood'?'':'mood';paintStyle()},'iconPick')
+ const paintIcons=()=>{wb.textContent=d.weather||'天気';mb.textContent=d.mood||'気分';wb.ariaLabel='天気';mb.ariaLabel='気分'};paintIcons()
  let ti=el(note,'input','noteTitleIn');ti.type='text';ti.maxLength=60;ti.placeholder='タイトル（なくてもOK）';ti.value=d.title
  let ta=el(note,'textarea','noteArea');ta.maxLength=5000;ta.placeholder='きょうはどんな日だった？';ta.value=d.text
- let pr=row(note,'prompts');el(pr,'span','chipLabel','💡');for(let t of [...D_PROMPTS,'🕒 いまの時刻'])btn(pr,t.replace(/：$/,''),()=>{let ins=t.startsWith('🕒')?new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+'　':t.replace(/^\S+ /,'■ ');let pos=ta.selectionStart??ta.value.length,before=ta.value.slice(0,pos);if(!t.startsWith('🕒')&&before&&!before.endsWith('\n'))ins='\n'+ins;ta.focus();ta.setRangeText(ins,pos,ta.selectionEnd??pos,'end');grow();count();keepDraft()})
- let foot=row(note,'row noteFoot'),cc=el(foot,'small','charCount');const count=()=>{cc.textContent=[...ta.value.replace(/\s/g,'')].length+'字'}
- const grow=()=>{ta.style.height='auto';ta.style.height=Math.max(220,ta.scrollHeight+4)+'px'};ta.oninput=()=>{grow();count();keepDraft()};ti.oninput=keepDraft;requestAnimationFrame(grow);count()
- note.append(pr);note.insertBefore(pr,ta);note.insertBefore(foot,ta.nextSibling)
+ let foot=row(note,'row noteFoot'),cc=el(foot,'small','charCount');el(foot,'small','pinTip','指で動かせます・◢で大きさ');const count=()=>{cc.textContent=[...ta.value.replace(/\s/g,'')].length+'字'}
+ ta.oninput=()=>{count();keepDraft()};ti.oninput=keepDraft;count()
+ ta.onfocus=ti.onfocus=()=>{note.classList.add('typing');select(null)};ta.onblur=ti.onblur=()=>note.classList.remove('typing')
  function sync(){d.date=dt.value;d.title=ti.value;d.text=ta.value}
- let ph=row(note,'row attachHead');el(ph,'span','chipLabel','写真');let pics=row(note,'attach')
- let sh=row(note,'row attachHead');el(sh,'span','chipLabel','シール');let stamps=row(note,'attach stamps')
- function paintAttach(){
-  for(let [box,list,max,add] of [[pics,d.pics,6,addPhoto],[stamps,d.stamps,6,addStamp]]){box.replaceChildren()
-   list.forEach((k,j)=>{let w=el(box,'span','thumb'+(list===d.pics&&!j&&list.length>1?' main':'')),im=el(w,'img');im.src=images.get(k).src;im.alt='';if(list===d.pics&&j)im.onclick=()=>{list.unshift(...list.splice(j,1));keepDraft();paintAttach()};btn(w,'×',()=>{list.splice(j,1);keepDraft();paintAttach()},'remove').ariaLabel='外す'})
-   if(list.length<max)btn(box,'＋',add,'addThumb').ariaLabel='追加'}
- }
- function addPhoto(){sync();menu('写真を入れる');btn(dlg,'端末から選ぶ',()=>{dlg.close();choose(true,keys=>{d.pics.push(...keys.slice(0,6-d.pics.length));keepDraft();paintAttach()})},'wide primary')
+ // 貼ったもの：ドラッグで移動、2本指で拡大・回転、◢でも拡大・回転、×で外す
+ let layer=row(note,'noteLayer'),sel=null,zTop=Math.max(0,...d.pp.map(p=>p.z||0),...d.sp.map(p=>p.z||0))
+ const posOf=(t,j)=>(t==='p'?d.pp:d.sp)[j]
+ function select(s){sel=s;for(let pin of layer.children)pin.classList.toggle('sel',!!s&&pin.dataset.t===s.t&&+pin.dataset.j===s.j)}
+ function paintPins(){drawPins(layer,d,(pin,t,j)=>{
+  let x=el(pin,'button','pinX','×');x.ariaLabel='外す';x.onpointerdown=ev=>ev.stopPropagation();x.onclick=ev=>{ev.stopPropagation();(t==='p'?d.pics:d.stamps).splice(j,1);(t==='p'?d.pp:d.sp).splice(j,1);sel=null;keepDraft();paintPins()}
+  let hd=el(pin,'span','pinH','◢');hd.ariaHidden='true'
+  const pts=new Map;let g=null
+  const startG=()=>{let p=posOf(t,j),r=layer.getBoundingClientRect(),P=[...pts.values()];g={p0:{...p},W:r.width,H:r.height,P0:P.map(a=>[...a])};if(P.length>1){g.d0=Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]);g.a0=Math.atan2(P[1][1]-P[0][1],P[1][0]-P[0][0])}}
+  pin.onpointerdown=ev=>{ev.preventDefault();ev.stopPropagation();document.activeElement?.blur?.();try{pin.setPointerCapture(ev.pointerId)}catch{}
+   if(!sel||sel.t!==t||sel.j!==j){let p=posOf(t,j);p.z=++zTop;pin.style.zIndex=1+p.z;select({t,j})}
+   pts.set(ev.pointerId,[ev.clientX,ev.clientY]);startG();if(ev.target===hd&&pts.size===1){let b=pin.getBoundingClientRect();g.c=[b.left+b.width/2,b.top+b.height/2];g.hd=true;g.d0=Math.hypot(ev.clientX-g.c[0],ev.clientY-g.c[1]);g.a0=Math.atan2(ev.clientY-g.c[1],ev.clientX-g.c[0])}}
+  pin.onpointermove=ev=>{if(!pts.has(ev.pointerId)||!g)return;pts.set(ev.pointerId,[ev.clientX,ev.clientY]);let p=posOf(t,j),P=[...pts.values()]
+   if(g.hd){let dd=Math.hypot(ev.clientX-g.c[0],ev.clientY-g.c[1]),aa=Math.atan2(ev.clientY-g.c[1],ev.clientX-g.c[0]);p.w=Math.min(.95,Math.max(.08,g.p0.w*dd/Math.max(10,g.d0)));p.r=Math.round(g.p0.r+(aa-g.a0)*180/Math.PI)}
+   else if(P.length>1&&g.d0){let dd=Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]),aa=Math.atan2(P[1][1]-P[0][1],P[1][0]-P[0][0]);p.w=Math.min(.95,Math.max(.08,g.p0.w*dd/Math.max(10,g.d0)));p.r=Math.round(g.p0.r+(aa-g.a0)*180/Math.PI);let cx=(P[0][0]+P[1][0]-g.P0[0][0]-g.P0[1][0])/2,cy=(P[0][1]+P[1][1]-g.P0[0][1]-g.P0[1][1])/2;p.x=Math.min(1,Math.max(0,g.p0.x+cx/g.W));p.y=Math.min(1,Math.max(0,g.p0.y+cy/g.H))}
+   else{p.x=Math.min(1,Math.max(0,g.p0.x+(P[0][0]-g.P0[0][0])/g.W));p.y=Math.min(1,Math.max(0,g.p0.y+(P[0][1]-g.P0[0][1])/g.H))}
+   pinStyle(pin,p)}
+  pin.onpointerup=pin.onpointercancel=ev=>{if(!pts.delete(ev.pointerId))return;g=null;if(pts.size)startG();else keepDraft()}
+ });if(sel)select(sel)}
+ note.addEventListener('pointerdown',ev=>{if(!ev.target.closest('.pin'))select(null)})
+ function place(t,k){let list=t==='p'?d.pics:d.stamps,pos=t==='p'?d.pp:d.sp;if(list.length>=6){status('6つまで貼れます');return}list.push(k);let c=list.length-1;pos.push(t==='p'?{x:.34+.32*(c%2),y:.5+.16*(Math.floor(c/2)%3),w:.46,r:(Math.random()*8-4)|0,z:++zTop}:{x:.3+.4*(c%2),y:.3+.12*(Math.floor(c/2)%4),w:.24,r:(Math.random()*20-10)|0,z:++zTop});sel={t,j:list.length-1};keepDraft();paintPins()}
+ function addPhoto(){sync();if(d.pics.length>=6){status('写真は6枚まで貼れます');return}menu('写真を貼る');btn(dlg,'端末から選ぶ',()=>{dlg.close();choose(true,keys=>{for(let k of keys.slice(0,6-d.pics.length))place('p',k)})},'wide primary')
   let ps=books.flatMap(b=>b.photos).filter(p=>!p.video&&!d.pics.includes(p.key)).sort((x,y)=>y.date-x.date).slice(0,60)
-  if(ps.length){el(dlg,'p','tip','アルバムの写真から');let g=row(dlg,'gallery pickGrid');for(let p of ps){let b=btn(g,'',()=>{dlg.close();if(d.pics.length<6)d.pics.push(p.key);keepDraft();paintAttach()});let im=el(b,'img');im.src=images.get(p.key).src;im.alt=p.name||''}}}
- function addStamp(){sync();menu('シールを貼る');stickerSection(dlg,k=>{dlg.close();if(d.stamps.length<6)d.stamps.push(k);keepDraft();paintAttach()},addStamp)}
- paintAttach();paintStyle()
+  if(ps.length){el(dlg,'p','tip','アルバムの写真から');let g=row(dlg,'gallery pickGrid');for(let p of ps){let b=btn(g,'',()=>{dlg.close();place('p',p.key)});let im=el(b,'img');im.src=images.get(p.key).src;im.alt=p.name||''}}}
+ function addStamp(){sync();if(d.stamps.length>=6){status('シールは6枚まで貼れます');return}menu('シールを貼る');stickerSection(dlg,k=>{dlg.close();place('s',k)},addStamp)}
+ paintPins();paintStyle();fitNote(note)
  if(restored)status('保存していない下書きを戻しました')
- if(d.pics.length>1)el(note,'small','picTip','写真をタップすると、いちばん前（大きく出る写真）にできます')
- if(e)btn(app,'🗑 この日記を削除',()=>deleteDiary(e),'wide danger diaryDel')
  if(!e)setTimeout(()=>ta.focus({preventScroll:true}),50)
 }
 
@@ -120,10 +150,12 @@ function wrapLines(text,font,max){let g=cv(1,1).getContext('2d');g.font=font;let
  while(out.length&&!out[out.length-1].trim())out.pop();return out}
 
 function diaryPages(e){
+ const placed=!!(e.pp||e.sp)
  let st=dStyle(e),pat={line:2,grid:1}[st.p[0]]||0,pages=[],page=()=>{let p={bg:st.p[2],pattern:pat,items:[]};pages.push(p);return p},p=page()
  p.items.push(piece('text',500,92,32,{text:dateLabel(e.date)+'　'+(e.weather||'')+(e.mood||''),font:'sans-serif',color:st.p[0]==='night'?'#b9b3c8':'#86716a'}))
  let y=170;if(e.title){p.items.push(piece('text',500,y,54,{text:e.title,font:st.font,color:st.ink}));y+=90}
- let n=e.pics.length
+ let n=placed?0:e.pics.length
+ if(placed)e.pics.forEach((k,j)=>{let im=images.get(k),q=placeOf(e,'p',j),w=q.w*1000;let it=picture(k,q.x*1000,q.y*1250,w,w*im.height/im.width);it.size=w;it.rot=q.r||0;p.items.push(it)})
  if(n){let cols=n===1?1:n<=4?2:3,rows=Math.ceil(n/cols),H=n===1?520:rows>1?560:360,cw=880/cols,ch=H/rows
   e.pics.forEach((k,j)=>{let im=images.get(k),c=j%cols,r=Math.floor(j/cols),w=Math.min(cw*.86,ch*.82*im.width/im.height);let it=picture(k,500+(c-(cols-1)/2)*cw,y+ch*(r+.5),w,ch*.82);it.size=w;it.rot=(j%2?1:-1)*(2+j%3);p.items.push(it)})
   y+=H+40}
@@ -134,7 +166,7 @@ function diaryPages(e){
   p.items.push(piece('text',500,y+chunk.length*lh/2,size,{text:chunk.join('\n'),font:st.font,color:st.ink,align:'left'}))
   if(i<lines.length){p=page();y=90}}
  const spots=[[855,120,14],[140,1150,-10],[860,1140,8],[150,135,-12],[880,640,10],[120,640,-8]]
- e.stamps.forEach((k,j)=>{let [x,yy,r]=spots[j%6],tp=pages[j<2?0:pages.length-1];tp.items.push(piece('sticker',x,yy,190,{src:k,rot:r}))})
+ e.stamps.forEach((k,j)=>{if(placed){let q=placeOf(e,'s',j);pages[0].items.push(piece('sticker',q.x*1000,q.y*1250,q.w*1000,{src:k,rot:q.r||0}));return}let [x,yy,r]=spots[j%6],tp=pages[j<2?0:pages.length-1];tp.items.push(piece('sticker',x,yy,190,{src:k,rot:r}))})
  return pages
 }
 

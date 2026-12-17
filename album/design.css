@@ -438,3 +438,34 @@ body:has(#app>.note) .diaryDel{margin-top:10px;padding:8px}
 #app>.note[data-paper=pink]{--margin:#eaa9b8}
 #app>.note[data-paper=night]{--margin:#6a6f9a}
 @media(max-width:720px){#app>.note{background:linear-gradient(90deg,transparent 11px,var(--margin) 11px 13px,transparent 13px) local,var(--paper,#fffdf6)}}
+
+/* ---- 日記：スクロールなしの1枚の紙 ＋ 写真・シールを紙に貼る ---- */
+#app>.note.page{display:flex;flex-direction:column;overflow:hidden;padding-bottom:10px;max-width:640px}
+#app>.note.page.scrolly{overflow-y:auto}
+.note.page .noteText{flex:none;margin-bottom:0}
+.note.page .noteArea{flex:1 1 auto;min-height:60px!important;height:auto!important;overflow-y:auto;margin-top:8px}
+.note.page .noteTitleIn{margin-top:8px;padding:6px 2px!important}
+.note.page .noteHead{padding-right:0}
+.note.page .noteFoot{justify-content:space-between;gap:8px;flex:none}
+.pinTip{font-size:11px;color:#a08f88;text-align:right}
+.iconPick{min-width:44px;padding:4px 8px;border-radius:10px;font-size:15px;line-height:1.2;background:#ffffffaa;border:1px solid #e7d9d3;color:#86716a}
+.noteHead .iconPick:first-of-type{margin-left:auto}
+.dTools{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+.dTools::-webkit-scrollbar{display:none}
+.dTools button{flex:0 0 auto;padding:7px 9px}
+.noteLayer{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.pin{position:absolute;transform-origin:50% 50%;pointer-events:none;transition:opacity .2s}
+.note.edit .pin{pointer-events:auto;touch-action:none;cursor:grab}
+.pin img{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;pointer-events:none}
+.pin.photo{background:#fff;padding:4% 4% 12%;box-shadow:0 4px 12px #3a201833}
+.pin.stamp img{filter:drop-shadow(0 3px 4px #3a201833)}
+.pin.sel{outline:2px dashed #e07a5f;outline-offset:3px}
+.pin .pinX,.pin .pinH{display:none;position:absolute;width:30px;height:30px;border-radius:50%;background:#fff;border:1.5px solid #e07a5f;color:#e07a5f;place-items:center;font:700 14px/1 sans-serif;padding:0;box-shadow:0 2px 6px #0003;pointer-events:auto}
+.pin.sel .pinX,.pin.sel .pinH{display:grid}
+.pin .pinX{left:-16px;top:-16px}.pin .pinH{right:-16px;bottom:-16px;touch-action:none}
+.note.typing .pin{opacity:.18;pointer-events:none}
+.note[data-paper=night] .iconPick{background:#3a405a;border-color:#555c7a;color:#ddd}
+.note[data-paper=night] .pinTip{color:#9a96b0}
+body:has(#app>.note.page) .styleBar{margin-bottom:8px}
+.pager .moreBtn{padding:6px 12px;font-size:12px;border-radius:999px;background:#fff3f0;border:1px solid #f0c9c0;color:#b63359}
+.pager .moreBtn[hidden]{display:none}
