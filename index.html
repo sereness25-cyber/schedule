@@ -665,6 +665,16 @@ body.nowkc .hmNum,body.nowkc .hmWd{color:inherit}
 .hmFoot button{border:1.5px solid #ccc;background:#fff;color:#333;border-radius:999px;padding:6px 12px;font:700 12px "Zen Kaku Gothic New",sans-serif}
 .hmFoot .ed{border-color:#222}
 
+/* 背景の写真：デザインの面も「写真の見え方」に合わせて透かす */
+body.photo[data-design=card] .cell{background:color-mix(in srgb,var(--sheetc) var(--pa,80%),transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body.photo[data-design=card][data-shift=paint] .cell.hs{background:color-mix(in srgb,color-mix(in srgb,var(--sc) 24%,var(--sheetc)) var(--pa,80%),transparent)}
+body.photo[data-design=card] .cell.out,body.photo[data-design=pop] .cell,body.photo[data-design=note] .cell{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.photo[data-design=card] .cell.sel{background:color-mix(in srgb,var(--sel) 85%,transparent)}
+body.photo[data-design=note] .cal{background-color:color-mix(in srgb,var(--sheetc) var(--pa,80%),transparent)}
+body.photo[data-design=board] .cal{background:color-mix(in srgb,#25473b var(--pa,80%),transparent)}
+body.photo[data-design=board] .cell.sel{background:color-mix(in srgb,#3a6655 80%,transparent)}
+body.photo[data-design=wall] .wallTop,body.photo[data-design=wall] .wk div{background:color-mix(in srgb,var(--sheetc) var(--pa,80%),transparent)}
+body.photo .hm{background:color-mix(in srgb,#fffef8 var(--pa,80%),transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 </style>
 
 <div class="band"><div class="book">
