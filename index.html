@@ -768,7 +768,8 @@ body.photo[data-design=board] :is(.hm.dp,.weekv,.yearv){background:color-mix(in 
 /* ---- 日めくり・日タブ：その日の写真 ---- */
 .hmPh{flex:1 1 0;min-height:80px;margin:10px 14px 0;display:grid;gap:4px;position:relative;border-radius:3px;overflow:hidden}
 .hmPh>button{border:0;padding:0;background:#eee;min-height:0;min-width:0;overflow:hidden;cursor:zoom-in}
-.hmPh img{width:100%;height:100%;object-fit:cover;display:block}
+.hmPh img{width:100%;height:100%;object-fit:cover;display:block;opacity:var(--hmA,1)}
+.hmPh>button{background:transparent}
 .hmPh.n2{grid-template-columns:1fr 1fr}
 .hmPh.n3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr}.hmPh.n3>button:first-child{grid-row:span 2}
 .hm .hmList{flex:0 1 auto;max-height:34%}
@@ -924,6 +925,7 @@ body.photo[data-design=board] :is(.hm.dp,.weekv,.yearv){background:color-mix(in 
     <div class="lkPg" data-pg="set"><div class="lkRow" id="lkSets"></div><button class="lkLink" id="lkReset">はじめの見た目に戻す</button></div>
     <div class="lkPg" data-pg="design" hidden><div class="lkRow" id="lkDesigns"></div><small id="lkDzMsg" hidden>このページは、色・文字・大きさが変わります。</small>
       <div class="lkOp" id="lkHmRow"><span>日めくり<br>の写真</span><div class="lkHmPh" id="lkHmPh"></div></div>
+      <label class="rng" id="lkHmAW" hidden>写真の濃さ<input type="range" id="lkHmA" min="20" max="100" step="5" aria-label="日めくりの写真の濃さ"><span id="lkHmAv"></span></label>
       <small id="lkHmMsg">日めくり・日タブの日付の下に出ます。何枚か入れると、日ごとに替わります。</small><input type="file" id="hmFile" accept="image/*" multiple hidden></div>
     <div class="lkPg" data-pg="color" hidden>
       <div class="lkOp"><span>紙</span><div class="lkSw" id="lkPaper"></div></div>
@@ -1363,7 +1365,7 @@ function applyLook(){
   r.setProperty('--hand', FONTS[L.font] || FONTS.hand);
   if (L.theme === 'light' || L.theme === 'dark'){ root.dataset.theme = L.theme; themeSet = true; } else if (themeSet){ delete root.dataset.theme; themeSet = false; }
   if (bgShown !== bgImg){ bgShown = bgImg; if (bgImg) r.setProperty('--bgimg', `url("${bgImg}")`); else r.removeProperty('--bgimg'); }
-  r.setProperty('--pa', bgA() + '%');
+  r.setProperty('--pa', bgA() + '%'); r.setProperty('--hmA', hmAOf(L) / 100);
   document.body.classList.toggle('photo', !!bgImg);
   const D = design(), B = document.body, acc = ACCS.find(x => x[0] === L.acc);
   B.dataset.design = D; B.dataset.shift = L.shift || 'badge'; B.dataset.ev = L.ev || 'text';
@@ -1409,6 +1411,7 @@ function drawLook(){
   const tv = lkTarget || view, noDz = ['shop', 'todo', 'note'].includes(lkTarget);
   $('lkDesigns').hidden = noDz; $('lkDzMsg').hidden = !noDz;
   $('lkHmRow').hidden = $('lkHmMsg').hidden = !!lkTarget && !['month', 'day'].includes(lkTarget);
+  { const a = hmAOf(lkTarget ? lookOf() : baseLook()); $('lkHmAW').hidden = $('lkHmRow').hidden || !hmImgs().length; $('lkHmA').value = a; $('lkHmAv').textContent = a + '%'; }
   $('lkHmPh').innerHTML = hmImgs().map(m => `<span><img src="${m.data}" alt=""><button data-hmdel="${m.id}" aria-label="この写真をはずす">×</button></span>`).join('') + '<button class="add" id="lkHmAdd">＋ 写真</button>';
   const L = lkTarget ? lookOf() : (({ tabs, ...b }) => b)(baseLook()), sw = (arr, k, def) => arr.map(x => `<button data-sw="${k}" data-v="${x[0]}" aria-pressed="${(L[k] || def) === x[0]}" style="--c:${x[3] || x[2]};--c2:${x[3] ? x[2] : 'transparent'}" aria-label="${x[1]}" title="${x[1]}"><i></i></button>`).join('');
   $('lkPaper').innerHTML = sw(PAPERS, 'paper', 'cream'); $('lkInk').innerHTML = sw(INKS, 'ink', 'ai'); $('lkAcc').innerHTML = sw(ACCS, 'acc', 'shu');
@@ -1943,6 +1946,7 @@ function renderHimekuri(dir){
 let hmBusy = false;
 // その日の写真（日めくり・日タブの日付の下に出す）
 const dayImgs = k => Object.values(S.imgs || {}).filter(m => m.day === k && m.data).sort((a, b) => a.created - b.created);
+const hmAOf = L => { const v = Number(L && L.hmA); return v >= 20 && v <= 100 ? v : 100; };
 const hmImgs = () => Object.values(S.imgs || {}).filter(m => m.hm && m.data).sort((a, b) => a.created - b.created);
 function hmPhotos(k){
   let ph = dayImgs(k).slice(0, 3);
@@ -2308,6 +2312,8 @@ $('m-look').addEventListener('click', e => {
 });
 $('bgFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) pickBg(f); };
 $('bgDel').onclick = () => { bgImg = null; try { localStorage.removeItem(BGKEY); } catch {} render(); };
+$('lkHmA').oninput = e => { document.documentElement.style.setProperty('--hmA', e.target.value / 100); $('lkHmAv').textContent = e.target.value + '%'; };
+$('lkHmA').onchange = e => setLook('hmA', e.target.value === '100' && !lkTarget ? '' : e.target.value);
 $('bgA').oninput = e => { try { localStorage.setItem(BGAKEY, e.target.value); } catch {} document.documentElement.style.setProperty('--pa', e.target.value + '%'); $('bgAv').textContent = e.target.value + '%'; };
 $('lkReset').onclick = () => { const L = baseLook(); if (lkTarget){ if (L.tabs) delete L.tabs[lkTarget]; queue('prefs'); render(); toast('全部のタブと同じにしました', true); return; } S.prefs.look = { ...(L.pages ? { pages:L.pages } : {}), ...(L.start ? { start:L.start } : {}) }; bgImg = null; try { localStorage.removeItem(BGKEY); localStorage.removeItem(BGAKEY); } catch {} queue('prefs'); render(); };
 $('shopCal').onchange = e => { S.prefs.shopCal = e.target.value; queue('prefs'); render(); toast(e.target.value === 'off' ? 'お店の営業を出さないようにしました' : 'カレンダーにお店の営業を出します', true); };
