@@ -527,6 +527,144 @@ body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);
 .pushbox p{margin:0;color:var(--sub)}.pushbox small{color:var(--sub);font-size:12px}
 .feedCol{display:grid;gap:8px}.feedCol[hidden]{display:none}
 .pushbox .row{display:flex;gap:8px;flex-wrap:wrap}.pushbox label{display:flex;gap:8px;align-items:center}
+/* ---- きせかえ（コンパクトな設定画面） ---- */
+.lk{display:grid;gap:0}
+.lkTabs{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--line);margin:0 -4px}
+.lkTabs button{border:0;background:none;color:var(--sub);display:grid;justify-items:center;gap:1px;padding:6px 0 7px;font-size:11px;font-weight:700;border-bottom:3px solid transparent}
+.lkTabs button i{font-style:normal;font-size:18px;line-height:1.15}
+.lkTabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--shu)}
+.lkPg{display:grid;gap:10px;padding:12px 0 4px;min-height:150px;align-content:start}
+.lkPg small{color:var(--sub);font-size:12px}
+.lkRow{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 8px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.lkRow>button{flex:0 0 106px;scroll-snap-align:start;border:2px solid var(--line);border-radius:12px;padding:5px;background:var(--bg);color:var(--ink);display:grid;gap:4px;text-align:left;font-size:12px;font-weight:700;align-content:start}
+.lkRow>button small{font-weight:500;color:var(--sub);font-size:10px;line-height:1.25}
+.lkRow>button[aria-pressed=true]{border-color:var(--shu);box-shadow:0 0 0 2px var(--shu)}
+.lkRow .add{border-style:dashed;color:var(--sub);place-content:center;text-align:center;flex-basis:92px}
+.lkRow .star{font-size:10px;color:var(--shu)}
+.lkMini{height:40px;border-radius:7px;background:var(--p);border:1.5px solid var(--k);display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:4px}
+.lkMini i{border-radius:2px;background:color-mix(in srgb,var(--k) 14%,transparent)}.lkMini i:nth-child(3){background:var(--a)}
+.lkDz{height:76px;overflow:hidden;border-radius:8px;pointer-events:none;background:var(--sheetc);position:relative}
+.lkDz svg{width:100%;height:100%;display:block}
+.lkLink{justify-self:start;border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;padding:0}
+.lkOp{display:grid;grid-template-columns:54px minmax(0,1fr);align-items:center;gap:8px}
+.lkOp>span{font-size:12px;font-weight:700;color:var(--sub)}
+.lkSw{display:flex;gap:7px;overflow-x:auto;padding:4px 3px}
+.lkSw button{flex:0 0 auto;border:0;padding:0;background:none;border-radius:50%}
+.lkSw i{display:block;width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px var(--line),inset 0 0 0 4px var(--c2,transparent)}
+.lkSw button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--sheetc),0 0 0 4px var(--ink),inset 0 0 0 4px var(--c2,transparent)}
+.lkSeg{display:flex;gap:4px}
+.lkSeg>button,.lkSeg>.lkBtn{flex:1 1 0;min-width:0;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:7px 2px;font-size:12px;font-weight:700;text-align:center;white-space:nowrap;cursor:pointer}
+.lkSeg>button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.lkChips{display:flex;flex-wrap:wrap;gap:6px}
+.lkChip{display:flex;align-items:center;border:2px solid var(--ink);border-radius:999px;overflow:hidden;font-size:12px;font-weight:700}
+.lkChip.off{border-style:dashed;opacity:.45}
+.lkChip button{border:0;background:none;color:var(--ink);padding:6px 7px;font:inherit}
+/* ---- 文字の大きさ・すき間・角・勤務と予定の出し方・土日の色 ---- */
+.cal .d{font-size:calc(clamp(15px,2.4vw,20px)*var(--fs,1))}
+.cal .ev{font-size:calc(12px*var(--fs,1))}
+.cal .badge{font-size:calc(13px*var(--fs,1))}
+.wk div{font-size:calc(13px*var(--fs,1))}
+.wev{font-size:calc(15px*var(--fs,1))}
+@media(max-width:600px){.cal .ev{font-size:calc(10px*var(--fs,1))}.cal .badge{font-size:calc(12px*var(--fs,1))}}
+.cal{border-radius:var(--r,6px)}
+.cell{padding:calc(4px*var(--gap,1)) calc(5px*var(--gap,1))}
+.grid{grid-auto-rows:minmax(calc(50px*var(--gap,1)),1fr)}
+@media(max-width:600px){.cell{padding:calc(4px*var(--gap,1)) 2px}}
+body[data-shift=paint] .cell.hs{background:color-mix(in srgb,var(--sc) 22%,var(--sheetc))}
+body[data-shift=paint] .cal .badge{background:none;color:var(--c);transform:none;padding:0;filter:saturate(1.3) brightness(.85)}
+body[data-shift=line] .cal .badge{background:none;color:var(--ink);border-bottom:3px solid var(--c);border-radius:0;transform:none;padding:0 1px}
+body[data-ev=dots] .cal .evs{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;width:100%}
+body[data-ev=dots] .cal .ev{font-size:0;width:7px;height:7px;flex:0 0 7px;padding:0;border:0;border-radius:50%;background:var(--c)}
+body[data-ev=dots] .cal .ev.evtd{background:var(--sub)}
+body[data-ev=dots] .cal .more{display:none}
+body.nowkc .wk .su,body.nowkc .wk .sa,body.nowkc .cell.su .d,body.nowkc .cell.sa .d{color:inherit}
+.cell .rky{display:none;font:calc(9px*var(--fs,1))/1 "Zen Kaku Gothic New",sans-serif;color:var(--sub);white-space:nowrap}
+body.rky .cell .rky{display:block}
+/* ---- デザイン：カード ---- */
+body[data-design=card] .cal{border:0;background:none;overflow:visible}
+body[data-design=card] .wk div{border:0;background:none}
+body[data-design=card] .grid{gap:3px;padding:2px}
+body[data-design=card] .cell{border:0!important;border-radius:calc(var(--r,6px)*.9 + 2px);background:color-mix(in srgb,var(--ink) 5%,var(--sheetc))}
+body[data-design=card] .cell.out{background:none}
+body[data-design=card][data-shift=paint] .cell.hs{background:color-mix(in srgb,var(--sc) 24%,var(--sheetc))}
+/* ---- ミニマル ---- */
+body[data-design=mini] .cal{border:0}
+body[data-design=mini] .wk div{border:0;background:none;font-weight:500;opacity:.75}
+body[data-design=mini] .cell{border:0}
+body[data-design=mini] .cell.out{background:none}
+body[data-design=mini] .cell.today .d{background:none;color:var(--shu);border-radius:0;box-shadow:inset 0 -2.5px var(--shu);width:auto;height:auto;padding:0 2px 3px}
+body[data-design=mini][data-shift=badge] .cal .badge{font-size:0;width:70%;height:5px;padding:0;border-radius:3px;transform:none;align-self:center}
+/* ---- ノート（方眼に手書き） ---- */
+body[data-design=note] .cal{border:0;border-radius:0;background-color:var(--sheetc);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:14px 14px}
+body[data-design=note] .wk div{background:none;border-bottom:2px dashed var(--ink);font-family:"Klee One",sans-serif}
+body[data-design=note] .cell,body[data-design=note] .cell.out{border:0;background:transparent}
+body[data-design=note] .cal .d{font-family:"Klee One",sans-serif;font-weight:600}
+body[data-design=note] .cell.today .d{background:none;color:var(--ink);box-shadow:0 0 0 2.5px var(--shu);border-radius:50% 42% 55% 46%;transform:rotate(-8deg)}
+/* ---- ポップ ---- */
+body[data-design=pop] .cal{border:0;background:none;overflow:visible}
+body[data-design=pop] .wk{gap:3px;padding:0 2px 3px}
+body[data-design=pop] .wk div{border:0;background:var(--ink);color:var(--sheetc);border-radius:999px;padding:3px 0}
+body[data-design=pop] .wk .su{background:var(--shu);color:#fff}body[data-design=pop] .wk .sa{background:var(--sat);color:#fff}
+body[data-design=pop].nowkc .wk .su,body[data-design=pop].nowkc .wk .sa{background:var(--ink);color:var(--sheetc)}
+body[data-design=pop] .cell,body[data-design=pop] .cell.out{border:0;background:none;align-items:center}
+body[data-design=pop] .cal .d{display:inline-grid;place-items:center;width:1.95em;height:1.95em;border-radius:50%;background:color-mix(in srgb,var(--ink) 7%,transparent);font-weight:700}
+body[data-design=pop] .cell.hs .d{background:color-mix(in srgb,var(--sc) 32%,transparent)}
+body[data-design=pop] .cell.today .d{background:var(--shu);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--shu) 30%,transparent);margin:0}
+body[data-design=pop] .cal .badge{border-radius:999px;transform:none;align-self:center}
+/* ---- 和モダン ---- */
+body[data-design=wa] .cal{border:0;border-top:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);border-radius:0}
+body[data-design=wa] .wk div{background:none;border-bottom:1px solid var(--ink);font-family:"Shippori Mincho",serif;letter-spacing:.1em}
+body[data-design=wa] .cell{border-bottom:1px dotted var(--sub)}
+body[data-design=wa] .cal .d,body[data-design=wa] .cal .ev{font-family:"Shippori Mincho",serif;font-weight:700}
+body[data-design=wa] .cell.today .d{background:none;color:var(--shu);box-shadow:0 0 0 2px var(--shu);border-radius:3px}
+body[data-design=wa] .cal .badge{border-radius:0;transform:none;font-family:"Shippori Mincho",serif}
+/* ---- 黒板 ---- */
+body[data-design=board] .cal{--ink:#f3f1e7;--sub:#c9d3cc;--line:rgba(255,255,255,.16);--sheetc:#25473b;--paper:#2c5345;--sel:#3a6655;--shu:#ff9d8a;--sat:#9fcaff;color:var(--ink);background:#25473b;border:2px solid #6b4a2b;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+body[data-design=board] .wk div{background:none;border-color:rgba(255,255,255,.45)}
+body[data-design=board] .cal .d,body[data-design=board] .cal .ev{font-family:"Klee One",sans-serif}
+body[data-design=board] .cell.today .d{background:none;color:#f5d76e;box-shadow:0 0 0 2px #f5d76e}
+body[data-design=board][data-shift=badge] .cal .badge{background:none;color:var(--c);box-shadow:inset 0 0 0 1.5px var(--c);filter:brightness(1.6)}
+body[data-design=board] .cell.out{background:#21403500}
+/* ---- 昔の壁掛けカレンダー ---- */
+.wallTop{display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 0 5px;position:relative;border-bottom:3px double var(--ink);background:var(--sheetc)}
+.wallTop::before{content:"";position:absolute;top:2px;left:32%;right:32%;height:10px;background:radial-gradient(circle,var(--desk) 32%,transparent 36%) 0 0/16.6% 100% repeat-x}
+.wallTop b{font:900 calc(38px*var(--fs,1))/1 "Zen Kaku Gothic New",sans-serif;color:var(--shu)}
+.wallTop span{display:grid;font:700 calc(17px*var(--fs,1))/1.2 "Shippori Mincho",serif}
+.wallTop small{font:600 9px/1.4 Outfit,sans-serif;letter-spacing:.22em;color:var(--sub)}
+body[data-design=wall] .cal{border:0;border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+body[data-design=wall] .wk div{background:var(--sheetc);border:0;font-family:"Shippori Mincho",serif}
+body[data-design=wall] .cell{border:0;border-top:1px solid var(--line);align-items:flex-start}
+body[data-design=wall] .cal .d{font:900 calc(clamp(18px,3vw,24px)*var(--fs,1))/1 "Zen Kaku Gothic New",sans-serif}
+body[data-design=wall] .cell.today .d{background:none;color:inherit;box-shadow:0 0 0 2.5px var(--shu);border-radius:50%}
+@media(max-width:600px){body[data-design=wall] .cell{align-items:center}}
+/* ---- 昔の日めくり ---- */
+body:has(#bakBar:not([hidden])) .hmv{padding-bottom:76px}
+.hmv{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:4px 6px 8px;touch-action:pan-y}
+.hm{position:relative;width:min(100%,420px);flex:1;min-height:0;max-height:640px;background:#fffef8;color:#222;border-radius:3px;box-shadow:0 2px 0 #e9e4d4,0 4px 0 #ddd6c2,0 6px 0 #d2cab3,0 10px 16px rgba(0,0,0,.18);text-align:center;font-family:"Shippori Mincho",serif;display:flex;flex-direction:column;overflow:hidden}
+.hm.tear{animation:hmtear .42s ease-in forwards}
+.hm.back{animation:hmback .3s ease-out}
+@keyframes hmtear{to{transform:translate(50px,-80px) rotate(16deg);opacity:0}}
+@keyframes hmback{from{transform:translateY(-30px);opacity:0}}
+.hmBind{flex:none;height:18px;background:linear-gradient(#3b3b3b,#1e1e1e);position:relative}
+.hmBind::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:6px;background:radial-gradient(circle,#fffef8 40%,transparent 45%) 0 0/9px 6px repeat-x}
+.hmTop{display:flex;justify-content:space-between;padding:10px 14px 0;font-size:13px;font-weight:700}
+.hmTop b{color:#c0281b}
+.hmNum{font:900 calc(min(32vw,150px)*var(--fs,1))/1 "Zen Kaku Gothic New",sans-serif;letter-spacing:-.04em;margin-top:4px}
+.hmNum.su,.hmWd.su{color:#c0281b}.hmNum.sa,.hmWd.sa{color:#1f4fa8}
+body.nowkc .hmNum,body.nowkc .hmWd{color:inherit}
+.hmWd{font-size:calc(24px*var(--fs,1));font-weight:700;letter-spacing:.3em;margin-left:.3em}
+.hmTags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 10px 0}
+.hmTags span{border:1px solid #222;padding:0 8px;font-size:calc(13px*var(--fs,1))}
+.hmTags .hmHo{border-color:#c0281b;color:#c0281b}
+.hmTags .hmSh{border:0;color:#fff;background:var(--c);border-radius:4px;font:700 calc(13px*var(--fs,1)) "Zen Kaku Gothic New",sans-serif;padding:1px 10px}
+.hmList{flex:1;min-height:0;overflow:hidden;list-style:none;margin:10px 14px 0;padding:8px 0 0;border-top:1px dashed #bbb;text-align:left;font:calc(14px*var(--fs,1))/1.6 var(--hand)}
+.hmList li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmList .t{font-family:Outfit,sans-serif;color:#777;margin-right:6px}
+.hmList .none{color:#999}
+.hmFoot{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px 10px}
+.hmFoot button{border:1.5px solid #ccc;background:#fff;color:#333;border-radius:999px;padding:6px 12px;font:700 12px "Zen Kaku Gothic New",sans-serif}
+.hmFoot .ed{border-color:#222}
+
 </style>
 
 <div class="band"><div class="book">
@@ -549,9 +687,11 @@ body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);
   </div>
   <p class="coach" id="coach" hidden><span id="coachTx"></span></p>
   <div class="cal" id="cal">
+    <div class="wallTop" id="wallTop" hidden></div>
     <div class="wk" id="wk"></div>
     <div class="grid" id="grid"></div>
   </div>
+  <div class="hmv" id="hmv" hidden></div>
   <div class="weekv" id="weekv" hidden></div>
   <div class="yearv" id="yearv" hidden></div>
   <div class="shopv" id="shopv" hidden></div>
@@ -656,22 +796,44 @@ body.photo .viewseg{background:color-mix(in srgb,var(--sheetc) 92%,transparent);
 </section>
 <section class="modal" id="m-look" role="dialog" aria-label="きせかえ" hidden>
   <div class="mh"><h3>🎨 きせかえ</h3><button class="btn icon sm" data-close aria-label="閉じる">×</button></div>
-  <div class="look">
-    <h4>背景の写真</h4>
-    <div class="bgrow">
-      <div class="bgprev" id="bgPrev" aria-hidden="true"></div>
-      <div class="bgbtns">
-        <label class="btn solid">📷 写真を選ぶ<input type="file" id="bgFile" accept="image/*" hidden></label>
-        <button class="btn" id="bgDel" hidden>写真をやめる</button>
-      </div>
+  <div class="lk">
+    <div class="lkTabs" role="tablist" id="lkTabs">
+      <button role="tab" data-p="set" aria-selected="true"><i>✨</i>セット</button>
+      <button role="tab" data-p="design" aria-selected="false"><i>🗓</i>デザイン</button>
+      <button role="tab" data-p="color" aria-selected="false"><i>🎨</i>色</button>
+      <button role="tab" data-p="text" aria-selected="false"><i>🔠</i>文字</button>
+      <button role="tab" data-p="cal" aria-selected="false"><i>📅</i>表示</button>
+      <button role="tab" data-p="page" aria-selected="false"><i>📑</i>ページ</button>
     </div>
-    <label class="rng" id="bgAW" hidden>紙の濃さ<input type="range" id="bgA" min="40" max="95" step="5" aria-label="紙の濃さ"><span id="bgAv"></span></label>
-    <small id="bgMsg">写真はこの端末にだけ保存されます。</small>
-    <h4>紙の色</h4><div class="sw" id="lkPaper"></div>
-    <h4>文字・線の色</h4><div class="sw" id="lkInk"></div>
-    <h4>書き込みの文字</h4><div class="seg" id="lkFont"><button data-v="hand">手書き風</button><button data-v="maru">まるもじ</button><button data-v="goth">ふつう</button></div>
-    <h4>明るさ</h4><div class="seg" id="lkTheme"><button data-v="">自動</button><button data-v="light">ライト</button><button data-v="dark">ダーク</button></div>
-    <button class="btn" id="lkReset">はじめの見た目に戻す</button>
+    <div class="lkPg" data-pg="set"><div class="lkRow" id="lkSets"></div><button class="lkLink" id="lkReset">はじめの見た目に戻す</button></div>
+    <div class="lkPg" data-pg="design" hidden><div class="lkRow" id="lkDesigns"></div></div>
+    <div class="lkPg" data-pg="color" hidden>
+      <div class="lkOp"><span>紙</span><div class="lkSw" id="lkPaper"></div></div>
+      <div class="lkOp"><span>文字</span><div class="lkSw" id="lkInk"></div></div>
+      <div class="lkOp"><span>差し色</span><div class="lkSw" id="lkAcc"></div></div>
+      <div class="lkOp"><span>明るさ</span><div class="lkSeg" data-k="theme"><button data-v="">自動</button><button data-v="light">ライト</button><button data-v="dark">ダーク</button></div></div>
+      <div class="lkOp"><span>写真</span><div class="lkSeg"><label class="lkBtn">📷 背景の写真<input type="file" id="bgFile" accept="image/*" hidden></label><button id="bgDel" hidden>やめる</button></div></div>
+      <label class="rng" id="bgAW" hidden>紙の濃さ<input type="range" id="bgA" min="40" max="95" step="5" aria-label="紙の濃さ"><span id="bgAv"></span></label>
+      <small id="bgMsg">写真はこの端末にだけ保存されます。</small>
+    </div>
+    <div class="lkPg" data-pg="text" hidden>
+      <div class="lkOp"><span>書体</span><div class="lkSeg" data-k="font"><button data-v="hand">手書き風</button><button data-v="maru">まるもじ</button><button data-v="goth">ふつう</button></div></div>
+      <div class="lkOp"><span>大きさ</span><div class="lkSeg" data-k="fs"><button data-v=".9">小</button><button data-v="1">中</button><button data-v="1.12">大</button><button data-v="1.25">特大</button></div></div>
+      <div class="lkOp"><span>角</span><div class="lkSeg" data-k="r"><button data-v="2">かっちり</button><button data-v="6">ふつう</button><button data-v="16">ころん</button></div></div>
+      <div class="lkOp"><span>すき間</span><div class="lkSeg" data-k="gap"><button data-v=".8">ぎっしり</button><button data-v="1">ふつう</button><button data-v="1.25">ゆったり</button></div></div>
+    </div>
+    <div class="lkPg" data-pg="cal" hidden>
+      <div class="lkOp"><span>勤務</span><div class="lkSeg" data-k="shift"><button data-v="badge">ラベル</button><button data-v="paint">マスに色</button><button data-v="line">下線</button></div></div>
+      <div class="lkOp"><span>予定</span><div class="lkSeg" data-k="ev"><button data-v="text">文字で</button><button data-v="dots">点だけ</button></div></div>
+      <div class="lkOp"><span>土日</span><div class="lkSeg" data-k="wkc"><button data-v="on">色をつける</button><button data-v="off">つけない</button></div></div>
+      <div class="lkOp"><span>六曜</span><div class="lkSeg" data-k="rk"><button data-v="auto">デザインまかせ</button><button data-v="on">出す</button><button data-v="off">出さない</button></div></div>
+      <div class="lkOp"><span>週の始め</span><div class="lkSeg" id="lkWs"><button data-v="0">日曜</button><button data-v="1">月曜</button></div></div>
+    </div>
+    <div class="lkPg" data-pg="page" hidden>
+      <small>押すと出す／かくす。‹ › で並べかえ。</small>
+      <div class="lkChips" id="lkPages"></div>
+      <div class="lkOp"><span>最初</span><div class="lkSeg" id="lkStart"></div></div>
+    </div>
   </div>
 </section>
 <section class="modal" id="m-set" role="dialog" aria-label="設定" hidden>
@@ -896,7 +1058,7 @@ function flush(){
   dirty.clear();
 }
 async function connect(){
-  loadLocal(); render();
+  loadLocal(); { const st = lookOf().start; if (st && VIEWS.some(v => v[0] === st)) view = st; } render();
   const timer = setTimeout(() => { if (mode !== 'db') setSave('この端末に保存しています'); }, 10000);
   try {
     const id = await fbStart();
@@ -925,7 +1087,7 @@ async function connect(){
       S.events = ev; S.snz = snz; S.shifts = sh; S.memos = mm; S.todos = td;
       if (noteEdit && S.notes[noteEdit]) nt[noteEdit] = S.notes[noteEdit]; S.notes = nt; for (const [k, v] of Object.entries(S.imgs || {})) if (!im[k] && imgPending.has(k)) im[k] = v; S.imgs = im; S.pws = pw; S.vault = vlt;
       if (types && !dirty.has('types')) S.types = types.map(t => ({ id:String(t.id), name:String(t.name), short:String(t.short), color:String(t.color), start:String(t.start || ''), end:String(t.end || '') }));
-      if (prefs && !dirty.has('prefs')){ S.prefs.weekStart = prefs.weekStart === 1 ? 1 : 0; if (typeof prefs.shopCal === 'string') S.prefs.shopCal = prefs.shopCal; if (typeof prefs.morning === 'string') S.prefs.morning = prefs.morning; if (prefs.look && typeof prefs.look === 'object') S.prefs.look = prefs.look; }
+      if (prefs && !dirty.has('prefs')){ S.prefs.weekStart = prefs.weekStart === 1 ? 1 : 0; if (typeof prefs.shopCal === 'string') S.prefs.shopCal = prefs.shopCal; if (typeof prefs.morning === 'string') S.prefs.morning = prefs.morning; if (prefs.look && typeof prefs.look === 'object') S.prefs.look = prefs.look; if (Array.isArray(prefs.lookSets)) S.prefs.lookSets = prefs.lookSets; }
       if (vKey) vSync().then(c => { if (c && view === 'note' && pwOn) renderVault(); });
       if (!snap.metadata.hasPendingWrites) setSave('アカウントに保存しています。ほかの端末でも同じ内容が見られます');
       render(); saveLocal();
@@ -1001,11 +1163,11 @@ function putEvent(e){ S.events[e.id] = e; write(e.id, { kind:'event', ...e }); }
 function dropEvent(id){ delete S.events[id]; write(id, null); }
 function goMonth(n){ cur = new Date(cur.getFullYear(), cur.getMonth() + n, 1); render(n); }
 function goWeek(n){ anchor = addDays(weekStartOf(anchor), n * 7); const d = parse(anchor); cur = new Date(d.getFullYear(), d.getMonth(), 1); render(n); }
-const go = n => view === 'week' ? goWeek(n) : goMonth(view === 'year' ? n * 12 : n);
+const go = n => view === 'week' ? goWeek(n) : isHm() ? hmGo(n) : goMonth(view === 'year' ? n * 12 : n);
 function setMemo(k, v){ v = v.trim(); if (v) S.memos[k] = v; else delete S.memos[k]; queue(k.slice(0, 7)); }
 function setView(v){ if (view === 'note' && v !== 'note'){ closeNote(); pwOn = false; vLock(); } view = v; brush = null; paint = false; if (v === 'todo') sel = null; anchor = sel || (ymOf(parse(anchor)) === ymOf(cur) ? anchor : (ymOf(cur) === today.slice(0, 7) ? today : ymd(cur))); try { localStorage.setItem('schedule.view', v); } catch {} render(); }
 function openDay(k){
-  sel = k; anchor = k; if (!paint) brush = null; editing = null; formOpen = false; $('evForm').reset(); syncAllday();
+  hmDay = k; sel = k; anchor = k; if (!paint) brush = null; editing = null; formOpen = false; $('evForm').reset(); syncAllday();
   const d = parse(k); if (ymOf(d) !== ymOf(cur)){ cur = new Date(d.getFullYear(), d.getMonth(), 1); }
   render();
   requestAnimationFrame(() => requestAnimationFrame(() => { const c = (view === 'week' ? $('weekv') : $('grid')).querySelector(`[data-k="${k}"]`); c && c.scrollIntoView({ block:'nearest', behavior:'smooth' }); }));
@@ -1013,19 +1175,56 @@ function openDay(k){
 
 /* ---------- 描画 ---------- */
 function render(dir){ queueMicrotask(renderRem);
-  $('cal').hidden = view !== 'month'; $('weekv').hidden = view !== 'week'; $('todov').hidden = view !== 'todo'; $('yearv').hidden = view !== 'year'; $('shopv').hidden = view !== 'shop'; $('notev').hidden = view !== 'note';
+  $('cal').hidden = view !== 'month' || isHm(); $('hmv').hidden = !isHm(); $('weekv').hidden = view !== 'week'; $('todov').hidden = view !== 'todo'; $('yearv').hidden = view !== 'year'; $('shopv').hidden = view !== 'shop'; $('notev').hidden = view !== 'note';
   for (const id of ['prev', 'next', 'today']) $(id).hidden = view === 'todo' || view === 'note';
   $('paintBtn').hidden = view !== 'month'; document.body.dataset.view = view;
   $('paintBtn').setAttribute('aria-pressed', String(paint));
   document.querySelectorAll('.tabs [data-view]').forEach(b => b.setAttribute('aria-selected', b.dataset.view === view));
   $('prev').setAttribute('aria-label', view === 'week' ? '前の週' : view === 'year' ? '前の年' : '前の月'); $('next').setAttribute('aria-label', view === 'week' ? '次の週' : view === 'year' ? '次の年' : '次の月');
-  if (view === 'week') renderWeek(dir); else if (view === 'todo') renderTodo(); else if (view === 'year') renderYear(dir); else if (view === 'shop') renderShop(dir); else if (view === 'note') renderNotes(); else renderGrid(dir);
+  if (view === 'week') renderWeek(dir); else if (view === 'todo') renderTodo(); else if (view === 'year') renderYear(dir); else if (view === 'shop') renderShop(dir); else if (view === 'note') renderNotes(); else if (isHm()) renderHimekuri(dir); else renderGrid(dir);
   renderDock(); renderAgenda(); renderSum(); renderTypes(); if (!$('m-today').hidden) renderToday(); $('weekStart').value = String(S.prefs.weekStart); $('shopCal').value = shopPref(); applyLook(); fitTitle(); }
 // 見出しが入りきらないときは、文字を少し小さくする
 function fitTitle(){ const h = document.querySelector('.hbar h1'); if (!h) return; h.classList.remove('fit'); if (h.scrollWidth > h.clientWidth + 1) h.classList.add('fit'); }
 // ---- きせかえ（背景の写真・紙の色・文字の色・書き込みの文字・明るさ） ----
 const INKS = [['ai', '藍', '#1d2b5c'], ['sumi', '墨', '#2b2b2b'], ['cha', '茶', '#5c3d24'], ['midori', '深緑', '#24544a'], ['wine', 'ワイン', '#7a2444'], ['murasaki', '紫', '#4a3a8c'], ['momo', '桃', '#a8395f']];
-const PAPERS = [['cream', 'クリーム', '#fffdf7', '#ece7dc'], ['white', '白', '#ffffff', '#e8eaef'], ['sakura', '桜', '#fff6f7', '#f2dfe3'], ['sora', '空', '#f6faff', '#dbe6f1'], ['mint', 'ミント', '#f6fbf7', '#d9eadf'], ['lemon', 'レモン', '#fffdea', '#ede6c3']];
+const PAPERS = [['cream', 'クリーム', '#fffdf7', '#ece7dc'], ['white', '白', '#ffffff', '#e8eaef'], ['sakura', '桜', '#fff6f7', '#f2dfe3'], ['sora', '空', '#f6faff', '#dbe6f1'], ['mint', 'ミント', '#f6fbf7', '#d9eadf'], ['lemon', 'レモン', '#fffdea', '#ede6c3'], ['kraft', 'クラフト', '#f3e9d6', '#d9c8a8']];
+const ACCS = [['shu', '朱', '#e0452b'], ['kogane', '黄金', '#c98a12'], ['wakaba', '若葉', '#4f9a3c'], ['ruri', '瑠璃', '#2d6fd6'], ['fuji', '藤', '#8a63c9'], ['sakura', 'さくら', '#e46f95']];
+const DESIGNS = [['techo', '手帳', '今の罫線'], ['card', 'カード', '1日ずつの四角'], ['mini', 'ミニマル', '線なし・すっきり'], ['note', 'ノート', '方眼に手書き'], ['pop', 'ポップ', 'まるい数字'], ['wa', '和モダン', '明朝・はんこ'], ['board', '黒板', 'チョークで書いた'], ['wall', '壁掛け', '昔ながら・六曜つき'], ['himekuri', '日めくり', '1日1枚、めくる']];
+const LOOK_SETS = [['和紙の手帳', {}], ['カフェ', { design:'card', paper:'kraft', ink:'cha', acc:'kogane', font:'maru', r:'16', shift:'paint' }], ['すっきり', { design:'mini', paper:'white', ink:'sumi', acc:'ruri', font:'goth', r:'2', gap:'.8' }], ['さくら', { design:'pop', paper:'sakura', ink:'momo', acc:'sakura', font:'maru', r:'16', shift:'paint' }], ['和の暦', { design:'wa', paper:'kraft', ink:'sumi', font:'goth', r:'2', shift:'line' }], ['黒板', { design:'board', font:'hand' }], ['昭和の壁掛け', { design:'wall', paper:'lemon', ink:'sumi', font:'goth', r:'2' }], ['日めくり', { design:'himekuri', paper:'kraft', ink:'sumi' }], ['夜', { theme:'dark', acc:'fuji', font:'goth' }], ['大きな文字', { fs:'1.25', gap:'1.25', font:'goth' }]];
+const VIEWS = [['month', '月間'], ['week', '週間'], ['year', '年間'], ['shop', 'お店'], ['todo', 'ToDo'], ['note', 'メモ']];
+const MJ = ['睦月', '如月', '弥生', '卯月', '皐月', '水無月', '文月', '葉月', '長月', '神無月', '霜月', '師走'], MEN = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+// ---- 旧暦・六曜（新月と中気を天文計算で求める） ----
+const KY = (() => {
+  const R = Math.PI / 180, sin = x => Math.sin(x * R), nmCache = new Map(), info = new Map();
+  function newMoon(k){ // k番目の新月の日（日本時間の日番号）
+    if (nmCache.has(k)) return nmCache.get(k);
+    const T = k / 1236.85, E = 1 - .002516 * T - .0000074 * T * T;
+    const M = 2.5534 + 29.1053567 * k - .0000014 * T * T, Mp = 201.5643 + 385.81693528 * k + .0107582 * T * T + .00001238 * T ** 3, F = 160.7108 + 390.67050284 * k - .0016118 * T * T, O = 124.7746 - 1.56375588 * k + .0020672 * T * T;
+    let jd = 2451550.09766 + 29.530588861 * k + .00015437 * T * T - .00000015 * T ** 3
+      - .4072 * sin(Mp) + .17241 * E * sin(M) + .01608 * sin(2 * Mp) + .01039 * sin(2 * F) + .00739 * E * sin(Mp - M) - .00514 * E * sin(Mp + M) + .00208 * E * E * sin(2 * M)
+      - .00111 * sin(Mp - 2 * F) - .00057 * sin(Mp + 2 * F) + .00056 * E * sin(2 * Mp + M) - .00042 * sin(3 * Mp) + .00042 * E * sin(M + 2 * F) + .00038 * E * sin(M - 2 * F)
+      - .00024 * E * sin(2 * Mp - M) - .00017 * sin(O) - .00007 * sin(Mp + 2 * M) + .00004 * sin(2 * Mp - 2 * F) + .00004 * sin(3 * M) + .00003 * sin(Mp + M - 2 * F)
+      + .00003 * sin(2 * Mp + 2 * F) - .00003 * sin(Mp + M + 2 * F) + .00003 * sin(Mp - M + 2 * F) - .00002 * sin(Mp - M - 2 * F) - .00002 * sin(3 * Mp + M) + .00002 * sin(4 * Mp);
+    const d = Math.floor(jd - 70 / 86400 + .5 + .375); nmCache.set(k, d); return d;
+  }
+  function sunLon(jd){ const T = (jd - 2451545) / 36525, M = 357.52911 + 35999.05029 * T - .0001537 * T * T;
+    const L = 280.46646 + 36000.76983 * T + .0003032 * T * T + (1.914602 - .004817 * T - .000014 * T * T) * sin(M) + (.019993 - .000101 * T) * sin(2 * M) + .000289 * sin(3 * M) - .00569 - .00478 * sin(125.04 - 1934.136 * T);
+    return ((L % 360) + 360) % 360; }
+  const midJst = dn => dn - .875; // その日の0時（日本時間）のユリウス日
+  function chuki(k){ // k番目の月に入る中気の月番号（なければ0）
+    const a = sunLon(midJst(newMoon(k))), b = sunLon(midJst(newMoon(k + 1))), span = (b - a + 360) % 360;
+    const next = (Math.floor(a / 30) + 1) * 30 % 360, dist = (next - a + 360) % 360 || 360;
+    return dist <= span ? ((next / 30 + 1) % 12) + 1 : 0; }
+  return function(y, m, d){
+    const dn = Date.UTC(y, m - 1, d) / 864e5 + 2440588, key = dn; if (info.has(key)) return info.get(key);
+    let k = Math.floor((y + (m - 1) / 12 + d / 365 - 2000) * 12.3685);
+    while (newMoon(k) > dn) k--; while (newMoon(k + 1) <= dn) k++;
+    let mon = chuki(k), leap = false; if (!mon){ mon = chuki(k - 1) || 1; leap = true; }
+    const day = dn - newMoon(k) + 1, r = { m:mon, d:day, leap, rk:['大安', '赤口', '先勝', '友引', '先負', '仏滅'][(mon + day) % 6] };
+    info.set(key, r); return r;
+  };
+})();
+
 const FONTS = { hand:'"Klee One","Zen Kaku Gothic New",sans-serif', maru:'"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif', goth:'"Zen Kaku Gothic New",sans-serif' };
 const BGKEY = 'schedule.bg', BGAKEY = 'schedule.bgA';
 let bgImg = null, bgShown = null, themeSet = false;
@@ -1042,11 +1241,54 @@ function applyLook(){
   if (bgShown !== bgImg){ bgShown = bgImg; if (bgImg) r.setProperty('--bgimg', `url("${bgImg}")`); else r.removeProperty('--bgimg'); }
   r.setProperty('--pa', bgA() + '%');
   document.body.classList.toggle('photo', !!bgImg);
+  const D = design(), B = document.body, acc = ACCS.find(x => x[0] === L.acc);
+  B.dataset.design = D; B.dataset.shift = L.shift || 'badge'; B.dataset.ev = L.ev || 'text';
+  B.classList.toggle('nowkc', L.wkc === 'off'); B.classList.toggle('rky', rkOn());
+  if (acc) r.setProperty('--shu', acc[2]); else r.removeProperty('--shu');
+  r.setProperty('--fs', L.fs || 1); r.setProperty('--r', (L.r || 6) + 'px'); r.setProperty('--gap', L.gap || 1);
+  if (['wa', 'wall', 'himekuri'].includes(D)) needMincho();
+  applyTabs();
   if ($('m-look').hidden) return;
-  $('lkPaper').innerHTML = PAPERS.map(x => `<button data-v="${x[0]}" aria-pressed="${(L.paper || 'cream') === x[0]}" style="--c:${x[3]};--c2:${x[2]}"><i></i>${x[1]}</button>`).join('');
-  $('lkInk').innerHTML = INKS.map(x => `<button data-v="${x[0]}" aria-pressed="${(L.ink || 'ai') === x[0]}" style="--c:${x[2]}"><i></i>${x[1]}</button>`).join('');
-  document.querySelectorAll('#lkFont [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (L.font || 'hand')));
-  document.querySelectorAll('#lkTheme [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (L.theme || '')));
+  drawLook();
+}
+const design = () => { const d = lookOf().design; return DESIGNS.some(x => x[0] === d) ? d : 'techo'; };
+const isHm = () => view === 'month' && design() === 'himekuri';
+const rkOn = () => { const v = lookOf().rk; return v === 'on' || (v !== 'off' && ['wall', 'himekuri'].includes(design())); };
+let minchoOn = false;
+function needMincho(){ if (minchoOn) return; minchoOn = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap'; document.head.append(l); }
+const pagesOf = () => { const p = Array.isArray(lookOf().pages) ? lookOf().pages.filter(x => Array.isArray(x) && VIEWS.some(v => v[0] === x[0])).map(x => [x[0], !!x[1]]) : []; for (const v of VIEWS) if (!p.some(x => x[0] === v[0])) p.push([v[0], true]); return p; };
+function applyTabs(){
+  const seg = document.querySelector('.viewseg'), ps = pagesOf();
+  for (const [id, on] of ps){ const b = seg.querySelector(`[data-view="${id}"]`); if (b){ seg.append(b); b.hidden = !on; } }
+  if (!ps.some(x => x[0] === view && x[1])){ const f = ps.find(x => x[1]); if (f && f[0] !== view) setTimeout(() => setView(f[0])); }
+}
+function designThumb(k){
+  const g = fn => { let o = ''; for (let r = 0; r < 3; r++) for (let c = 0; c < 7; c++) o += fn(8 + c * 14, 22 + r * 16, r * 7 + c); return o; };
+  const T = { techo:`<rect x="3" y="3" width="98" height="70" rx="4" fill="#fffdf7" stroke="#1d2b5c" stroke-width="1.5"/><rect x="3.8" y="3.8" width="96.4" height="11" fill="#f3efe5"/>${g((x, y, i) => `<text x="${x}" y="${y + 7}" font-size="7" fill="${i % 7 ? '#1d2b5c' : '#e0452b'}">${i + 1}</text>`)}<circle cx="59" cy="42" r="6" fill="#e0452b"/>`,
+    card:`${g((x, y) => `<rect x="${x - 4}" y="${y - 3}" width="12" height="14" rx="3" fill="#efe9df"/>`)}<rect x="46" y="35" width="12" height="14" rx="3" fill="#e5c98f"/>`,
+    mini:`${g((x, y, i) => `<text x="${x}" y="${y + 7}" font-size="7" fill="#555">${i + 1}</text>`)}<rect x="47" y="47" width="10" height="2" fill="#2d6fd6"/><rect x="61" y="47" width="9" height="3" rx="1.5" fill="#e08a1e"/>`,
+    note:`<defs><pattern id="lkgp" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M6 0H0V6" fill="none" stroke="#dfe6ee" stroke-width=".7"/></pattern></defs><rect width="104" height="76" fill="#fcfbf6"/><rect width="104" height="76" fill="url(#lkgp)"/>${g((x, y, i) => `<text x="${x}" y="${y + 7}" font-size="7" fill="#333">${i + 1}</text>`)}<ellipse cx="59" cy="42" rx="7" ry="6" fill="none" stroke="#e0452b" stroke-width="1.5" transform="rotate(-10 59 42)"/>`,
+    pop:`${g((x, y, i) => `<circle cx="${x + 2}" cy="${y + 4}" r="5.5" fill="${[3, 4, 10].includes(i) ? '#f3c8d4' : '#eee'}"/>`)}<circle cx="60" cy="42" r="5.5" fill="#e46f95"/>`,
+    wa:`<rect x="3" y="8" width="98" height="2" fill="#2b2b2b"/><rect x="3" y="68" width="98" height="2" fill="#2b2b2b"/>${g((x, y, i) => `<text x="${x}" y="${y + 7}" font-size="7" font-family="serif" fill="#2b2b2b">${i + 1}</text>`)}<rect x="53" y="35" width="12" height="11" fill="none" stroke="#e0452b" stroke-width="1.3"/>`,
+    board:`<rect x="2" y="2" width="100" height="72" rx="3" fill="#25473b" stroke="#6b4a2b" stroke-width="3"/>${g((x, y, i) => `<text x="${x}" y="${y + 7}" font-size="7" fill="#f3f1e7">${i + 1}</text>`)}<circle cx="59" cy="42" r="6" fill="none" stroke="#f5d76e" stroke-width="1.3"/>`,
+    wall:`<rect x="3" y="2" width="98" height="72" fill="#fffdea"/>${[0, 1, 2, 3, 4].map(i => `<circle cx="${38 + i * 7}" cy="6" r="1.6" fill="#bbb"/>`).join('')}<text x="33" y="24" font-size="15" font-weight="900" fill="#e0452b">12</text><text x="55" y="22" font-size="7" font-family="serif" fill="#222">師走</text><rect x="8" y="28" width="88" height="1.2" fill="#222"/>${[0, 1, 2].map(r => [0, 1, 2, 3, 4, 5, 6].map(c => `<text x="${9 + c * 13}" y="${40 + r * 12}" font-size="8" font-weight="900" fill="${c ? '#222' : '#e0452b'}">${r * 7 + c + 1}</text>`).join('')).join('')}`,
+    himekuri:`<rect x="22" y="3" width="60" height="71" fill="#fffef8" stroke="#ddd"/><rect x="22" y="3" width="60" height="8" fill="#222"/><text x="52" y="50" font-size="30" font-weight="900" text-anchor="middle" fill="#222">16</text><text x="52" y="64" font-size="7" font-family="serif" text-anchor="middle" fill="#222">水 曜 日</text>` };
+  return `<svg viewBox="0 0 104 76" aria-hidden="true">${T[k] || ''}</svg>`;
+}
+function drawLook(){
+  const L = lookOf(), sw = (arr, k, def) => arr.map(x => `<button data-sw="${k}" data-v="${x[0]}" aria-pressed="${(L[k] || def) === x[0]}" style="--c:${x[3] || x[2]};--c2:${x[3] ? x[2] : 'transparent'}" aria-label="${x[1]}" title="${x[1]}"><i></i></button>`).join('');
+  $('lkPaper').innerHTML = sw(PAPERS, 'paper', 'cream'); $('lkInk').innerHTML = sw(INKS, 'ink', 'ai'); $('lkAcc').innerHTML = sw(ACCS, 'acc', 'shu');
+  const def = { theme:'', font:'hand', fs:'1', r:'6', gap:'1', shift:'badge', ev:'text', wkc:'on', rk:'auto' };
+  document.querySelectorAll('#m-look .lkSeg[data-k]').forEach(sg => sg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(L[sg.dataset.k] || def[sg.dataset.k]) === b.dataset.v)));
+  document.querySelectorAll('#lkWs button').forEach(b => b.setAttribute('aria-pressed', String(S.prefs.weekStart) === b.dataset.v));
+  const card = (name, lk, attr, star) => { const v = { paper:'cream', ink:'ai', acc:'shu', font:'hand', ...lk }, p = PAPERS.find(x => x[0] === v.paper) || PAPERS[0], dark = v.theme === 'dark';
+    return `<button ${attr} style="--p:${dark ? '#10131f' : p[2]};--k:${dark ? '#e9ecf7' : (INKS.find(x => x[0] === v.ink) || INKS[0])[2]};--a:${(ACCS.find(x => x[0] === v.acc) || ACCS[0])[2]};background:${dark ? '#171b2a' : p[3]};color:${dark ? '#e9ecf7' : '#222'};font-family:${(FONTS[v.font] || FONTS.hand).replace(/"/g, "'")}">${star ? '<span class="star">⭐ 自分の</span>' : ''}<span class="lkMini">${'<i></i>'.repeat(14)}</span>${esc(name)}</button>`; };
+  const mine = Array.isArray(S.prefs.lookSets) ? S.prefs.lookSets : [];
+  $('lkSets').innerHTML = mine.map((m, i) => card(m.name, m.look, `data-my="${i}"`, true)).join('') + LOOK_SETS.map(([n, lk], i) => card(n, lk, `data-set="${i}"`)).join('') + '<button class="add" id="lkSave">＋<br>今の見た目を<br>保存</button>';
+  $('lkDesigns').innerHTML = DESIGNS.map(([k, n, sub]) => `<button data-design="${k}" aria-pressed="${design() === k}"><div class="lkDz">${designThumb(k)}</div>${n}<small>${sub}</small></button>`).join('');
+  const ps = pagesOf();
+  $('lkPages').innerHTML = ps.map(([id, on], i) => `<span class="lkChip${on ? '' : ' off'}"><button data-mv="${i}" data-d="-1" aria-label="前へ">‹</button><button data-pg="${i}" aria-pressed="${on}">${VIEWS.find(v => v[0] === id)[1]}</button><button data-mv="${i}" data-d="1" aria-label="後ろへ">›</button></span>`).join('');
+  $('lkStart').innerHTML = `<button data-start="" aria-pressed="${!L.start}">前回</button>` + ps.filter(x => x[1]).map(([id]) => `<button data-start="${id}" aria-pressed="${L.start === id}">${VIEWS.find(v => v[0] === id)[1]}</button>`).join('');
   $('bgDel').hidden = !bgImg; $('bgAW').hidden = !bgImg; $('bgA').value = bgA(); $('bgAv').textContent = bgA() + '%';
 }
 function setLook(k, v){ const L = lookOf(); if (v) L[k] = v; else delete L[k]; queue('prefs'); render(); }
@@ -1532,12 +1774,13 @@ function renderGrid(dir){
   $('year').textContent = y + '年'; $('month').textContent = (m + 1) + '月';
   setCoach();
   $('wk').innerHTML = Array.from({ length:7 }, (_, i) => { const w = (i + ws) % 7; return `<div class="${w === 0 ? 'su' : w === 6 ? 'sa' : ''}">${WK[w]}</div>`; }).join('');
-  const lead = (new Date(y, m, 1).getDay() - ws + 7) % 7, days = new Date(y, m + 1, 0).getDate(), cells = [];
+  const lead = (new Date(y, m, 1).getDay() - ws + 7) % 7, days = new Date(y, m + 1, 0).getDate(), cells = [], rk = rkOn(), wt = $('wallTop');
+  wt.hidden = design() !== 'wall'; if (!wt.hidden) wt.innerHTML = `<b>${m + 1}</b><span>${MJ[m]}<small>${MEN[m]} ${y}</small></span>`;
   for (let i = 0; i < lead; i++) cells.push('<div class="cell out"></div>');
   for (let d = 1; d <= days; d++){
     const k = `${y}-${pad(m + 1)}-${pad(d)}`, w = new Date(y, m, d).getDay(), h = holi(k), t = typeOf(S.shifts[k]), es = evsOn(k); let it;
-    const cls = ['cell', w === 0 && 'su', w === 6 && 'sa', h && 'ho', k === today && 'today', k === sel && 'sel'].filter(Boolean).join(' ');
-    cells.push(`<button class="${cls}" data-k="${k}" aria-label="${m + 1}月${d}日${h ? ' ' + esc(h) : ''}${t ? ' ' + esc(t.name) : ''}${es.length ? ' 予定' + es.length + '件' : ''}${S.memos[k] ? ' メモあり' : ''}"><span class="d">${d}</span>${h ? `<span class="hn">${esc(h)}</span>` : ''}${t ? `<span class="badge${popKeys.has(k) ? ' pop' : ''}" style="--c:${esc(t.color)}">${esc(t.short)}</span>` : ''}${shopMark(k)}${S.memos[k] ? '<span class="pen" aria-hidden="true">✎</span>' : ''}${(it = [...es.map(e => `<span class="ev" style="--c:${esc(e.color)}">${e.time ? `<span class="num">${esc(e.time)}</span>` : ''}${esc(e.title)}</span>`), ...todosOn(k).filter(x => !x.done).map(x => `<span class="ev evtd" style="--c:var(--sub)">☐${x.time ? `<span class="num">${esc(x.time)}</span>` : ''}${esc(x.title)}</span>`)]).length || S.memos[k] ? `<span class="evs">${it.slice(0, 6).join('')}${it.length ? `<span class="more mo" data-n="${it.length}"${it.length > 6 ? '' : ' hidden'}>+${it.length - 6}</span>` : ''}${S.memos[k] ? `<span class="ev memo-l">${esc(S.memos[k])}</span>` : ''}</span>` : ''}</button>`);
+    const cls = ['cell', w === 0 && 'su', w === 6 && 'sa', h && 'ho', k === today && 'today', k === sel && 'sel', t && 'hs'].filter(Boolean).join(' ');
+    cells.push(`<button class="${cls}" data-k="${k}"${t ? ` style="--sc:${esc(t.color)}"` : ''} aria-label="${m + 1}月${d}日${h ? ' ' + esc(h) : ''}${t ? ' ' + esc(t.name) : ''}${es.length ? ' 予定' + es.length + '件' : ''}${S.memos[k] ? ' メモあり' : ''}"><span class="d">${d}</span>${rk ? `<span class="rky">${KY(y, m + 1, d).rk}</span>` : ''}${h ? `<span class="hn">${esc(h)}</span>` : ''}${t ? `<span class="badge${popKeys.has(k) ? ' pop' : ''}" style="--c:${esc(t.color)}">${esc(t.short)}</span>` : ''}${shopMark(k)}${S.memos[k] ? '<span class="pen" aria-hidden="true">✎</span>' : ''}${(it = [...es.map(e => `<span class="ev" style="--c:${esc(e.color)}">${e.time ? `<span class="num">${esc(e.time)}</span>` : ''}${esc(e.title)}</span>`), ...todosOn(k).filter(x => !x.done).map(x => `<span class="ev evtd" style="--c:var(--sub)">☐${x.time ? `<span class="num">${esc(x.time)}</span>` : ''}${esc(x.title)}</span>`)]).length || S.memos[k] ? `<span class="evs">${it.slice(0, 6).join('')}${it.length ? `<span class="more mo" data-n="${it.length}"${it.length > 6 ? '' : ' hidden'}>+${it.length - 6}</span>` : ''}${S.memos[k] ? `<span class="ev memo-l">${esc(S.memos[k])}</span>` : ''}</span>` : ''}</button>`);
   }
   while (cells.length % 7) cells.push('<div class="cell out"></div>');
   const g = $('grid'); g.innerHTML = cells.join(''); popKeys = new Set();
@@ -1551,6 +1794,22 @@ function setCoach(){
   c.hidden = !isBrush;
   if (isBrush) $('coachTx').innerHTML = brush === 'erase' ? '<b>消しゴム</b>：タップかなぞって消す' : `<b>${esc(typeOf(brush)?.name)}</b>：タップかなぞって入力（同じ日で消える）`;
 }
+// ---- 日めくり：1日1枚。めくると次の日 ----
+let hmDay = null;
+const wareki = y => y >= 2019 ? '令和' + (y === 2019 ? '元' : y - 2018) + '年' : '平成' + (y - 1988) + '年';
+function renderHimekuri(dir){
+  const k = hmDay || (hmDay = sel || today), d = parse(k), y = d.getFullYear(), m = d.getMonth(), w = d.getDay(), h = holi(k), t = typeOf(S.shifts[k]), ky = KY(y, m + 1, d.getDate());
+  $('year').textContent = y + '年'; $('month').textContent = (m + 1) + '月'; cur = new Date(y, m, 1); setCoach();
+  const items = [...evsOn(k).map(e => `<li><span class="t">${e.time ? esc(e.time) : '終日'}</span>${esc(e.title)}</li>`), ...todosOn(k).filter(x => !x.done).map(x => `<li><span class="t">${x.time ? esc(x.time) : ''}</span>☐ ${esc(x.title)}</li>`), ...(S.memos[k] ? [`<li>✎ ${esc(S.memos[k])}</li>`] : [])];
+  const wc = w === 0 || h ? 'su' : w === 6 ? 'sa' : '';
+  $('hmv').innerHTML = `<div class="hm${dir < 0 ? ' back' : ''}" id="hmPage"><div class="hmBind"></div><div class="hmTop"><span>${y}年（${wareki(y)}）</span><b>${m + 1}月 ${MJ[m]}</b></div><div class="hmNum ${wc}">${d.getDate()}</div><div class="hmWd ${wc}">${WK[w]}曜日</div><div class="hmTags">${rkOn() ? `<span>${ky.rk}</span><span>旧${ky.leap ? '閏' : ''}${ky.m}月${ky.d}日</span>` : ''}${h ? `<span class="hmHo">${esc(h)}</span>` : ''}${t ? `<span class="hmSh" style="--c:${esc(t.color)}">${esc(t.name)}</span>` : ''}</div><ul class="hmList">${items.join('') || '<li class="none">予定はありません</li>'}</ul><div class="hmFoot"><button data-hm="-1">‹ 前の日</button><button class="ed" data-hmed>✏️ この日を書く</button><button data-hm="1">めくる ›</button></div></div>`;
+}
+let hmBusy = false;
+function hmGo(n){
+  if (hmBusy) return; const pg = $('hmPage'), step = () => { hmDay = addDays(hmDay || today, n); hmBusy = false; render(n); };
+  if (n > 0 && pg && !matchMedia('(prefers-reduced-motion: reduce)').matches){ hmBusy = true; pg.classList.add('tear'); setTimeout(step, 380); } else step();
+}
+$('hmv').addEventListener('click', e => { if (swiped) return; const b = e.target.closest('[data-hm]'); if (b){ hmGo(+b.dataset.hm); return; } if (e.target.closest('[data-hmed]') || e.target.closest('.hmList')) openDay(hmDay || today); });
 function renderTodo(){
   $('year').textContent = 'やること'; $('month').textContent = 'ToDo';
   setCoach();
@@ -1712,7 +1971,7 @@ $('grid').addEventListener('pointerdown', e => {
 });
 function paintDay(k){ if (gesture.painted.has(k)) return; gesture.painted.add(k); setShift([k], gesture.val); if (gesture.val) popKeys.add(k); renderGrid(); }
 $('weekv').addEventListener('pointerdown', e => { if (e.target.closest('input')) return; gesture = { x:e.clientX, y:e.clientY, painted:new Set(), moved:false }; });
-for (const id of ['shopv', 'yearv']) $(id).addEventListener('pointerdown', e => { gesture = { x:e.clientX, y:e.clientY, painted:new Set(), moved:false }; });
+for (const id of ['shopv', 'yearv', 'hmv']) $(id).addEventListener('pointerdown', e => { gesture = { x:e.clientX, y:e.clientY, painted:new Set(), moved:false }; });
 $('shopv').addEventListener('click', e => {
   if (swiped) return;
   if (e.target.closest('#shopReload')){ loadShop(true); toast('お店の営業日を読み込んでいます', true); return; }
@@ -1756,7 +2015,7 @@ $('grid').addEventListener('click', e => {
 /* ---------- ボタン ---------- */
 $('prev').onclick = () => go(-1);
 $('next').onclick = () => go(1);
-$('today').onclick = () => { const n = new Date(); cur = new Date(n.getFullYear(), n.getMonth(), 1); anchor = today; render(); };
+$('today').onclick = () => { hmDay = today; const n = new Date(); cur = new Date(n.getFullYear(), n.getMonth(), 1); anchor = today; render(); };
 $('stamps').onclick = e => { const b = e.target.closest('[data-br]'); if (!b) return; brush = brush === b.dataset.br ? null : b.dataset.br; sel = null; render(); };
 $('paintDone').onclick = () => { paint = false; brush = null; render(); };
 let armT = null;
@@ -1869,14 +2128,25 @@ $('types').onclick = e => { const b = e.target.closest('[data-tdel]'); if (!b) r
   twoStep(b, n ? `${n}日分も消えます。もう一度押す` : 'もう一度押すと削除', () => { S.types = S.types.filter(t => t.id !== id); for (const k of Object.keys(S.shifts)) if (S.shifts[k] === id){ delete S.shifts[k]; queue(k.slice(0, 7)); } if (brush === id) brush = null; queue('types'); render(); }); };
 $('addType').onclick = () => { const t = { id:rid('w-'), name:'新しい勤務', short:'新', color:COLORS[S.types.length % COLORS.length], start:'09:00', end:'17:00' }; S.types.push(t); queue('types'); render(); const inp = $('types').querySelector(`[data-ty="${t.id}"] [data-f=name]`); inp && inp.select(); };
 document.querySelector('[data-m="m-look"]').addEventListener('click', () => setTimeout(applyLook));
-$('lkPaper').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setLook('paper', b.dataset.v === 'cream' ? '' : b.dataset.v); };
-$('lkInk').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setLook('ink', b.dataset.v === 'ai' ? '' : b.dataset.v); };
-$('lkFont').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setLook('font', b.dataset.v === 'hand' ? '' : b.dataset.v); };
-$('lkTheme').onclick = e => { const b = e.target.closest('[data-v]'); if (b) setLook('theme', b.dataset.v); };
+$('m-look').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return; const L = lookOf();
+  if (t.closest('#lkTabs')){ document.querySelectorAll('#lkTabs button').forEach(b => b.setAttribute('aria-selected', b === t)); document.querySelectorAll('#m-look .lkPg').forEach(p => { p.hidden = p.dataset.pg !== t.dataset.p; }); return; }
+  if (t.dataset.sw){ setLook(t.dataset.sw, t.dataset.v); return; }
+  const sg = t.closest('.lkSeg[data-k]'); if (sg && t.dataset.v !== undefined){ setLook(sg.dataset.k, t.dataset.v); return; }
+  if (t.closest('#lkWs')){ S.prefs.weekStart = t.dataset.v === '1' ? 1 : 0; queue('prefs'); render(); return; }
+  if (t.dataset.design){ setLook('design', t.dataset.design === 'techo' ? '' : t.dataset.design); return; }
+  const keep = () => ({ ...(L.pages ? { pages:L.pages } : {}), ...(L.start ? { start:L.start } : {}) });
+  if (t.dataset.set !== undefined){ const st = LOOK_SETS[+t.dataset.set]; S.prefs.look = { ...keep(), ...structuredClone(st[1]) }; queue('prefs'); render(); toast(`「${st[0]}」にしました`, true); return; }
+  if (t.dataset.my !== undefined){ const m = S.prefs.lookSets[+t.dataset.my]; S.prefs.look = { ...keep(), ...structuredClone(m.look) }; queue('prefs'); render(); toast(`「${m.name}」にしました`, true); return; }
+  if (t.id === 'lkSave'){ const mine = Array.isArray(S.prefs.lookSets) ? S.prefs.lookSets : []; const name = (prompt('セットの名前', 'わたしのセット' + (mine.length + 1)) || '').trim().slice(0, 12); if (!name) return; const { pages, start, ...lk } = L; S.prefs.lookSets = [{ name, look:structuredClone(lk) }, ...mine].slice(0, 3); queue('prefs'); render(); toast('今の見た目を保存しました（3つまで）', true); return; }
+  if (t.dataset.pg !== undefined){ const ps = pagesOf(), i = +t.dataset.pg; if (ps[i][1] && ps.filter(x => x[1]).length <= 1){ toast('1つは出しておいてください', true); return; } ps[i][1] = !ps[i][1]; L.pages = ps; if (!ps[i][1] && L.start === ps[i][0]) delete L.start; queue('prefs'); render(); return; }
+  if (t.dataset.mv !== undefined){ const ps = pagesOf(), i = +t.dataset.mv, j = i + +t.dataset.d; if (j < 0 || j >= ps.length) return; [ps[i], ps[j]] = [ps[j], ps[i]]; L.pages = ps; queue('prefs'); render(); return; }
+  if (t.dataset.start !== undefined){ setLook('start', t.dataset.start); return; }
+});
 $('bgFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) pickBg(f); };
 $('bgDel').onclick = () => { bgImg = null; try { localStorage.removeItem(BGKEY); } catch {} render(); };
 $('bgA').oninput = e => { try { localStorage.setItem(BGAKEY, e.target.value); } catch {} document.documentElement.style.setProperty('--pa', e.target.value + '%'); $('bgAv').textContent = e.target.value + '%'; };
-$('lkReset').onclick = () => { S.prefs.look = {}; bgImg = null; try { localStorage.removeItem(BGKEY); localStorage.removeItem(BGAKEY); } catch {} queue('prefs'); render(); };
+$('lkReset').onclick = () => { const L = lookOf(); S.prefs.look = { ...(L.pages ? { pages:L.pages } : {}), ...(L.start ? { start:L.start } : {}) }; bgImg = null; try { localStorage.removeItem(BGKEY); localStorage.removeItem(BGAKEY); } catch {} queue('prefs'); render(); };
 $('shopCal').onchange = e => { S.prefs.shopCal = e.target.value; queue('prefs'); render(); toast(e.target.value === 'off' ? 'お店の営業を出さないようにしました' : 'カレンダーにお店の営業を出します', true); };
 $('weekStart').onchange = e => { S.prefs.weekStart = e.target.value === '1' ? 1 : 0; queue('prefs'); render(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!$('scrim').hidden) closeAll(); else if (formOpen) closeForm(); else if (sel){ sel = null; render(); } else if (paint){ paint = false; brush = null; render(); } } });
